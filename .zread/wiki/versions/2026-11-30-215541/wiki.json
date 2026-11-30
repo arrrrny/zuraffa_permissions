@@ -1,0 +1,221 @@
+{
+  "id": "2026-11-30-215541",
+  "generated_at": "2026-11-30T18:55:41.962772Z",
+  "language": "en",
+  "pages": [
+    {
+      "slug": "1-overview-typed-permissions-behind-a-pure-dart-port",
+      "title": "Overview: Typed Permissions Behind a Pure-Dart Port",
+      "file": "1-overview-typed-permissions-behind-a-pure-dart-port.md",
+      "section": "Get Started",
+      "level": "Beginner"
+    },
+    {
+      "slug": "2-quick-start-install-request-a-permission-open-settings",
+      "title": "Quick Start: Install, Request a Permission, Open Settings",
+      "file": "2-quick-start-install-request-a-permission-open-settings.md",
+      "section": "Get Started",
+      "level": "Beginner"
+    },
+    {
+      "slug": "3-checking-and-requesting-a-scope-the-full-outcome-flow",
+      "title": "Checking and Requesting a Scope: the Full Outcome Flow",
+      "file": "3-checking-and-requesting-a-scope-the-full-outcome-flow.md",
+      "section": "Get Started",
+      "group": "Everyday Usage",
+      "level": "Beginner"
+    },
+    {
+      "slug": "4-the-eleven-built-in-scopes-and-registering-custom-ones",
+      "title": "The Eleven Built-in Scopes and Registering Custom Ones",
+      "file": "4-the-eleven-built-in-scopes-and-registering-custom-ones.md",
+      "section": "Get Started",
+      "group": "Everyday Usage",
+      "level": "Beginner"
+    },
+    {
+      "slug": "5-selecting-and-wiring-a-platform-adapter-in-an-app",
+      "title": "Selecting and Wiring a Platform Adapter in an App",
+      "file": "5-selecting-and-wiring-a-platform-adapter-in-an-app.md",
+      "section": "Get Started",
+      "group": "Everyday Usage",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "6-running-the-outcome-matrix-example-app",
+      "title": "Running the Outcome-Matrix Example App",
+      "file": "6-running-the-outcome-matrix-example-app.md",
+      "section": "Get Started",
+      "group": "Everyday Usage",
+      "level": "Beginner"
+    },
+    {
+      "slug": "7-monorepo-layout-five-packages-and-their-responsibilities",
+      "title": "Monorepo Layout: Five Packages and Their Responsibilities",
+      "file": "7-monorepo-layout-five-packages-and-their-responsibilities.md",
+      "section": "Get Started",
+      "group": "Working in This Repository",
+      "level": "Beginner"
+    },
+    {
+      "slug": "8-verifying-changes-locally-without-github-actions",
+      "title": "Verifying Changes Locally Without GitHub Actions",
+      "file": "8-verifying-changes-locally-without-github-actions.md",
+      "section": "Get Started",
+      "group": "Working in This Repository",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "9-spec-driven-development-specs-tasks-and-tdd-records",
+      "title": "Spec-Driven Development: Specs, Tasks, and TDD Records",
+      "file": "9-spec-driven-development-specs-tasks-and-tdd-records.md",
+      "section": "Get Started",
+      "group": "Working in This Repository",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "10-agent-ground-rules-pr-pool-dependencies-and-work-clones",
+      "title": "Agent Ground Rules: PR Pool, Dependencies, and Work Clones",
+      "file": "10-agent-ground-rules-pr-pool-dependencies-and-work-clones.md",
+      "section": "Get Started",
+      "group": "Working in This Repository",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "11-ports-and-adapters-why-the-contract-is-technology-agnostic",
+      "title": "Ports and Adapters: Why the Contract Is Technology-Agnostic",
+      "file": "11-ports-and-adapters-why-the-contract-is-technology-agnostic.md",
+      "section": "Deep Dive",
+      "group": "Architecture",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "12-federated-registration-from-registerwith-to-the-default-port",
+      "title": "Federated Registration: From registerWith() to the Default Port",
+      "file": "12-federated-registration-from-registerwith-to-the-default-port.md",
+      "section": "Deep Dive",
+      "group": "Architecture",
+      "level": "Advanced"
+    },
+    {
+      "slug": "13-the-wire-protocol-platform-interface-methodchannel-and-status-bridging",
+      "title": "The Wire Protocol: Platform Interface, MethodChannel, and Status Bridging",
+      "file": "13-the-wire-protocol-platform-interface-methodchannel-and-status-bridging.md",
+      "section": "Deep Dive",
+      "group": "Architecture",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "14-dependency-injection-getit-generated-service-locator-and-use-case-wiring",
+      "title": "Dependency Injection: GetIt, Generated Service Locator, and Use-Case Wiring",
+      "file": "14-dependency-injection-getit-generated-service-locator-and-use-case-wiring.md",
+      "section": "Deep Dive",
+      "group": "Architecture",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "15-status-taxonomy-and-the-request-state-machine",
+      "title": "Status Taxonomy and the Request State Machine",
+      "file": "15-status-taxonomy-and-the-request-state-machine.md",
+      "section": "Deep Dive",
+      "group": "The Permission Model",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "16-scope-entities-platform-groups-and-registry-duplicate-protection",
+      "title": "Scope Entities, Platform Groups, and Registry Duplicate Protection",
+      "file": "16-scope-entities-platform-groups-and-registry-duplicate-protection.md",
+      "section": "Deep Dive",
+      "group": "The Permission Model",
+      "level": "Beginner"
+    },
+    {
+      "slug": "17-rbac-layer-entities-datasources-repositories-and-access-control-use-cases",
+      "title": "RBAC Layer: Entities, Datasources, Repositories, and Access-Control Use Cases",
+      "file": "17-rbac-layer-entities-datasources-repositories-and-access-control-use-cases.md",
+      "section": "Deep Dive",
+      "group": "The Permission Model",
+      "level": "Advanced"
+    },
+    {
+      "slug": "18-zorphy-code-generation-entities-serialization-and-build-pipeline",
+      "title": "Zorphy Code Generation: Entities, Serialization, and Build Pipeline",
+      "file": "18-zorphy-code-generation-entities-serialization-and-build-pipeline.md",
+      "section": "Deep Dive",
+      "group": "The Permission Model",
+      "level": "Advanced"
+    },
+    {
+      "slug": "19-android-adapter-manifest-mapping-batch-requests-and-permanent-denial-detection",
+      "title": "Android Adapter: Manifest Mapping, Batch Requests, and Permanent-Denial Detection",
+      "file": "19-android-adapter-manifest-mapping-batch-requests-and-permanent-denial-detection.md",
+      "section": "Deep Dive",
+      "group": "Native Adapters",
+      "level": "Advanced"
+    },
+    {
+      "slug": "20-ios-adapter-avfoundation-photos-notifications-location-and-escalation",
+      "title": "iOS Adapter: AVFoundation, Photos, Notifications, Location, and Escalation",
+      "file": "20-ios-adapter-avfoundation-photos-notifications-location-and-escalation.md",
+      "section": "Deep Dive",
+      "group": "Native Adapters",
+      "level": "Advanced"
+    },
+    {
+      "slug": "21-macos-adapter-desktop-parity-and-the-silent-deny-contract",
+      "title": "macOS Adapter: Desktop Parity and the Silent-Deny Contract",
+      "file": "21-macos-adapter-desktop-parity-and-the-silent-deny-contract.md",
+      "section": "Deep Dive",
+      "group": "Native Adapters",
+      "level": "Advanced"
+    },
+    {
+      "slug": "22-parity-testing-native-behavior-at-the-source-level",
+      "title": "Parity Testing Native Behavior at the Source Level",
+      "file": "22-parity-testing-native-behavior-at-the-source-level.md",
+      "section": "Deep Dive",
+      "group": "Native Adapters",
+      "level": "Advanced"
+    },
+    {
+      "slug": "23-test-strategy-in-memory-doubles-widget-tests-and-device-integration-tests",
+      "title": "Test Strategy: In-Memory Doubles, Widget Tests, and Device Integration Tests",
+      "file": "23-test-strategy-in-memory-doubles-widget-tests-and-device-integration-tests.md",
+      "section": "Deep Dive",
+      "group": "Quality and Delivery",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "24-test-first-evidence-cycle-logs-mutation-testing-and-verification-records",
+      "title": "Test-First Evidence: Cycle Logs, Mutation Testing, and Verification Records",
+      "file": "24-test-first-evidence-cycle-logs-mutation-testing-and-verification-records.md",
+      "section": "Deep Dive",
+      "group": "Quality and Delivery",
+      "level": "Advanced"
+    },
+    {
+      "slug": "25-mono-versioning-and-fleet-parity-enforcement",
+      "title": "Mono Versioning and Fleet Parity Enforcement",
+      "file": "25-mono-versioning-and-fleet-parity-enforcement.md",
+      "section": "Deep Dive",
+      "group": "Quality and Delivery",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "26-release-pipeline-preparation-publish-order-and-post-publish-steps",
+      "title": "Release Pipeline: Preparation, Publish Order, and Post-Publish Steps",
+      "file": "26-release-pipeline-preparation-publish-order-and-post-publish-steps.md",
+      "section": "Deep Dive",
+      "group": "Quality and Delivery",
+      "level": "Advanced"
+    },
+    {
+      "slug": "27-ci-anatomy-member-matrix-dry-runs-and-override-stripping",
+      "title": "CI Anatomy: Member Matrix, Dry Runs, and Override Stripping",
+      "file": "27-ci-anatomy-member-matrix-dry-runs-and-override-stripping.md",
+      "section": "Deep Dive",
+      "group": "Quality and Delivery",
+      "level": "Intermediate"
+    }
+  ]
+}
