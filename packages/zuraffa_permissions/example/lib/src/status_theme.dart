@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 
 /// The shared status palette: one color per [PermissionStatus], used by the
