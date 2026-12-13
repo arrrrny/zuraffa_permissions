@@ -124,6 +124,13 @@ class PermissionsModule extends ZfaModule {
     return const Ok(null);
   }
 
+  /// Releases the started stack.
+  ///
+  /// The constructor dependencies ([_port], [_registry], [_store]) are
+  /// configuration, not state: they are kept so a later [start] re-wires with
+  /// the same inputs. The typed getters are start-independent by design and
+  /// lazily rebuild their stack when read after [stop] — [isStarted] is the
+  /// flag that says whether [start] has run.
   @override
   Future<void> stop() async {
     _service = null;

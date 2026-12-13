@@ -15,8 +15,10 @@ import 'permission_platform_interface.dart';
 /// Wire-status strings map onto the typed [PermissionStatus] enum; an
 /// unknown wire value degrades to `undetermined` (forward-compatible:
 /// a newer native SDK introducing a status never crashes older apps).
-/// A `PlatformException` from the channel is mapped at this boundary into
-/// a typed [AppFailure] — it never escapes as a raw exception.
+/// A channel failure is mapped at this boundary into a typed [AppFailure] —
+/// a `PlatformException`, a `MissingPluginException` (no native handler
+/// registered) or any other thrown `Exception` never escapes as a raw
+/// exception.
 class MethodChannelPermissionAdapter implements PermissionPort {
   /// The platform instance backing this adapter (defaults to
   /// [ZuraffaPermissionsPlatform.instance]).
@@ -29,43 +31,56 @@ class MethodChannelPermissionAdapter implements PermissionPort {
   Future<Result<PermissionStatus, AppFailure>> check(
     String scope,
     ZfaContext context,
-  ) async {
+  ) {
     context.throwIfCancelled();
-    try {
+    return _guard(() async {
       final statuses = await platform.checkPermissions([scope]);
-      return Ok(_toStatus(statuses[scope]));
-    } on PlatformException catch (error) {
-      return Err(mapPlatformException(error));
-    }
+      return _toStatus(statuses[scope]);
+    });
   }
 
   @override
   Future<Result<PermissionRequestResult, AppFailure>> request(
     String scope,
     ZfaContext context,
-  ) async {
+  ) {
     context.throwIfCancelled();
-    try {
+    return _guard(() async {
       final statuses = await platform.requestPermissions([scope]);
-      return Ok(
-        PermissionRequestResult.fromTrusted(
-          scope: scope,
-          status: _toStatus(statuses[scope]),
-          requestedAt: DateTime.now().millisecondsSinceEpoch,
-        ),
+      return PermissionRequestResult.fromTrusted(
+        scope: scope,
+        status: _toStatus(statuses[scope]),
+        requestedAt: DateTime.now().millisecondsSinceEpoch,
       );
-    } on PlatformException catch (error) {
-      return Err(mapPlatformException(error));
-    }
+    });
   }
 
   @override
-  Future<Result<bool, AppFailure>> openSettings(ZfaContext context) async {
+  Future<Result<bool, AppFailure>> openSettings(ZfaContext context) {
     context.throwIfCancelled();
+    return _guard(platform.openSettings);
+  }
+
+  /// Runs [body] and converts every channel failure into a typed [Err] so
+  /// the [PermissionPort] contract ("a platform failure is an
+  /// `Err(AppFailure)`, never a thrown raw exception") holds at this
+  /// boundary.
+  static Future<Result<T, AppFailure>> _guard<T>(
+    Future<T> Function() body,
+  ) async {
     try {
-      return Ok(await platform.openSettings());
+      return Ok(await body());
     } on PlatformException catch (error) {
       return Err(mapPlatformException(error));
+    } on MissingPluginException catch (error) {
+      return Err(mapMissingPluginException(error));
+    } on Exception catch (error) {
+      return Err(
+        AppFailure.unexpected(
+          message: 'Permission channel failed: $error',
+          code: 'channel_error',
+        ),
+      );
     }
   }
 
@@ -84,11 +99,23 @@ class MethodChannelPermissionAdapter implements PermissionPort {
         return AppFailure.policyDenied(message: message, code: error.code);
       case 'timeout':
         return AppFailure.timeout(message: message, code: error.code);
-      case 'unavailable':
-        return AppFailure.unexpected(message: message, code: error.code);
       default:
         return AppFailure.unexpected(message: message, code: error.code);
     }
+  }
+
+  /// Maps a missing native registration onto the v8 failure vocabulary.
+  ///
+  /// `MethodChannel.invokeMethod` throws [MissingPluginException] when no
+  /// handler is registered (desktop/web, or a federated package that never
+  /// registered), which is a platform failure like any other.
+  static AppFailure mapMissingPluginException(MissingPluginException error) {
+    return AppFailure.unexpected(
+      message:
+          error.message ??
+          'No permission platform implementation is registered.',
+      code: 'missing_plugin',
+    );
   }
 
   static PermissionStatus _toStatus(String? wire) {

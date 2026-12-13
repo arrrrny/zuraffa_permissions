@@ -18,6 +18,11 @@ dependencies:
   zuraffa_permissions: ^8.0.0-dev.33
 
 dependency_overrides:
+  # zuraffa_core 8.0.0-dev.34 ships a generated async_slice.zorphy.dart that
+  # predates the `toWire` contract zorphy_annotation added in 3.6.2, so the
+  # kernel does not compile against zorphy_annotation 3.7.0. Pinned back until
+  # zuraffa_core regenerates; tracked upstream (arrrrny/zuraffa_core).
+  zorphy_annotation: 3.6.0
   # Fleet-wide xml policy: pin the override to the latest xml so graphs
   # that still transitively pull the abandoned minio (xml 6.x) resolve
   # cleanly. No sibling path stanzas - they poison the published archive

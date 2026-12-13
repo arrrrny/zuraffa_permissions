@@ -54,22 +54,34 @@ class _LivePermissionPanelState extends State<LivePermissionPanel> {
 
   Future<void> _request(String scopeId) async {
     final result = await _service.request(scopeId, _context);
+    if (!mounted) return;
     final value = result.valueOrNull;
-    if (!mounted || value == null) return;
+    if (value == null) {
+      _showFailure(result.errorOrNull);
+      return;
+    }
     setState(() => _statuses[scopeId] = value.status);
   }
 
   Future<void> _openSettings() async {
-    final launched =
-        (await _service.openSettings(_context)).valueOrNull ?? false;
+    final result = await _service.openSettings(_context);
     if (!mounted) return;
+    final launched = result.valueOrNull ?? false;
+    _showSnackBar(launched ? 'Settings opened' : 'Settings unavailable');
+  }
+
+  void _showFailure(AppFailure? failure) {
+    _showSnackBar(
+      failure == null
+          ? 'Permission request failed'
+          : 'Permission request failed: ${failure.message}',
+    );
+  }
+
+  void _showSnackBar(String message) {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(launched ? 'Settings opened' : 'Settings unavailable'),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override

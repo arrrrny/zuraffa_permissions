@@ -29,9 +29,14 @@ class PermissionScopeRegistry {
 
   /// Registers a custom scope; duplicate ids are rejected with a typed
   /// [AppFailure] so one domain cannot silently shadow another's scope.
+  ///
+  /// This is a synchronous wiring-time API: it throws (fail-fast) instead of
+  /// returning an [Err] because a constructor has no caller to hand a
+  /// `Result` back to, and a silently ignored `Err` would resurrect the
+  /// shadowing this check exists to prevent.
   void register(PermissionScope scope) {
     if (_scopes.containsKey(scope.id)) {
-      throw AppFailure.policyDenied(
+      throw AppFailure.unexpected(
         message: 'A permission scope "${scope.id}" is already registered.',
         code: 'duplicate_scope',
       );
@@ -83,7 +88,7 @@ class PermissionService {
     if (!registry.contains(scopeId)) {
       return Future.value(
         Err(
-          AppFailure.policyDenied(
+          AppFailure.unexpected(
             message: 'No permission scope registered under "$scopeId".',
             code: 'unknown_scope',
           ),

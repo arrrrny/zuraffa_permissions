@@ -18,7 +18,7 @@
 /// ```dart
 /// final permissions = PermissionService();
 /// final result = await permissions.request('camera', context);
-/// if (result.valueOrNull == PermissionStatus.permanentlyDenied) {
+/// if (result.valueOrNull?.status == PermissionStatus.permanentlyDenied) {
 ///   await permissions.openSettings(context);
 /// }
 /// ```

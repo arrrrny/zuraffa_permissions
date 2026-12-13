@@ -33,3 +33,9 @@ dependency_overrides:
   # kernel does not compile against zorphy_annotation 3.7.0. Pinned back until
   # zuraffa_core regenerates; tracked upstream (arrrrny/zuraffa_core).
   zorphy_annotation: 3.6.0
+  # Fleet-wide xml policy: pin the override to the latest xml so graphs
+  # that still transitively pull the abandoned minio (xml 6.x) resolve
+  # cleanly. No sibling path stanzas - they poison the published archive
+  # (pub does NOT strip overrides); local dev resolution rides a
+  # gitignored pubspec_overrides.yaml.
+  xml: 7.1.0
