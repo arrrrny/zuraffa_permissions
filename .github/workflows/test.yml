@@ -17,7 +17,7 @@ permissions:
 # The committed pubspecs carry dev-only dependency_overrides that point at
 # sibling working copies OUTSIDE this repo (`path: ../../../zuraffa`) and
 # cannot resolve on a fresh checkout, so every job strips them and resolves
-# against the published fleet. The deletion is never committed (see
+# against pub.dev. The deletion is never committed (see
 # PUBLISH.md: dev-only state; pub strips overrides on publish anyway) —
 # which is also why pub may report the stripped pubspec as "modified in
 # git" during the dry-run: expected noise, the exit code is what gates.
@@ -43,12 +43,6 @@ jobs:
   member:
     name: ${{ matrix.member }} (${{ matrix.tool }})
     runs-on: ubuntu-latest
-    env:
-      # The fleet registry (a pub.dev mirror) serves the in-family dev
-      # versions. A per-dependency `hosted:` alone cannot resolve the graph
-      # because already-published siblings still point at pub.dev, so CI
-      # resolves the whole graph from the fleet registry (issue #22).
-      PUB_HOSTED_URL: https://pub.zuzu.dev
     strategy:
       fail-fast: false
       matrix:
@@ -73,18 +67,6 @@ jobs:
 
       - name: strip dev-only path overrides (resolve against the published fleet)
         run: ./scripts/strip_dev_overrides.sh
-
-      - name: authenticate to the fleet registry (pub.zuzu.dev)
-        env:
-          PUB_ZUZU_TOKEN: ${{ secrets.PUB_ZUZU_TOKEN }}
-        run: |
-          # Resolve in-family deps from the fleet registry. Reads are anonymous
-          # today; the token is wired for a registry that requires auth.
-          if [ -n "$PUB_ZUZU_TOKEN" ]; then
-            dart pub token add https://pub.zuzu.dev --env-var=PUB_ZUZU_TOKEN
-          else
-            echo "PUB_ZUZU_TOKEN is not set; resolving pub.zuzu.dev anonymously"
-          fi
 
       - name: pub get
         run: ${{ matrix.tool }} pub get
@@ -128,9 +110,6 @@ jobs:
   example:
     name: example app (headless widget tests)
     runs-on: ubuntu-latest
-    env:
-      # See the member job: resolve from the fleet registry (issue #22).
-      PUB_HOSTED_URL: https://pub.zuzu.dev
     steps:
       - uses: actions/checkout@v4
 
@@ -141,18 +120,6 @@ jobs:
 
       - name: strip dev-only path overrides (resolve against the published fleet)
         run: ./scripts/strip_dev_overrides.sh
-
-      - name: authenticate to the fleet registry (pub.zuzu.dev)
-        env:
-          PUB_ZUZU_TOKEN: ${{ secrets.PUB_ZUZU_TOKEN }}
-        run: |
-          # Resolve in-family deps from the fleet registry. Reads are anonymous
-          # today; the token is wired for a registry that requires auth.
-          if [ -n "$PUB_ZUZU_TOKEN" ]; then
-            dart pub token add https://pub.zuzu.dev --env-var=PUB_ZUZU_TOKEN
-          else
-            echo "PUB_ZUZU_TOKEN is not set; resolving pub.zuzu.dev anonymously"
-          fi
 
       - name: flutter pub get
         run: flutter pub get

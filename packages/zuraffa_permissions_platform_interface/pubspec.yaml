@@ -3,7 +3,7 @@ description: >-
   The platform interface contract for zuraffa_permissions: the
   MethodChannel protocol and the PermissionPort bridge platform
   implementations conform to.
-version: 8.0.0-dev.33
+version: 8.0.0-dev.34
 homepage: https://zuraffa.com
 
 environment:
@@ -14,12 +14,10 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core:
-    hosted: https://pub.zuzu.dev
-    version: ^8.0.0-dev.33
+    version: ^8.0.0-dev.34
   plugin_platform_interface: ^2.1.8
   zuraffa_permissions:
-    hosted: https://pub.zuzu.dev
-    version: ^8.0.0-dev.33
+    version: ^8.0.0-dev.34
 
 dependency_overrides:
   # zuraffa_core 8.0.0-dev.34 ships a generated async_slice.zorphy.dart that
