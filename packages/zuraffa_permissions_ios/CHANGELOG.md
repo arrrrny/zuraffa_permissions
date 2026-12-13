@@ -1,3 +1,7 @@
+## 8.0.0-dev.33 - 2026-12-13
+
+- Migrated to the Zuraffa v8 kernel (`zuraffa_core: ^8.0.0-dev.33`) and aligned with the 8.0.0-dev.33 federated family.
+
 ## 7.6.1 - 2026-11-20
 
 - Fleet alignment to 7.6.1 and pub.dev 160/160 pana compliance.

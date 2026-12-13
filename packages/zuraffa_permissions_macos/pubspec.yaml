@@ -20,9 +20,15 @@ flutter:
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_core: ^8.0.0-dev.33
-  zuraffa_permissions: ^8.0.0-dev.33
-  zuraffa_permissions_platform_interface: ^8.0.0-dev.33
+  zuraffa_core:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_platform_interface:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
 
 dependency_overrides:
   # zuraffa_core 8.0.0-dev.34 ships a generated async_slice.zorphy.dart that

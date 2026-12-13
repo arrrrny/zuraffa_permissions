@@ -32,14 +32,26 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  zuraffa_core: ^8.0.0-dev.33
+  zuraffa_core:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
 
   # The federated plugin under test (app-facing + platform siblings).
-  zuraffa_permissions: ^8.0.0-dev.33
-  zuraffa_permissions_platform_interface: ^8.0.0-dev.33
-  zuraffa_permissions_android: ^8.0.0-dev.33
-  zuraffa_permissions_ios: ^8.0.0-dev.33
-  zuraffa_permissions_macos: ^8.0.0-dev.33
+  zuraffa_permissions:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_platform_interface:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_android:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_ios:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_macos:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
 
   material_ui: any
 
