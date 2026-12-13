@@ -1,10 +1,11 @@
-import 'package:zuraffa/zuraffa.dart' hide Role;
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/permission/permission.dart';
 import '../../../domain/entities/role/role.dart';
 import '../../../domain/entities/role_permission/role_permission.dart';
 import '../../../domain/entities/user_permission/user_permission.dart';
 import '../../../domain/entities/user_role/user_role.dart';
+import '../../../domain/query/entity_query.dart';
 import '../permission/permission_datasource.dart';
 import '../role/role_datasource.dart';
 import '../role_permission/role_permission_datasource.dart';
@@ -16,9 +17,9 @@ import '../user_role/user_role_datasource.dart';
 /// control layer — and every host app's permission logic — runs and
 /// tests without a platform.
 ///
-/// Used as the default store wired by `registerPermissionDependencies`;
-/// swap in backed implementations of the same datasource contracts for
-/// production persistence.
+/// Wired by [PermissionsModule] as the default store; swap in backed
+/// implementations of the same datasource contracts for production
+/// persistence.
 class InMemoryPermissionStore {
   final Map<String, Permission> permissions = {};
   final Map<String, Role> roles = {};
@@ -39,49 +40,61 @@ class InMemoryPermissionStore {
 
 /// Shared helpers for the in-memory datasource adapters.
 class InMemoryStoreOps {
-  static ZuraffaPlatformException notFound(String what) =>
-      ZuraffaPlatformException(
-        code: 'not_found',
-        message: 'No $what matches the query.',
-      );
+  static AppFailure notFound(String what) => AppFailure.notFound(
+    message: 'No $what matches the query.',
+    code: 'not_found',
+  );
 
-  static ZuraffaPlatformException duplicate(String what) =>
-      ZuraffaPlatformException(
-        code: 'duplicate_id',
-        message: '$what already exists.',
-      );
+  static AppFailure duplicate(String what) => AppFailure.conflict(
+    message: '$what already exists.',
+    code: 'duplicate_id',
+  );
 
-  static String require(Map<String, dynamic>? params, String key) {
-    final value = params?[key];
-    if (value is String && value.isNotEmpty) return value;
-    throw ZuraffaPlatformException(
-      code: 'invalid_query',
-      message: 'Query is missing the required "$key" parameter.',
-    );
+  static AppFailure invalidQuery(String key) => AppFailure.unexpected(
+    message: 'Query is missing the required "$key" parameter.',
+    code: 'invalid_query',
+  );
+
+  static Result<String, AppFailure> require(EntityQuery query, String key) {
+    final value = query.params[key];
+    if (value is String && value.isNotEmpty) return Ok(value);
+    return Err(invalidQuery(key));
   }
 
-  static String keyOf(Map<String, dynamic>? params, List<String> keys) =>
-      keys.map((k) => require(params, k)).join('::');
+  static Result<String, AppFailure> keyOf(
+    EntityQuery query,
+    List<String> keys,
+  ) {
+    final parts = <String>[];
+    for (final key in keys) {
+      final value = require(query, key);
+      if (value case Err<String, AppFailure>(:final failure)) {
+        return Err(failure);
+      }
+      parts.add(value.getOrElse(() => ''));
+    }
+    return Ok(parts.join('::'));
+  }
 
-  /// Filters [source] by every entry of [params] matched against
-  /// [fields], then applies [limit]/[offset].
+  /// Filters [source] by every entry of [query]'s params matched against
+  /// [fields], then applies limit/offset.
   static List<T> filter<T>(
     Iterable<T> source,
-    Map<String, dynamic>? params,
-    Map<String, dynamic> Function(T) fields, {
-    int? limit,
-    int? offset,
-  }) {
+    EntityQuery query,
+    Map<String, Object?> Function(T) fields,
+  ) {
     var result = source.where((item) {
       final map = fields(item);
-      for (final entry in (params ?? const {}).entries) {
+      for (final entry in query.params.entries) {
         if (map[entry.key] != entry.value) return false;
       }
       return true;
     }).toList();
+    final offset = query.offset;
     if (offset != null && offset > 0) {
       result = result.skip(offset).toList();
     }
+    final limit = query.limit;
     if (limit != null && limit >= 0) {
       result = result.take(limit).toList();
     }
@@ -90,247 +103,311 @@ class InMemoryStoreOps {
 }
 
 /// In-memory [PermissionDataSource]: permissions keyed by id.
-class InMemoryPermissionDataSource
-    with Loggable, FailureHandler
-    implements PermissionDataSource {
-  InMemoryPermissionStore store;
-
+class InMemoryPermissionDataSource implements PermissionDataSource {
   InMemoryPermissionDataSource(this.store);
 
+  final InMemoryPermissionStore store;
+
   @override
-  Future<Permission> get(QueryParams<Permission> params) async {
-    final id = InMemoryStoreOps.require(params.params, 'id');
-    final permission = store.permissions[id];
-    if (permission == null) throw InMemoryStoreOps.notFound('permission');
-    return permission;
+  Future<Result<Permission, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final id = InMemoryStoreOps.require(query, 'id');
+    if (id case Err<String, AppFailure>(:final failure)) return Err(failure);
+    final permission = store.permissions[id.valueOrNull];
+    if (permission == null) return Err(InMemoryStoreOps.notFound('permission'));
+    return Ok(permission);
   }
 
   @override
-  Future<List<Permission>> getList(ListQueryParams<Permission> params) async {
-    return InMemoryStoreOps.filter<Permission>(
-      store.permissions.values,
-      params.params,
-      (p) => {'id': p.id, 'name': p.name, 'scopeId': p.scopeId},
-      limit: params.limit,
-      offset: params.offset,
+  Future<Result<List<Permission>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    return Ok(
+      InMemoryStoreOps.filter<Permission>(
+        store.permissions.values,
+        query,
+        (p) => {'id': p.id, 'name': p.name, 'scopeId': p.scopeId},
+      ),
     );
   }
 
   @override
-  Future<Permission> create(Permission permission) async {
+  Future<Result<Permission, AppFailure>> create(
+    Permission permission,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
     if (store.permissions.containsKey(permission.id)) {
-      throw InMemoryStoreOps.duplicate('A permission "${permission.id}"');
+      return Err(InMemoryStoreOps.duplicate('A permission "${permission.id}"'));
     }
     store.permissions[permission.id] = permission;
-    return permission;
+    return Ok(permission);
   }
 }
 
 /// In-memory [RoleDataSource]: roles keyed by id.
-class InMemoryRoleDataSource
-    with Loggable, FailureHandler
-    implements RoleDataSource {
-  InMemoryPermissionStore store;
-
+class InMemoryRoleDataSource implements RoleDataSource {
   InMemoryRoleDataSource(this.store);
 
+  final InMemoryPermissionStore store;
+
   @override
-  Future<Role> get(QueryParams<Role> params) async {
-    final id = InMemoryStoreOps.require(params.params, 'id');
-    final role = store.roles[id];
-    if (role == null) throw InMemoryStoreOps.notFound('role');
-    return role;
+  Future<Result<Role, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final id = InMemoryStoreOps.require(query, 'id');
+    if (id case Err<String, AppFailure>(:final failure)) return Err(failure);
+    final role = store.roles[id.valueOrNull];
+    if (role == null) return Err(InMemoryStoreOps.notFound('role'));
+    return Ok(role);
   }
 
   @override
-  Future<List<Role>> getList(ListQueryParams<Role> params) async {
-    return InMemoryStoreOps.filter<Role>(
-      store.roles.values,
-      params.params,
-      (r) => {'id': r.id, 'name': r.name},
-      limit: params.limit,
-      offset: params.offset,
+  Future<Result<List<Role>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    return Ok(
+      InMemoryStoreOps.filter<Role>(
+        store.roles.values,
+        query,
+        (r) => {'id': r.id, 'name': r.name},
+      ),
     );
   }
 
   @override
-  Future<Role> create(Role role) async {
+  Future<Result<Role, AppFailure>> create(Role role, ZfaContext context) async {
+    context.throwIfCancelled();
     if (store.roles.containsKey(role.id)) {
-      throw InMemoryStoreOps.duplicate('A role "${role.id}"');
+      return Err(InMemoryStoreOps.duplicate('A role "${role.id}"'));
     }
     store.roles[role.id] = role;
-    return role;
+    return Ok(role);
   }
 }
 
 /// In-memory [UserPermissionDataSource]: direct user grants keyed by
 /// the (userId, permissionId) pair.
-class InMemoryUserPermissionDataSource
-    with Loggable, FailureHandler
-    implements UserPermissionDataSource {
-  InMemoryPermissionStore store;
-
+class InMemoryUserPermissionDataSource implements UserPermissionDataSource {
   InMemoryUserPermissionDataSource(this.store);
 
+  final InMemoryPermissionStore store;
+
   @override
-  Future<UserPermission> get(QueryParams<UserPermission> params) async {
-    final key = InMemoryStoreOps.keyOf(params.params, [
-      'userId',
-      'permissionId',
-    ]);
-    final grant = store.userPermissions[key];
-    if (grant == null) throw InMemoryStoreOps.notFound('user permission');
-    return grant;
+  Future<Result<UserPermission, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final key = InMemoryStoreOps.keyOf(query, ['userId', 'permissionId']);
+    if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
+    final grant = store.userPermissions[key.valueOrNull];
+    if (grant == null) {
+      return Err(InMemoryStoreOps.notFound('user permission'));
+    }
+    return Ok(grant);
   }
 
   @override
-  Future<List<UserPermission>> getList(
-    ListQueryParams<UserPermission> params,
+  Future<Result<List<UserPermission>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
   ) async {
-    return InMemoryStoreOps.filter<UserPermission>(
-      store.userPermissions.values,
-      params.params,
-      (g) => {'userId': g.userId, 'permissionId': g.permissionId},
-      limit: params.limit,
-      offset: params.offset,
+    context.throwIfCancelled();
+    return Ok(
+      InMemoryStoreOps.filter<UserPermission>(
+        store.userPermissions.values,
+        query,
+        (g) => {'userId': g.userId, 'permissionId': g.permissionId},
+      ),
     );
   }
 
   @override
-  Future<UserPermission> create(UserPermission userPermission) async {
+  Future<Result<UserPermission, AppFailure>> create(
+    UserPermission userPermission,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
     final key = '${userPermission.userId}::${userPermission.permissionId}';
     if (store.userPermissions.containsKey(key)) {
-      throw ZuraffaPlatformException(
-        code: 'duplicate_grant',
-        message:
-            'User "${userPermission.userId}" already holds '
-            '"${userPermission.permissionId}".',
+      return Err(
+        AppFailure.conflict(
+          message:
+              'User "${userPermission.userId}" already holds '
+              '"${userPermission.permissionId}".',
+          code: 'duplicate_grant',
+        ),
       );
     }
     store.userPermissions[key] = userPermission;
-    return userPermission;
+    return Ok(userPermission);
   }
 
   @override
-  Future<void> delete(QueryParams<UserPermission> params) async {
-    final key = InMemoryStoreOps.keyOf(params.params, [
-      'userId',
-      'permissionId',
-    ]);
-    if (store.userPermissions.remove(key) == null) {
-      throw InMemoryStoreOps.notFound('user permission');
+  Future<Result<void, AppFailure>> delete(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final key = InMemoryStoreOps.keyOf(query, ['userId', 'permissionId']);
+    if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
+    if (store.userPermissions.remove(key.valueOrNull) == null) {
+      return Err(InMemoryStoreOps.notFound('user permission'));
     }
+    return const Ok(null);
   }
 }
 
 /// In-memory [UserRoleDataSource]: role assignments keyed by the
 /// (userId, roleId) pair.
-class InMemoryUserRoleDataSource
-    with Loggable, FailureHandler
-    implements UserRoleDataSource {
-  InMemoryPermissionStore store;
-
+class InMemoryUserRoleDataSource implements UserRoleDataSource {
   InMemoryUserRoleDataSource(this.store);
 
+  final InMemoryPermissionStore store;
+
   @override
-  Future<UserRole> get(QueryParams<UserRole> params) async {
-    final key = InMemoryStoreOps.keyOf(params.params, ['userId', 'roleId']);
-    final assignment = store.userRoles[key];
-    if (assignment == null) throw InMemoryStoreOps.notFound('user role');
-    return assignment;
+  Future<Result<UserRole, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final key = InMemoryStoreOps.keyOf(query, ['userId', 'roleId']);
+    if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
+    final assignment = store.userRoles[key.valueOrNull];
+    if (assignment == null) return Err(InMemoryStoreOps.notFound('user role'));
+    return Ok(assignment);
   }
 
   @override
-  Future<List<UserRole>> getList(ListQueryParams<UserRole> params) async {
-    return InMemoryStoreOps.filter<UserRole>(
-      store.userRoles.values,
-      params.params,
-      (a) => {'userId': a.userId, 'roleId': a.roleId},
-      limit: params.limit,
-      offset: params.offset,
+  Future<Result<List<UserRole>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    return Ok(
+      InMemoryStoreOps.filter<UserRole>(
+        store.userRoles.values,
+        query,
+        (a) => {'userId': a.userId, 'roleId': a.roleId},
+      ),
     );
   }
 
   @override
-  Future<UserRole> create(UserRole userRole) async {
+  Future<Result<UserRole, AppFailure>> create(
+    UserRole userRole,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
     final key = '${userRole.userId}::${userRole.roleId}';
     if (store.userRoles.containsKey(key)) {
-      throw ZuraffaPlatformException(
-        code: 'duplicate_assignment',
-        message:
-            'User "${userRole.userId}" already holds role '
-            '"${userRole.roleId}".',
+      return Err(
+        AppFailure.conflict(
+          message:
+              'User "${userRole.userId}" already holds role '
+              '"${userRole.roleId}".',
+          code: 'duplicate_assignment',
+        ),
       );
     }
     store.userRoles[key] = userRole;
-    return userRole;
+    return Ok(userRole);
   }
 
   @override
-  Future<void> delete(QueryParams<UserRole> params) async {
-    final key = InMemoryStoreOps.keyOf(params.params, ['userId', 'roleId']);
-    if (store.userRoles.remove(key) == null) {
-      throw InMemoryStoreOps.notFound('user role');
+  Future<Result<void, AppFailure>> delete(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final key = InMemoryStoreOps.keyOf(query, ['userId', 'roleId']);
+    if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
+    if (store.userRoles.remove(key.valueOrNull) == null) {
+      return Err(InMemoryStoreOps.notFound('user role'));
     }
+    return const Ok(null);
   }
 }
 
 /// In-memory [RolePermissionDataSource]: role → permission membership
 /// keyed by the (roleId, permissionId) pair.
-class InMemoryRolePermissionDataSource
-    with Loggable, FailureHandler
-    implements RolePermissionDataSource {
-  InMemoryPermissionStore store;
-
+class InMemoryRolePermissionDataSource implements RolePermissionDataSource {
   InMemoryRolePermissionDataSource(this.store);
 
+  final InMemoryPermissionStore store;
+
   @override
-  Future<RolePermission> get(QueryParams<RolePermission> params) async {
-    final key = InMemoryStoreOps.keyOf(params.params, [
-      'roleId',
-      'permissionId',
-    ]);
-    final membership = store.rolePermissions[key];
-    if (membership == null) throw InMemoryStoreOps.notFound('role permission');
-    return membership;
+  Future<Result<RolePermission, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final key = InMemoryStoreOps.keyOf(query, ['roleId', 'permissionId']);
+    if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
+    final membership = store.rolePermissions[key.valueOrNull];
+    if (membership == null) {
+      return Err(InMemoryStoreOps.notFound('role permission'));
+    }
+    return Ok(membership);
   }
 
   @override
-  Future<List<RolePermission>> getList(
-    ListQueryParams<RolePermission> params,
+  Future<Result<List<RolePermission>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
   ) async {
-    return InMemoryStoreOps.filter<RolePermission>(
-      store.rolePermissions.values,
-      params.params,
-      (m) => {'roleId': m.roleId, 'permissionId': m.permissionId},
-      limit: params.limit,
-      offset: params.offset,
+    context.throwIfCancelled();
+    return Ok(
+      InMemoryStoreOps.filter<RolePermission>(
+        store.rolePermissions.values,
+        query,
+        (m) => {'roleId': m.roleId, 'permissionId': m.permissionId},
+      ),
     );
   }
 
   @override
-  Future<RolePermission> create(RolePermission rolePermission) async {
+  Future<Result<RolePermission, AppFailure>> create(
+    RolePermission rolePermission,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
     final key = '${rolePermission.roleId}::${rolePermission.permissionId}';
     if (store.rolePermissions.containsKey(key)) {
-      throw ZuraffaPlatformException(
-        code: 'duplicate_membership',
-        message:
-            'Role "${rolePermission.roleId}" already holds '
-            '"${rolePermission.permissionId}".',
+      return Err(
+        AppFailure.conflict(
+          message:
+              'Role "${rolePermission.roleId}" already holds '
+              '"${rolePermission.permissionId}".',
+          code: 'duplicate_membership',
+        ),
       );
     }
     store.rolePermissions[key] = rolePermission;
-    return rolePermission;
+    return Ok(rolePermission);
   }
 
   @override
-  Future<void> delete(QueryParams<RolePermission> params) async {
-    final key = InMemoryStoreOps.keyOf(params.params, [
-      'roleId',
-      'permissionId',
-    ]);
-    if (store.rolePermissions.remove(key) == null) {
-      throw InMemoryStoreOps.notFound('role permission');
+  Future<Result<void, AppFailure>> delete(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final key = InMemoryStoreOps.keyOf(query, ['roleId', 'permissionId']);
+    if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
+    if (store.rolePermissions.remove(key.valueOrNull) == null) {
+      return Err(InMemoryStoreOps.notFound('role permission'));
     }
+    return const Ok(null);
   }
 }

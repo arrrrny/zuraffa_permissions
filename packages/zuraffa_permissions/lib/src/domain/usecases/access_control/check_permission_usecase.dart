@@ -1,8 +1,6 @@
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../../entities/role_permission/role_permission.dart';
-import '../../entities/user_permission/user_permission.dart';
-import '../../entities/user_role/user_role.dart';
+import '../../query/entity_query.dart';
 import '../../repositories/role_permission_repository.dart';
 import '../../repositories/user_permission_repository.dart';
 import '../../repositories/user_role_repository.dart';
@@ -22,7 +20,7 @@ class CheckPermissionParams {
 /// holds [CheckPermissionParams.permissionId] — directly or through any
 /// assigned role. Pure use case over the permission store; no statics,
 /// no Flutter.
-class CheckPermissionUseCase extends UseCase<bool, CheckPermissionParams> {
+class CheckPermissionUseCase {
   CheckPermissionUseCase(
     this._userPermissions,
     this._userRoles,
@@ -33,37 +31,42 @@ class CheckPermissionUseCase extends UseCase<bool, CheckPermissionParams> {
   final UserRoleRepository _userRoles;
   final RolePermissionRepository _rolePermissions;
 
-  @override
-  Future<bool> execute(
+  Future<Result<bool, AppFailure>> execute(
     CheckPermissionParams params,
-    CancelToken? cancelToken,
+    ZfaContext context,
   ) async {
-    cancelToken?.throwIfCancelled();
+    context.throwIfCancelled();
 
     final directGrants = await _userPermissions.getList(
-      ListQueryParams<UserPermission>(
+      EntityQuery(
         params: {'userId': params.userId, 'permissionId': params.permissionId},
       ),
+      context,
     );
-    if (directGrants.isNotEmpty) return true;
+    if (directGrants.isErr) return Err(directGrants.errorOrNull!);
+    if (directGrants.valueOrNull!.isNotEmpty) return const Ok(true);
 
     final assignments = await _userRoles.getList(
-      ListQueryParams<UserRole>(params: {'userId': params.userId}),
+      EntityQuery(params: {'userId': params.userId}),
+      context,
     );
+    if (assignments.isErr) return Err(assignments.errorOrNull!);
     // One membership query per assignment: O(roles) round-trips. The
     // default store is in-memory, where that is free; a backed datasource
     // batch of role ids would age better if this ever becomes hot.
-    for (final assignment in assignments) {
+    for (final assignment in assignments.valueOrNull!) {
       final memberships = await _rolePermissions.getList(
-        ListQueryParams<RolePermission>(
+        EntityQuery(
           params: {
             'roleId': assignment.roleId,
             'permissionId': params.permissionId,
           },
         ),
+        context,
       );
-      if (memberships.isNotEmpty) return true;
+      if (memberships.isErr) return Err(memberships.errorOrNull!);
+      if (memberships.valueOrNull!.isNotEmpty) return const Ok(true);
     }
-    return false;
+    return const Ok(false);
   }
 }

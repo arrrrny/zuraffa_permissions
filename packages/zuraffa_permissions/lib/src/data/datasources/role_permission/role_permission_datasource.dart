@@ -1,13 +1,24 @@
-// GENERATED - DO NOT EDIT
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/role_permission/role_permission.dart';
+import '../../../domain/query/entity_query.dart';
 
-abstract class RolePermissionDataSource with Loggable, FailureHandler {
-  Future<RolePermission> get(QueryParams<RolePermission> params);
-  Future<List<RolePermission>> getList(ListQueryParams<RolePermission> params);
-  Future<RolePermission> create(RolePermission rolePermission);
-  Future<void> delete(QueryParams<RolePermission> params);
+/// The persistence contract for [RolePermission] entities.
+abstract class RolePermissionDataSource {
+  Future<Result<RolePermission, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  );
+  Future<Result<List<RolePermission>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  );
+  Future<Result<RolePermission, AppFailure>> create(
+    RolePermission entity,
+    ZfaContext context,
+  );
+  Future<Result<void, AppFailure>> delete(
+    EntityQuery query,
+    ZfaContext context,
+  );
 }
-
-// END GENERATED

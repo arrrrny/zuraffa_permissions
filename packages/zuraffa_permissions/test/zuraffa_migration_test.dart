@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:zuraffa/zuraffa.dart' show GetIt, UseCase;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions/src/data/repositories/data_permission_repository.dart';
 import 'package:zuraffa_permissions/src/data/repositories/data_role_permission_repository.dart';
@@ -7,17 +7,17 @@ import 'package:zuraffa_permissions/src/data/repositories/data_role_repository.d
 import 'package:zuraffa_permissions/src/data/repositories/data_user_permission_repository.dart';
 import 'package:zuraffa_permissions/src/data/repositories/data_user_role_repository.dart';
 
-/// Spec `055-v6-permissions-migration` (issue #668, EPIC #214) — the
-/// package is built on the **published** Zuraffa framework: permission
-/// and role domain objects are Zuraffa entities (FR-001), every
-/// persistence op flows through Zuraffa datasources/repositories
-/// (FR-002), and all business logic — permission checks, role
-/// assignment, access control — runs through Zuraffa use cases
-/// (FR-003) that host apps resolve from GetIt (FR-004).
+/// The v8 kernel migration (issue #19): permission and role domain objects are
+/// Zorphy v3 entities, persistence flows through plain datasources and
+/// repositories, every use case takes a trailing [ZfaContext] and answers
+/// `Result<T, AppFailure>`, and [PermissionsModule] composes the stack with no
+/// service locator.
 void main() {
-  group('FR-001: permission domain objects are Zuraffa entities', () {
+  final context = ZfaContext.root();
+
+  group('FR-001: permission domain objects are Zorphy entities', () {
     test('Permission carries a unique identifier and scope link', () {
-      final permission = Permission(
+      final permission = Permission.fromTrusted(
         id: 'perm.camera.read',
         name: 'Read camera',
         description: 'Allows reading from the camera.',
@@ -29,7 +29,7 @@ void main() {
     });
 
     test('Role is an entity with a unique identifier', () {
-      final role = Role(
+      final role = Role.fromTrusted(
         id: 'role.content-editor',
         name: 'Content editor',
         description: 'May edit content.',
@@ -39,7 +39,7 @@ void main() {
     });
 
     test('UserPermission links a user to a granted permission', () {
-      final grant = UserPermission(
+      final grant = UserPermission.fromTrusted(
         userId: 'user-1',
         permissionId: 'perm.camera.read',
         grantedAt: 1700000000000,
@@ -49,7 +49,7 @@ void main() {
     });
 
     test('UserRole links a user to an assigned role', () {
-      final assignment = UserRole(
+      final assignment = UserRole.fromTrusted(
         userId: 'user-1',
         roleId: 'role.content-editor',
         assignedAt: 1700000000000,
@@ -59,7 +59,7 @@ void main() {
     });
 
     test('RolePermission joins a role to one of its permissions', () {
-      final join = RolePermission(
+      final join = RolePermission.fromTrusted(
         roleId: 'role.content-editor',
         permissionId: 'perm.article.publish',
       );
@@ -67,29 +67,31 @@ void main() {
       expect(join.permissionId, 'perm.article.publish');
     });
 
-    test('entities round-trip through JSON', () {
-      final role = Role(
+    test('entities round-trip through the Zorphy wire codec', () {
+      final role = Role.fromTrusted(
         id: 'role.admin',
         name: 'Admin',
         description: 'Administrator.',
       );
-      final restored = Role.fromJson(role.toJson());
+      final restored = Role.fromJson(role.toJson()).getOrThrow();
       expect(restored.id, role.id);
       expect(restored.name, role.name);
 
-      final permission = Permission(
+      final permission = Permission.fromTrusted(
         id: 'perm.a',
         name: 'A',
         description: 'desc',
         scopeId: 'camera',
       );
-      final restoredPermission = Permission.fromJson(permission.toJson());
+      final restoredPermission = Permission.fromJson(
+        permission.toJson(),
+      ).getOrThrow();
       expect(restoredPermission.id, permission.id);
       expect(restoredPermission.scopeId, permission.scopeId);
     });
   });
 
-  group('FR-003: access control runs through Zuraffa use cases', () {
+  group('FR-003: access control runs through v8 use cases', () {
     late InMemoryPermissionStore store;
     late CheckPermissionUseCase checkPermission;
     late AssignRoleToUserUseCase assignRole;
@@ -137,33 +139,37 @@ void main() {
       );
 
       await createPermission.execute(
-        Permission(
+        Permission.fromTrusted(
           id: 'perm.camera.read',
           name: 'Read camera',
           description: '',
           scopeId: 'camera',
         ),
-        null,
+        context,
       );
       await createPermission.execute(
-        Permission(
+        Permission.fromTrusted(
           id: 'perm.article.publish',
           name: 'Publish article',
           description: '',
           scopeId: 'storage',
         ),
-        null,
+        context,
       );
       await createRole.execute(
-        Role(id: 'role.publisher', name: 'Publisher', description: ''),
-        null,
+        Role.fromTrusted(
+          id: 'role.publisher',
+          name: 'Publisher',
+          description: '',
+        ),
+        context,
       );
       await grantPermissionToRole.execute(
-        RolePermission(
+        RolePermission.fromTrusted(
           roleId: 'role.publisher',
           permissionId: 'perm.article.publish',
         ),
-        null,
+        context,
       );
     });
 
@@ -173,48 +179,48 @@ void main() {
           userId: 'user-1',
           permissionId: 'perm.camera.read',
         ),
-        null,
+        context,
       );
-      expect(allowed, isFalse);
+      expect(allowed.valueOrNull, isFalse);
     });
 
     test('a direct user grant satisfies the check (FR-003)', () async {
       await grantPermission.execute(
-        UserPermission(
+        UserPermission.fromTrusted(
           userId: 'user-1',
           permissionId: 'perm.camera.read',
           grantedAt: 1700000000000,
         ),
-        null,
+        context,
       );
       final allowed = await checkPermission.execute(
         const CheckPermissionParams(
           userId: 'user-1',
           permissionId: 'perm.camera.read',
         ),
-        null,
+        context,
       );
-      expect(allowed, isTrue);
+      expect(allowed.valueOrNull, isTrue);
     });
 
     test('a role assignment grants the role permissions (FR-003)', () async {
       await assignRole.execute(
-        UserRole(
+        UserRole.fromTrusted(
           userId: 'user-2',
           roleId: 'role.publisher',
           assignedAt: 1700000000000,
         ),
-        null,
+        context,
       );
       final allowed = await checkPermission.execute(
         const CheckPermissionParams(
           userId: 'user-2',
           permissionId: 'perm.article.publish',
         ),
-        null,
+        context,
       );
       expect(
-        allowed,
+        allowed.valueOrNull,
         isTrue,
         reason: 'role membership implies its permissions',
       );
@@ -222,116 +228,114 @@ void main() {
 
     test('revoking a direct grant removes the access', () async {
       await grantPermission.execute(
-        UserPermission(
+        UserPermission.fromTrusted(
           userId: 'user-3',
           permissionId: 'perm.camera.read',
           grantedAt: 1700000000000,
         ),
-        null,
+        context,
       );
       await revokePermission.execute(
         const RevokePermissionParams(
           userId: 'user-3',
           permissionId: 'perm.camera.read',
         ),
-        null,
+        context,
       );
       final allowed = await checkPermission.execute(
         const CheckPermissionParams(
           userId: 'user-3',
           permissionId: 'perm.camera.read',
         ),
-        null,
+        context,
       );
-      expect(allowed, isFalse);
+      expect(allowed.valueOrNull, isFalse);
     });
 
     test('removing a role assignment drops role-derived access', () async {
       await assignRole.execute(
-        UserRole(
+        UserRole.fromTrusted(
           userId: 'user-4',
           roleId: 'role.publisher',
           assignedAt: 1700000000000,
         ),
-        null,
+        context,
       );
       await removeRole.execute(
         const RemoveRoleParams(userId: 'user-4', roleId: 'role.publisher'),
-        null,
+        context,
       );
       final allowed = await checkPermission.execute(
         const CheckPermissionParams(
           userId: 'user-4',
           permissionId: 'perm.article.publish',
         ),
-        null,
+        context,
       );
-      expect(allowed, isFalse);
+      expect(allowed.valueOrNull, isFalse);
     });
 
     test(
       'effective permissions merge direct grants and role grants, deduped',
       () async {
         await grantPermission.execute(
-          UserPermission(
+          UserPermission.fromTrusted(
             userId: 'user-5',
             permissionId: 'perm.camera.read',
             grantedAt: 1700000000000,
           ),
-          null,
+          context,
         );
         await assignRole.execute(
-          UserRole(
+          UserRole.fromTrusted(
             userId: 'user-5',
             roleId: 'role.publisher',
             assignedAt: 1700000000000,
           ),
-          null,
+          context,
         );
         await grantPermission.execute(
-          UserPermission(
+          UserPermission.fromTrusted(
             userId: 'user-5',
             permissionId: 'perm.article.publish',
             grantedAt: 1700000000001,
           ),
-          null,
+          context,
         );
         final permissions = await listUserPermissions.execute(
           const ListUserPermissionsParams(userId: 'user-5'),
-          null,
+          context,
         );
-        final ids = permissions.map((p) => p.id).toSet();
+        final ids = permissions.valueOrNull!.map((p) => p.id).toSet();
         expect(ids, {
           'perm.camera.read',
           'perm.article.publish',
         }, reason: 'direct + role-derived grants merge without duplicates');
-        expect(permissions, hasLength(ids.length));
+        expect(permissions.valueOrNull, hasLength(ids.length));
       },
     );
   });
 
-  group('FR-002/FR-004: persistence through datasources wired onto GetIt', () {
-    test('registerPermissionDependencies exposes the use cases', () {
-      final getIt = GetIt.instance..reset();
-      registerPermissionDependencies(getIt);
+  group('FR-002/FR-004: the module replaces the service locator', () {
+    test('PermissionsModule exposes the use cases and repositories', () async {
+      final module = PermissionsModule();
+      await module.start(context);
+      addTearDown(module.stop);
 
-      expect(getIt.isRegistered<CheckPermissionUseCase>(), isTrue);
-      expect(getIt.isRegistered<AssignRoleToUserUseCase>(), isTrue);
-      expect(getIt.isRegistered<ListUserPermissionsUseCase>(), isTrue);
-      expect(getIt.isRegistered<PermissionRepository>(), isTrue);
-      expect(getIt.isRegistered<RoleRepository>(), isTrue);
-
-      final check = getIt<CheckPermissionUseCase>();
-      expect(check, isA<UseCase<bool, CheckPermissionParams>>());
-      getIt.reset();
+      expect(module.checkPermission, isA<CheckPermissionUseCase>());
+      expect(module.assignRoleToUser, isA<AssignRoleToUserUseCase>());
+      expect(module.listUserPermissions, isA<ListUserPermissionsUseCase>());
+      expect(module.permissions, isA<PermissionRepository>());
+      expect(module.roles, isA<RoleRepository>());
     });
 
-    test('the default store datasource is the pure-Dart in-memory one', () {
-      final getIt = GetIt.instance..reset();
-      registerPermissionDependencies(getIt);
-      expect(getIt<InMemoryPermissionStore>(), isNotNull);
-      expect(getIt<CheckPermissionUseCase>(), isNotNull);
-      getIt.reset();
+    test('the module wires the pure-Dart in-memory store', () async {
+      final module = PermissionsModule(store: InMemoryPermissionStore());
+      await module.start(context);
+      addTearDown(module.stop);
+
+      expect(module.permissions, isNotNull);
+      expect(module.checkPermission, isNotNull);
     });
 
     test(
@@ -349,6 +353,7 @@ void main() {
         expect(CheckPermissionParams, isNotNull);
         expect(AssignRoleToUserUseCase, isNotNull);
         expect(RevokePermissionFromUserUseCase, isNotNull);
+        expect(PermissionsModule, isNotNull);
       },
     );
   });

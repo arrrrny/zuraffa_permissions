@@ -1,23 +1,16 @@
 // dart format width=80
-// ignore_for_file: UNNECESSARY_CAST
-// ignore_for_file: type=lint
-
 part of 'user_permission.dart';
 
-// **************************************************************************
-// ZorphyGenerator
-// **************************************************************************
+// ignore_for_file: UNNECESSARY_CAST
+// ignore_for_file: type=lint
+typedef UserPermissionKey = ({String userId, String permissionId});
 
-@JsonSerializable(explicitToJson: true, checked: true)
-class UserPermission {
-  UserPermission({
-    required String this.userId,
-    required String this.permissionId,
-    required int this.grantedAt,
+final class UserPermission implements ZorphyEntityBase<UserPermissionKey> {
+  const UserPermission.fromTrusted({
+    required this.userId,
+    required this.permissionId,
+    required this.grantedAt,
   });
-
-  factory UserPermission.fromJson(Map<String, dynamic> json) =>
-      _$UserPermissionFromJson(json);
 
   final String userId;
 
@@ -25,215 +18,847 @@ class UserPermission {
 
   final int grantedAt;
 
-  UserPermission copyWith({
-    String? userId,
-    String? permissionId,
-    int? grantedAt,
-  }) {
-    return UserPermission(
-      userId: userId ?? this.userId,
-      permissionId: permissionId ?? this.permissionId,
-      grantedAt: grantedAt ?? this.grantedAt,
-    );
-  }
+  static const UserPermissionLenses lenses = UserPermissionLenses();
 
-  /// Returns a copy of this entity with [field] set to [value].
-  ///
-  /// Delegates to [copyWith]: the receiver is never mutated and a
-  /// null [value] keeps the current field value.
-  UserPermission copyWithField<T>(Field<UserPermission, T> field, T value) {
-    switch (field.name) {
-      case 'userId':
-        return copyWith(userId: value as String);
-      case 'permissionId':
-        return copyWith(permissionId: value as String);
-      case 'grantedAt':
-        return copyWith(grantedAt: value as int);
-      default:
-        throw ArgumentError.value(
-          field.name,
-          'field',
-          'UserPermission has no settable field with this name',
-        );
-    }
-  }
+  static const ZorphyCompositeKeyDescriptor<UserPermission, UserPermissionKey>
+  descriptor = _UserPermissionDescriptor._();
 
-  UserPermission copyWithUserPermission({
-    String? userId,
-    String? permissionId,
-    int? grantedAt,
-  }) {
-    return copyWith(
-      userId: userId,
-      permissionId: permissionId,
-      grantedAt: grantedAt,
-    );
-  }
+  static const String userIdPointer = '/userId';
 
-  UserPermission patchWithUserPermission([UserPermissionPatch? patchInput]) {
-    final _patcher = patchInput ?? UserPermissionPatch();
-    final _patchMap = _patcher.patchMap;
-    return UserPermission(
-      userId: _patchMap.containsKey(UserPermission$.userId)
-          ? ((_patchMap[UserPermission$.userId] is Function)
-                    ? _patchMap[UserPermission$.userId](this.userId)
-                    : (_patchMap[UserPermission$.userId] is Patch)
-                    ? _patchMap[UserPermission$.userId].applyTo(this.userId)
-                    : _patchMap[UserPermission$.userId])
-                as String
-          : this.userId,
-      permissionId: _patchMap.containsKey(UserPermission$.permissionId)
-          ? ((_patchMap[UserPermission$.permissionId] is Function)
-                    ? _patchMap[UserPermission$.permissionId](this.permissionId)
-                    : (_patchMap[UserPermission$.permissionId] is Patch)
-                    ? _patchMap[UserPermission$.permissionId].applyTo(
-                        this.permissionId,
-                      )
-                    : _patchMap[UserPermission$.permissionId])
-                as String
-          : this.permissionId,
-      grantedAt: _patchMap.containsKey(UserPermission$.grantedAt)
-          ? ((_patchMap[UserPermission$.grantedAt] is Function)
-                    ? _patchMap[UserPermission$.grantedAt](this.grantedAt)
-                    : (_patchMap[UserPermission$.grantedAt] is Patch)
-                    ? _patchMap[UserPermission$.grantedAt].applyTo(
-                        this.grantedAt,
-                      )
-                    : _patchMap[UserPermission$.grantedAt])
-                as int
-          : this.grantedAt,
-    );
-  }
+  static const String permissionIdPointer = '/permissionId';
+
+  static const String grantedAtPointer = '/grantedAt';
+
+  UserPermissionCopyWith get copyWith => _UserPermissionCopyWith(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is UserPermission &&
-        userId == other.userId &&
-        permissionId == other.permissionId &&
-        grantedAt == other.grantedAt;
+        this.userId == other.userId &&
+        this.permissionId == other.permissionId &&
+        this.grantedAt == other.grantedAt;
   }
 
   @override
-  int get hashCode {
-    return Object.hash(this.userId, this.permissionId, this.grantedAt);
-  }
+  int get hashCode => Object.hashAll([userId, permissionId, grantedAt]);
 
   @override
-  String toString() {
-    return 'UserPermission(' +
-        'userId: ${userId}' +
-        ', ' +
-        'permissionId: ${permissionId}' +
-        ', ' +
-        'grantedAt: ${grantedAt})';
-  }
+  String toString() =>
+      'UserPermission(userId: ${userId}, permissionId: ${permissionId}, grantedAt: ${grantedAt})';
 
-  Map<String, dynamic> toJsonLean() {
-    final Map<String, dynamic> data = _$UserPermissionToJson(this);
-    _sanitizeJson(data);
-    return data;
-  }
+  UserPermissionKey get principalKey =>
+      (userId: userId, permissionId: permissionId);
 
-  dynamic _sanitizeJson(dynamic json) {
-    if (json is Map<String, dynamic>) {
-      json.remove('__typename');
-      return json..forEach((key, value) {
-        json[key] = _sanitizeJson(value);
-      });
-    } else if (json is List) {
-      return json.map((e) => _sanitizeJson(e)).toList();
+  static ZorphyBoundaryResult<UserPermission> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
     }
-    return json;
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<UserPermission>(
+        targetType: 'UserPermission',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{'userId', 'permissionId', 'grantedAt'}.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_userId = rawMap['userId'];
+    final String? _userId = _boundaryAs<String>(
+      raw_userId,
+      userIdPointer,
+      violations,
+    );
+    final Object? raw_permissionId = rawMap['permissionId'];
+    final String? _permissionId = _boundaryAs<String>(
+      raw_permissionId,
+      permissionIdPointer,
+      violations,
+    );
+    final Object? raw_grantedAt = rawMap['grantedAt'];
+    final int? _grantedAt = _boundaryAs<int>(
+      raw_grantedAt,
+      grantedAtPointer,
+      violations,
+    );
+    if (violations.isNotEmpty) {
+      return BoundaryErr<UserPermission>(
+        targetType: 'UserPermission',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<UserPermission>(
+      UserPermission.fromTrusted(
+        userId: _userId!,
+        permissionId: _permissionId!,
+        grantedAt: _grantedAt!,
+      ),
+    );
   }
-}
 
-extension UserPermissionPropertyHelpers on UserPermission {
-  bool get hasUserId {
-    return this.userId.isNotEmpty;
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding UserPermission',
+      );
+    }
+    final map = <String, Object?>{};
+    map['userId'] = this.userId;
+    map['permissionId'] = this.permissionId;
+    map['grantedAt'] = this.grantedAt;
+    return map;
   }
 
-  bool get noUserId {
-    return this.userId.isEmpty;
+  static ZorphyBoundaryResult<UserPermission> fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return UserPermission.fromWire(json);
   }
 
-  bool get hasPermissionId {
-    return this.permissionId.isNotEmpty;
-  }
-
-  bool get noPermissionId {
-    return this.permissionId.isEmpty;
-  }
-}
-
-extension UserPermissionSerialization on UserPermission {
   Map<String, dynamic> toJson() {
-    return _$UserPermissionToJson(this);
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [UserPermission].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<UserPermission, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      userIdPointer => ZorphyLens<UserPermission, Object?>(
+        path: userIdPointer,
+        get: (root) => root.userId,
+        set: (root, value) => root.copyWith(userId: value as String),
+      ),
+      permissionIdPointer => ZorphyLens<UserPermission, Object?>(
+        path: permissionIdPointer,
+        get: (root) => root.permissionId,
+        set: (root, value) => root.copyWith(permissionId: value as String),
+      ),
+      grantedAtPointer => ZorphyLens<UserPermission, Object?>(
+        path: grantedAtPointer,
+        get: (root) => root.grantedAt,
+        set: (root, value) => root.copyWith(grantedAt: value as int),
+      ),
+      _ => null,
+    };
   }
 }
 
-enum UserPermission$ { userId, permissionId, grantedAt }
+abstract interface class UserPermissionCopyWith {
+  UserPermission call({String? userId, String? permissionId, int? grantedAt});
+}
 
-class UserPermissionPatch extends PatchBase<UserPermission, UserPermission$> {
-  UserPermission applyTo(UserPermission entity) {
-    return entity.patchWithUserPermission(this);
-  }
+final class _UserPermissionCopyWith implements UserPermissionCopyWith {
+  const _UserPermissionCopyWith(this._value);
 
-  UserPermissionPatch withUserId(String? value) {
-    patchMap[UserPermission$.userId] = value;
-    return this;
-  }
+  final UserPermission _value;
 
-  UserPermissionPatch withPermissionId(String? value) {
-    patchMap[UserPermission$.permissionId] = value;
-    return this;
-  }
-
-  UserPermissionPatch withGrantedAt(int? value) {
-    patchMap[UserPermission$.grantedAt] = value;
-    return this;
+  @override
+  UserPermission call({
+    Object? userId,
+    Object? permissionId,
+    Object? grantedAt,
+  }) {
+    _value;
+    return UserPermission.fromTrusted(
+      userId: userId == null ? _value.userId : userId as String,
+      permissionId: permissionId == null
+          ? _value.permissionId
+          : permissionId as String,
+      grantedAt: grantedAt == null ? _value.grantedAt : grantedAt as int,
+    );
   }
 }
 
-/// Field descriptors for [UserPermission] query construction
-abstract final class UserPermissionFields {
-  static const userId = Field<UserPermission, String>('userId', _$userId);
+final class UserPermissionPatch implements ZorphyPatch<UserPermission> {
+  UserPermissionPatch({
+    PatchValue<String> userId = const PatchValue.unchanged(),
+    PatchValue<String> permissionId = const PatchValue.unchanged(),
+    PatchValue<int> grantedAt = const PatchValue.unchanged(),
+  }) : userId = userId,
+       permissionId = permissionId,
+       grantedAt = grantedAt;
 
-  static const permissionId = Field<UserPermission, String>(
-    'permissionId',
-    _$permissionId,
+  final PatchValue<String> userId;
+
+  final PatchValue<String> permissionId;
+
+  final PatchValue<int> grantedAt;
+
+  UserPermissionPatch withUserId(String value) {
+    return UserPermissionPatch(
+      userId: PatchValue.set(value),
+      permissionId: this.permissionId,
+      grantedAt: this.grantedAt,
+    );
+  }
+
+  UserPermissionPatch withPermissionId(String value) {
+    return UserPermissionPatch(
+      userId: this.userId,
+      permissionId: PatchValue.set(value),
+      grantedAt: this.grantedAt,
+    );
+  }
+
+  UserPermissionPatch withGrantedAt(int value) {
+    return UserPermissionPatch(
+      userId: this.userId,
+      permissionId: this.permissionId,
+      grantedAt: PatchValue.set(value),
+    );
+  }
+
+  @override
+  bool get isEmpty {
+    return userId.isUnchanged &&
+        permissionId.isUnchanged &&
+        grantedAt.isUnchanged;
+  }
+
+  @override
+  bool get isNotEmpty {
+    return !isEmpty;
+  }
+
+  @override
+  Set<String> get changedPaths {
+    final paths = <String>{};
+    for (final pointer in this.userId.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? UserPermission.userIdPointer
+            : '${UserPermission.userIdPointer}$pointer',
+      );
+    }
+    for (final pointer in this.permissionId.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? UserPermission.permissionIdPointer
+            : '${UserPermission.permissionIdPointer}$pointer',
+      );
+    }
+    for (final pointer in this.grantedAt.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? UserPermission.grantedAtPointer
+            : '${UserPermission.grantedAtPointer}$pointer',
+      );
+    }
+    return paths;
+  }
+
+  @override
+  UserPermission apply(covariant UserPermission target) {
+    if (isEmpty) return target;
+    return target.copyWith(
+      userId: this.userId.isUnchanged ? target.userId : this.userId.valueOrNull,
+      permissionId: this.permissionId.isUnchanged
+          ? target.permissionId
+          : this.permissionId.valueOrNull,
+      grantedAt: this.grantedAt.isUnchanged
+          ? target.grantedAt
+          : this.grantedAt.valueOrNull,
+    );
+  }
+
+  @override
+  UserPermissionPatch compose(ZorphyPatch<UserPermission> next) {
+    if (next.isEmpty) return this;
+    if (next is! UserPermissionPatch) {
+      throw ArgumentError.value(
+        next,
+        'next',
+        'UserPermissionPatch cannot compose ${next.runtimeType}',
+      );
+    }
+    if (isEmpty) return next;
+    return UserPermissionPatch(
+      userId: next.userId.isUnchanged ? this.userId : next.userId,
+      permissionId: next.permissionId.isUnchanged
+          ? this.permissionId
+          : next.permissionId,
+      grantedAt: next.grantedAt.isUnchanged ? this.grantedAt : next.grantedAt,
+    );
+  }
+
+  @override
+  UserPermissionPatch invert(UserPermission before) {
+    return UserPermissionPatch(
+      userId: this.userId.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.userId),
+      permissionId: this.permissionId.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.permissionId),
+      grantedAt: this.grantedAt.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.grantedAt),
+    );
+  }
+
+  @override
+  Map<String, Object?> toWire() {
+    final wire = <String, Object?>{};
+    if (this.userId.isSet) wire['userId'] = this.userId.valueOrNull;
+    if (this.permissionId.isSet)
+      wire['permissionId'] = this.permissionId.valueOrNull;
+    if (this.grantedAt.isSet) wire['grantedAt'] = this.grantedAt.valueOrNull;
+    return wire;
+  }
+
+  Map<String, Object?> toEnvelope({Object? principalKey}) {
+    return <String, Object?>{
+      'entityType': 'UserPermission',
+      'patchKind': 'UserPermission',
+      'principalKey': principalKey,
+      'ops': toWire(),
+    };
+  }
+
+  static UserPermissionPatch diff(
+    UserPermission previous,
+    UserPermission next,
+  ) {
+    if (identical(previous, next)) return UserPermissionPatch();
+    final patch_userId = previous.userId != next.userId
+        ? PatchValue<String>.set(next.userId)
+        : const PatchValue<String>.unchanged();
+    final patch_permissionId = previous.permissionId != next.permissionId
+        ? PatchValue<String>.set(next.permissionId)
+        : const PatchValue<String>.unchanged();
+    final patch_grantedAt = previous.grantedAt != next.grantedAt
+        ? PatchValue<int>.set(next.grantedAt)
+        : const PatchValue<int>.unchanged();
+    return UserPermissionPatch(
+      userId: patch_userId,
+      permissionId: patch_permissionId,
+      grantedAt: patch_grantedAt,
+    );
+  }
+
+  static ZorphyBoundaryResult<UserPermissionPatch> fromWire(
+    Map<String, Object?> raw,
+  ) {
+    final violations = <FieldViolation>[];
+    final ops = ZorphyPatchWire.opsOf(raw, '', violations);
+    final prefix = ZorphyPatchWire.opsPathOf(raw);
+    PatchValue<String>? userIdValue;
+    if (ops != null && ops.containsKey('userId')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['userId'],
+        '$prefix/userId',
+        violations,
+      );
+      userIdValue = (() {
+        final userIdDecoded = ZorphyPatchWire.as<String>(
+          rawValue,
+          '$prefix/userId',
+          violations,
+        );
+        return userIdDecoded == null
+            ? null
+            : PatchValue<String>.set(userIdDecoded);
+      })();
+    }
+    PatchValue<String>? permissionIdValue;
+    if (ops != null && ops.containsKey('permissionId')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['permissionId'],
+        '$prefix/permissionId',
+        violations,
+      );
+      permissionIdValue = (() {
+        final permissionIdDecoded = ZorphyPatchWire.as<String>(
+          rawValue,
+          '$prefix/permissionId',
+          violations,
+        );
+        return permissionIdDecoded == null
+            ? null
+            : PatchValue<String>.set(permissionIdDecoded);
+      })();
+    }
+    PatchValue<int>? grantedAtValue;
+    if (ops != null && ops.containsKey('grantedAt')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['grantedAt'],
+        '$prefix/grantedAt',
+        violations,
+      );
+      grantedAtValue = (() {
+        final grantedAtDecoded = ZorphyPatchWire.as<int>(
+          rawValue,
+          '$prefix/grantedAt',
+          violations,
+        );
+        return grantedAtDecoded == null
+            ? null
+            : PatchValue<int>.set(grantedAtDecoded);
+      })();
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<UserPermissionPatch>(
+        targetType: 'UserPermissionPatch',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<UserPermissionPatch>(
+      UserPermissionPatch(
+        userId: userIdValue ?? const PatchValue<String>.unchanged(),
+        permissionId: permissionIdValue ?? const PatchValue<String>.unchanged(),
+        grantedAt: grantedAtValue ?? const PatchValue<int>.unchanged(),
+      ),
+    );
+  }
+}
+
+class UserPermissionMockData {
+  UserPermissionMockData._();
+
+  static UserPermission single({
+    int seed = 0,
+    int depth = 0,
+    UserPermissionKey? key,
+  }) {
+    return UserPermission.fromTrusted(
+      userId: key != null ? key.userId : 'userid-${seed}',
+      permissionId: key != null ? key.permissionId : 'permissionid-${seed}',
+      grantedAt: seed % 97 + 302,
+    );
+  }
+
+  static UserPermission? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<UserPermission> list({int count = 10}) {
+    return List<UserPermission>.generate(count, (index) => single(seed: index));
+  }
+
+  static UserPermissionPatch samplePatch() {
+    var patch = UserPermissionPatch();
+    patch = patch.withUserId('userid-${0}');
+    patch = patch.withPermissionId('permissionid-${0}');
+    patch = patch.withGrantedAt(0 % 97 + 302);
+    return patch;
+  }
+}
+
+class UserPermissionWireFixtures {
+  UserPermissionWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return UserPermissionMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('userId'));
+    maps.add(Map<String, Object?>.of(base)..['userId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('permissionId'));
+    maps.add(Map<String, Object?>.of(base)..['permissionId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('grantedAt'));
+    maps.add(Map<String, Object?>.of(base)..['grantedAt'] = 'not-an-int');
+    return maps;
+  }
+}
+
+String _boundaryDescribe(Object? value) {
+  if (value == null) return 'null';
+  final text = value.toString();
+  final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
+  return '${value.runtimeType} ("$clipped")';
+}
+
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+  if (value is T) return value;
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
   );
+  return null;
+}
 
-  static const grantedAt = Field<UserPermission, int>('grantedAt', _$grantedAt);
+/// Typed lenses over [UserPermission] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `UserPermission.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class UserPermissionLenses {
+  const UserPermissionLenses();
 
-  static String _$userId(UserPermission e) {
-    return e.userId;
+  ZorphyLens<UserPermission, String> get userId =>
+      const ZorphyLens<UserPermission, String>(
+        path: UserPermission.userIdPointer,
+        get: _getUserId,
+        set: _setUserId,
+      );
+
+  static String _getUserId(UserPermission root) => root.userId;
+
+  static UserPermission _setUserId(UserPermission root, String value) =>
+      root.copyWith(userId: value);
+
+  ZorphyLens<UserPermission, String> get permissionId =>
+      const ZorphyLens<UserPermission, String>(
+        path: UserPermission.permissionIdPointer,
+        get: _getPermissionId,
+        set: _setPermissionId,
+      );
+
+  static String _getPermissionId(UserPermission root) => root.permissionId;
+
+  static UserPermission _setPermissionId(UserPermission root, String value) =>
+      root.copyWith(permissionId: value);
+
+  ZorphyLens<UserPermission, int> get grantedAt =>
+      const ZorphyLens<UserPermission, int>(
+        path: UserPermission.grantedAtPointer,
+        get: _getGrantedAt,
+        set: _setGrantedAt,
+      );
+
+  static int _getGrantedAt(UserPermission root) => root.grantedAt;
+
+  static UserPermission _setGrantedAt(UserPermission root, int value) =>
+      root.copyWith(grantedAt: value);
+}
+
+/// Typed field descriptors over [UserPermission] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `UserPermissionFields.all`.
+abstract final class UserPermissionFields {
+  static const ZorphyField<UserPermission, String> userId =
+      ZorphyField<UserPermission, String>(
+        name: 'userId',
+        jsonKey: 'userId',
+        pointer: UserPermission.userIdPointer,
+        get: _getUserId,
+        set: _setUserId,
+      );
+
+  static const ZorphyField<UserPermission, String> permissionId =
+      ZorphyField<UserPermission, String>(
+        name: 'permissionId',
+        jsonKey: 'permissionId',
+        pointer: UserPermission.permissionIdPointer,
+        get: _getPermissionId,
+        set: _setPermissionId,
+      );
+
+  static const ZorphyField<UserPermission, int> grantedAt =
+      ZorphyField<UserPermission, int>(
+        name: 'grantedAt',
+        jsonKey: 'grantedAt',
+        pointer: UserPermission.grantedAtPointer,
+        get: _getGrantedAt,
+        set: _setGrantedAt,
+      );
+
+  static final List<ZorphyField<UserPermission, Object?>> all =
+      List.unmodifiable([
+        userId.asObject,
+        permissionId.asObject,
+        grantedAt.asObject,
+      ]);
+
+  static const UserPermissionKeyField key = UserPermissionKeyField();
+
+  static String _getUserId(UserPermission root) => root.userId;
+
+  static UserPermission _setUserId(UserPermission root, String value) =>
+      root.copyWith(userId: value);
+
+  static String _getPermissionId(UserPermission root) => root.permissionId;
+
+  static UserPermission _setPermissionId(UserPermission root, String value) =>
+      root.copyWith(permissionId: value);
+
+  static int _getGrantedAt(UserPermission root) => root.grantedAt;
+
+  static UserPermission _setGrantedAt(UserPermission root, int value) =>
+      root.copyWith(grantedAt: value);
+}
+
+/// The composite principal-key field of [UserPermission]
+/// (zorphy#997).
+final class UserPermissionKeyField {
+  const UserPermissionKeyField();
+
+  ZorphyFilter<UserPermission> equals({
+    required String userId,
+    required String permissionId,
+  }) {
+    return ZorphyAnd<UserPermission>(<ZorphyFilter<UserPermission>>[
+      UserPermissionFields.userId.equals(userId),
+      UserPermissionFields.permissionId.equals(permissionId),
+    ]);
   }
 
-  static String _$permissionId(UserPermission e) {
-    return e.permissionId;
+  ZorphyFilter<UserPermission> isIn(Iterable<UserPermissionKey> keys) {
+    return ZorphyOr<UserPermission>([
+      for (final key in keys)
+        equals(userId: key.userId, permissionId: key.permissionId),
+    ]);
   }
 
-  static int _$grantedAt(UserPermission e) {
-    return e.grantedAt;
+  ZorphyKeySort<UserPermission> asc({bool nullsFirst = false}) {
+    return ZorphyKeySort<UserPermission>(
+      components: [
+        UserPermissionFields.userId.asObject,
+        UserPermissionFields.permissionId.asObject,
+      ],
+      nullsFirst: nullsFirst,
+    );
+  }
+
+  ZorphyKeySort<UserPermission> desc({bool nullsFirst = false}) {
+    return ZorphyKeySort<UserPermission>(
+      components: [
+        UserPermissionFields.userId.asObject,
+        UserPermissionFields.permissionId.asObject,
+      ],
+      descending: true,
+      nullsFirst: nullsFirst,
+    );
   }
 }
 
-extension UserPermissionCompareE on UserPermission {
-  Map<String, dynamic> compareToUserPermission(UserPermission other) {
-    final Map<String, dynamic> diff = {};
+/// The reflection-free descriptor for [UserPermission] (issue #251).
+final class _UserPermissionDescriptor
+    implements ZorphyCompositeKeyDescriptor<UserPermission, UserPermissionKey> {
+  const _UserPermissionDescriptor._();
 
-    if (userId != other.userId) {
-      diff['userId'] = () => other.userId;
-    }
+  String get typeName {
+    return 'UserPermission';
+  }
 
-    if (permissionId != other.permissionId) {
-      diff['permissionId'] = () => other.permissionId;
-    }
+  int get schemaVersion {
+    return 1;
+  }
 
-    if (grantedAt != other.grantedAt) {
-      diff['grantedAt'] = () => other.grantedAt;
+  Map<String, Object?> Function(Map<String, Object?> raw, int fromVersion)?
+  get migrateWire {
+    return null;
+  }
+
+  List<Field<UserPermission, Object?>> get principalKeyFields {
+    return [
+      Field<UserPermission, Object?>(
+        'userId',
+        (entity) => entity.userId,
+        (entity, value) => entity.copyWith(userId: value as String),
+      ),
+      Field<UserPermission, Object?>(
+        'permissionId',
+        (entity) => entity.permissionId,
+        (entity, value) => entity.copyWith(permissionId: value as String),
+      ),
+    ];
+  }
+
+  Map<String, Object?> encodeKey(UserPermission entity) {
+    return <String, Object?>{
+      'userId': entity.userId,
+      'permissionId': entity.permissionId,
+    };
+  }
+
+  ZorphyBoundaryResult<void> validateKey(UserPermission entity) {
+    final violations = <FieldViolation>[];
+    if (violations.isEmpty) return const BoundaryOk<void>(null);
+    return BoundaryErr<void>(
+      targetType: 'UserPermission',
+      violations: List<FieldViolation>.unmodifiable(violations),
+    );
+  }
+
+  String keyDigest(UserPermission entity) {
+    return _keySegment('userId', entity.userId) +
+        _keySegment('permissionId', entity.permissionId);
+  }
+
+  static String _keySegment(String field, Object? value) {
+    final text = value == null ? '' : value.toString();
+    final tag = value == null ? '~' : '=';
+    return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  Object? keyComponent(UserPermission entity, String field) {
+    switch (field) {
+      case 'userId':
+        return entity.userId;
+      case 'permissionId':
+        return entity.permissionId;
     }
-    return diff;
+    return null;
+  }
+
+  ZorphyBoundaryResult<UserPermissionKey> decodeKey(Map<String, Object?> key) {
+    final violations = <FieldViolation>[];
+    final c0 = key['userId'];
+    if (c0 is! String) {
+      violations.add(
+        FieldViolation(
+          path: UserPermission.userIdPointer,
+          expected: 'String',
+          actual: c0 == null ? 'null' : c0.runtimeType.toString(),
+          code: c0 == null ? 'missing_principal_key' : 'invalid_principal_key',
+        ),
+      );
+    }
+    final c1 = key['permissionId'];
+    if (c1 is! String) {
+      violations.add(
+        FieldViolation(
+          path: UserPermission.permissionIdPointer,
+          expected: 'String',
+          actual: c1 == null ? 'null' : c1.runtimeType.toString(),
+          code: c1 == null ? 'missing_principal_key' : 'invalid_principal_key',
+        ),
+      );
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr(
+        targetType: 'UserPermission',
+        violations: List<FieldViolation>.unmodifiable(violations),
+      );
+    }
+    return BoundaryOk((userId: c0 as String, permissionId: c1 as String));
+  }
+
+  List<Field<UserPermission, Object?>> get fields {
+    return [
+      Field<UserPermission, Object?>(
+        'userId',
+        (entity) => entity.userId,
+        (entity, value) => entity.copyWith(userId: value as String),
+      ),
+      Field<UserPermission, Object?>(
+        'permissionId',
+        (entity) => entity.permissionId,
+        (entity, value) => entity.copyWith(permissionId: value as String),
+      ),
+      Field<UserPermission, Object?>(
+        'grantedAt',
+        (entity) => entity.grantedAt,
+        (entity, value) => entity.copyWith(grantedAt: value as int),
+      ),
+    ];
+  }
+
+  List<ZorphyIndex<UserPermission>> get indexes {
+    return const <ZorphyIndex<UserPermission>>[];
+  }
+
+  ZorphyPatch<UserPermission> diff(
+    UserPermission previous,
+    UserPermission next,
+  ) {
+    return UserPermissionPatch.diff(previous, next);
+  }
+
+  UserPermission applyPatch(
+    UserPermission entity,
+    ZorphyPatch<UserPermission> patch,
+  ) {
+    return patch.apply(entity);
+  }
+
+  Map<String, Object?> toWire(UserPermission entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<UserPermission> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return UserPermission.fromWire(raw, mode: mode);
+  }
+
+  Field<UserPermission, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+
+  Set<String> conflictingPaths(
+    ZorphyPatch<UserPermission> a,
+    ZorphyPatch<UserPermission> b,
+  ) {
+    final mine = a.toWire().keys.toSet();
+    final theirs = b.toWire().keys.toSet();
+    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+  }
+
+  ZorphyPatch<UserPermission> composePatches(
+    ZorphyPatch<UserPermission> base,
+    ZorphyPatch<UserPermission> next,
+  ) {
+    return base.compose(next);
   }
 }

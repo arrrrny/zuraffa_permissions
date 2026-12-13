@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:zuraffa/zuraffa.dart' show GetIt;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 
 /// Real-device location **request** path (001-permission-port).
@@ -24,24 +23,29 @@ void main() {
 
   group('zuraffa_permissions — location request on a real device', () {
     late PermissionService service;
+    final context = ZfaContext.root();
 
     setUp(() {
-      final getIt = GetIt.asNewInstance();
-      registerPermissionDependencies(getIt);
-      service = getIt<PermissionService>();
+      service = PermissionService();
     });
 
     testWidgets(
       'request(locationWhenInUse) engages the system prompt and resolves',
       (tester) async {
         // Non-blocking check first: proves the channel already carries location.
-        final before = await service.check('locationWhenInUse');
+        final before = (await service.check(
+          'locationWhenInUse',
+          context,
+        )).valueOrNull;
         expect(PermissionStatus.values, contains(before));
 
         // request() pops the system dialog (tap Allow when it appears). The
         // resolved status must be non-undetermined — that is the signal the
         // grant flow actually round-tripped through the native channel.
-        final result = await service.request('locationWhenInUse');
+        final result = (await service.request(
+          'locationWhenInUse',
+          context,
+        )).valueOrNull!;
         expect(result, isA<PermissionRequestResult>());
         expect(result.scope, 'locationWhenInUse');
         expect(

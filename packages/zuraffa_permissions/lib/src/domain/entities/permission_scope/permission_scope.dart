@@ -4,10 +4,9 @@
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 part 'permission_scope.zorphy.dart';
-part 'permission_scope.g.dart';
 
 /// PermissionScope entity
-@Zorphy(generateJson: true, generateCompareTo: true)
+@ZorphyEntity(principalKey: #id)
 abstract class $PermissionScope {
   String get name;
   String get description;

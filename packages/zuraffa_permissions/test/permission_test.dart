@@ -1,9 +1,9 @@
 import 'package:test/test.dart';
-import 'package:zuraffa/zuraffa.dart' show GetIt, ZuraffaPlatformException;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/create_permission_scope_usecase.dart';
-import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_usecase.dart';
 import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_list_usecase.dart';
+import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_usecase.dart';
 
 /// Named scope identifiers — the literal ids the registry keys on, reused
 /// across tests so a typo fails a compile rather than a silent mismatch.
@@ -19,9 +19,12 @@ const kContacts = 'contacts';
 const kCalendar = 'calendar';
 const kTracking = 'tracking';
 
-/// Spec `001-permission-port` — the port contract, the registry, the
-/// service, and the in-memory adapter's state machine (all pure Dart).
+/// Spec `001-permission-port` on the v8 kernel: the port contract, the
+/// registry, the service, and the in-memory adapter's state machine (all
+/// pure Dart), plus the [PermissionsModule] composition.
 void main() {
+  final context = ZfaContext.root();
+
   group('built-in scopes (FR-003)', () {
     test('all eleven built-ins are registered with zero configuration', () {
       final registry = PermissionScopeRegistry.withBuiltIns();
@@ -83,7 +86,7 @@ void main() {
     test('custom scopes register through the same seam (FR-004)', () {
       final registry = PermissionScopeRegistry.withBuiltIns()
         ..register(
-          PermissionScope(
+          PermissionScope.fromTrusted(
             id: 'bluetoothScan',
             name: 'bluetoothScan',
             description: 'Scan for nearby Bluetooth devices.',
@@ -101,7 +104,7 @@ void main() {
       // Duplicate registration is a typed error.
       expect(
         () => registry.register(
-          PermissionScope(
+          PermissionScope.fromTrusted(
             id: 'bluetoothScan',
             name: 'bluetoothScan',
             description: 'shadow',
@@ -109,11 +112,7 @@ void main() {
           ),
         ),
         throwsA(
-          isA<ZuraffaPlatformException>().having(
-            (e) => e.code,
-            'code',
-            'duplicate_scope',
-          ),
+          isA<AppFailure>().having((e) => e.code, 'code', 'duplicate_scope'),
         ),
       );
     });
@@ -122,7 +121,10 @@ void main() {
   group('in-memory adapter state machine (FR-006, FR-005)', () {
     test('every scope starts undetermined', () async {
       final port = InMemoryPermissionAdapter();
-      expect(await port.check(kCamera), PermissionStatus.undetermined);
+      expect(
+        (await port.check(kCamera, context)).valueOrNull,
+        PermissionStatus.undetermined,
+      );
     });
 
     test('request on an undetermined scope resolves the prepared prompt '
@@ -130,9 +132,12 @@ void main() {
       final port = InMemoryPermissionAdapter()
         ..setPromptOutcome(kCamera, PermissionStatus.denied);
 
-      expect((await port.request(kCamera)).status, PermissionStatus.denied);
       expect(
-        await port.check(kCamera),
+        (await port.request(kCamera, context)).valueOrNull!.status,
+        PermissionStatus.denied,
+      );
+      expect(
+        (await port.check(kCamera, context)).valueOrNull,
         PermissionStatus.denied,
         reason: 'the outcome is sticky',
       );
@@ -140,8 +145,14 @@ void main() {
 
     test('request defaults to granted when no outcome is prepared', () async {
       final port = InMemoryPermissionAdapter();
-      expect((await port.request(kPhotos)).status, PermissionStatus.granted);
-      expect(await port.check(kPhotos), PermissionStatus.granted);
+      expect(
+        (await port.request(kPhotos, context)).valueOrNull!.status,
+        PermissionStatus.granted,
+      );
+      expect(
+        (await port.check(kPhotos, context)).valueOrNull,
+        PermissionStatus.granted,
+      );
     });
 
     test('permanently denied never re-prompts (FR-005)', () async {
@@ -150,7 +161,7 @@ void main() {
         ..setPromptOutcome(kNotifications, PermissionStatus.granted);
 
       expect(
-        (await port.request(kNotifications)).status,
+        (await port.request(kNotifications, context)).valueOrNull!.status,
         PermissionStatus.permanentlyDenied,
         reason: 'the prepared prompt outcome must be ignored',
       );
@@ -160,10 +171,16 @@ void main() {
         '(idempotent requests)', () async {
       final port = InMemoryPermissionAdapter()..grant(kStorage);
 
-      expect((await port.request(kStorage)).status, PermissionStatus.granted);
+      expect(
+        (await port.request(kStorage, context)).valueOrNull!.status,
+        PermissionStatus.granted,
+      );
       // A second request after a deny still reports denied.
       port.deny(kStorage);
-      expect((await port.request(kStorage)).status, PermissionStatus.denied);
+      expect(
+        (await port.request(kStorage, context)).valueOrNull!.status,
+        PermissionStatus.denied,
+      );
     });
 
     test('a scope currently limited is returned unchanged and not re-prompted '
@@ -173,7 +190,10 @@ void main() {
       // Even with a prepared prompt outcome, a decided scope is not re-prompted.
       port.setPromptOutcome(kCamera, PermissionStatus.granted);
 
-      expect((await port.request(kCamera)).status, PermissionStatus.limited);
+      expect(
+        (await port.request(kCamera, context)).valueOrNull!.status,
+        PermissionStatus.limited,
+      );
     });
 
     test(
@@ -185,7 +205,7 @@ void main() {
         port.setPromptOutcome(kCamera, PermissionStatus.granted);
 
         expect(
-          (await port.request(kCamera)).status,
+          (await port.request(kCamera, context)).valueOrNull!.status,
           PermissionStatus.restricted,
         );
       },
@@ -196,10 +216,16 @@ void main() {
       () async {
         final port = InMemoryPermissionAdapter();
         port.setStatus(kCamera, PermissionStatus.limited);
-        expect(await port.check(kCamera), PermissionStatus.limited);
+        expect(
+          (await port.check(kCamera, context)).valueOrNull,
+          PermissionStatus.limited,
+        );
 
         port.setStatus(kPhotos, PermissionStatus.restricted);
-        expect(await port.check(kPhotos), PermissionStatus.restricted);
+        expect(
+          (await port.check(kPhotos, context)).valueOrNull,
+          PermissionStatus.restricted,
+        );
       },
     );
 
@@ -209,7 +235,7 @@ void main() {
       () async {
         final port = InMemoryPermissionAdapter()
           ..setPromptOutcome(kCamera, PermissionStatus.granted);
-        final result = await port.request(kCamera);
+        final result = (await port.request(kCamera, context)).valueOrNull!;
         expect(
           result.scope,
           kCamera,
@@ -230,9 +256,9 @@ void main() {
 
     test('openSettings reports launchability', () async {
       final port = InMemoryPermissionAdapter();
-      expect(await port.openSettings(), isTrue);
+      expect((await port.openSettings(context)).valueOrNull, isTrue);
       port.settingsLaunchable = false;
-      expect(await port.openSettings(), isFalse);
+      expect((await port.openSettings(context)).valueOrNull, isFalse);
     });
   });
 
@@ -242,29 +268,27 @@ void main() {
         ..setPromptOutcome(kCamera, PermissionStatus.granted);
       final service = PermissionService(port: adapter);
 
-      expect((await service.request(kCamera)).status, PermissionStatus.granted);
-      expect(await service.check(kCamera), PermissionStatus.granted);
+      expect(
+        (await service.request(kCamera, context)).valueOrNull!.status,
+        PermissionStatus.granted,
+      );
+      expect(
+        (await service.check(kCamera, context)).valueOrNull,
+        PermissionStatus.granted,
+      );
     });
 
     test('an unknown scope is a typed, fail-fast error', () async {
       final service = PermissionService();
-      expect(
-        () => service.request('telepathy'),
-        throwsA(
-          isA<ZuraffaPlatformException>().having(
-            (e) => e.code,
-            'code',
-            'unknown_scope',
-          ),
-        ),
-      );
+      final result = await service.request('telepathy', context);
+      expect(result.errorOrNull?.code, 'unknown_scope');
     });
 
     test('scopes surface built-in and custom metadata', () {
       final service = PermissionService(
         registry: PermissionScopeRegistry.withBuiltIns()
           ..register(
-            PermissionScope(
+            PermissionScope.fromTrusted(
               id: 'nfc',
               name: 'nfc',
               description: 'Read NFC tags.',
@@ -280,48 +304,80 @@ void main() {
       );
     });
 
-    test('registerPermissionDependencies wires the stack onto GetIt', () async {
-      final getIt = getItForTest();
-      registerPermissionDependencies(getIt);
+    test(
+      'PermissionsModule composes the stack without a service locator',
+      () async {
+        final module = PermissionsModule();
+        final started = await module.start(context);
+        expect(started.isOk, isTrue);
+        addTearDown(module.stop);
 
-      final service = getIt<PermissionService>();
-      expect(await service.check(kMicrophone), PermissionStatus.undetermined);
-      expect(service.scopes, hasLength(11));
-    });
+        final service = module.service;
+        expect(
+          (await service.check(kMicrophone, context)).valueOrNull,
+          PermissionStatus.undetermined,
+        );
+        expect(service.scopes, hasLength(11));
+      },
+    );
 
-    test('DI honors an injected custom adapter', () async {
-      final getIt = getItForTest();
+    test('PermissionsModule honors an injected custom adapter', () async {
       final adapter = InMemoryPermissionAdapter()..grant(kCalendar);
-      registerPermissionDependencies(getIt, port: adapter);
-
-      final service = getIt<PermissionService>();
-      expect(await service.check(kCalendar), PermissionStatus.granted);
-    });
-
-    test('registerPermissionDependencies also wires the permission-scope use '
-        'cases (FR-007)', () async {
-      final getIt = getItForTest();
-      registerPermissionDependencies(getIt);
+      final module = PermissionsModule(port: adapter);
+      await module.start(context);
+      addTearDown(module.stop);
 
       expect(
-        getIt<GetPermissionScopeListUseCase>(),
+        (await module.service.check(kCalendar, context)).valueOrNull,
+        PermissionStatus.granted,
+      );
+    });
+
+    test('PermissionsModule exposes the permission-scope use cases '
+        '(FR-007)', () async {
+      final module = PermissionsModule();
+      await module.start(context);
+      addTearDown(module.stop);
+
+      expect(
+        module.getPermissionScopeList,
         isA<GetPermissionScopeListUseCase>(),
       );
+      expect(module.getPermissionScope, isA<GetPermissionScopeUseCase>());
+      expect(module.createPermissionScope, isA<CreatePermissionScopeUseCase>());
+    });
+
+    test('PermissionsModule registers every entity descriptor', () {
+      final registry = ZfaTypeRegistry();
+      PermissionsModule().registerDescriptors(registry);
+
       expect(
-        getIt<GetPermissionScopeUseCase>(),
-        isA<GetPermissionScopeUseCase>(),
+        registry.typeNames,
+        containsAll(<String>[
+          'Permission',
+          'PermissionScope',
+          'Role',
+          'RolePermission',
+          'UserPermission',
+          'UserRole',
+        ]),
       );
-      expect(
-        getIt<CreatePermissionScopeUseCase>(),
-        isA<CreatePermissionScopeUseCase>(),
-      );
+    });
+
+    test('PermissionsModule stop is idempotent', () async {
+      final module = PermissionsModule();
+      await module.start(context);
+      await module.stop();
+      await module.stop();
+      expect(module.isStarted, isFalse);
     });
   });
 
   group('default port selection (FR-001 wiring)', () {
     // A distinguishable instance: granted for camera, so a test can prove which
-    // `PermissionPort` the DI actually resolved (a default `InMemoryPermissionAdapter`
-    // would report `undetermined` for an unset scope).
+    // `PermissionPort` the service actually resolved (a default
+    // `InMemoryPermissionAdapter` would report `undetermined` for an unset
+    // scope).
     late InMemoryPermissionAdapter fake;
 
     setUp(() {
@@ -336,37 +392,31 @@ void main() {
       () => setPlatformPermissionPortFactory(() => InMemoryPermissionAdapter()),
     );
 
-    test(
-      'registerPermissionDependencies uses the factory-supplied port',
-      () async {
-        final getIt = getItForTest();
-        registerPermissionDependencies(getIt);
+    test('PermissionService uses the factory-supplied port', () async {
+      final service = PermissionService();
 
-        // Pin the wiring directly: the resolved port must be the factory instance,
-        // not the in-memory default.
-        expect(
-          identical(getIt<PermissionPort>(), fake),
-          isTrue,
-          reason: 'DI must resolve the factory-supplied port, not the default',
-        );
-        final service = getIt<PermissionService>();
-        expect(
-          await service.check(kCamera),
-          PermissionStatus.granted,
-          reason:
-              'factory port reports granted (default would be undetermined)',
-        );
-        expect(await service.request(kCamera), isA<PermissionRequestResult>());
-      },
-    );
+      // Pin the wiring directly: the resolved port must be the factory
+      // instance, not the in-memory default.
+      expect(
+        identical(service.port, fake),
+        isTrue,
+        reason: 'the service must resolve the factory-supplied port',
+      );
+      expect(
+        (await service.check(kCamera, context)).valueOrNull,
+        PermissionStatus.granted,
+        reason: 'factory port reports granted (default would be undetermined)',
+      );
+    });
 
     test('an injected port still wins over the factory', () async {
       final injected = InMemoryPermissionAdapter()..grant(kCamera);
-      final getIt = getItForTest();
-      registerPermissionDependencies(getIt, port: injected);
+      final service = PermissionService(port: injected);
 
-      final service = getIt<PermissionService>();
-      expect(await service.check(kCamera), PermissionStatus.granted);
+      expect(
+        (await service.check(kCamera, context)).valueOrNull,
+        PermissionStatus.granted,
+      );
     });
   });
 
@@ -383,11 +433,4 @@ void main() {
       });
     });
   });
-}
-
-/// Fresh GetIt per test (registerLazySingleton rejects re-registration on
-/// a shared instance).
-GetIt getItForTest() {
-  final getIt = GetIt.asNewInstance();
-  return getIt;
 }

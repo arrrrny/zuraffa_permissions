@@ -4,7 +4,7 @@ set -e
 #
 # Fails — naming the offending member — unless:
 #   1. every federated member's pubspec version equals the fleet version,
-#   2. the in-family dependency constraints (including the family `zuraffa`
+#   2. the in-family dependency constraints (including the family `zuraffa_core`
 #      constraint in the app package) read ^<fleet version>,
 #   3. the root README's install guide shows the fleet version.
 #
@@ -31,8 +31,8 @@ for member in $MEMBERS; do
     [ "$v" = "$VERSION" ] || fail "member $member is at $v, fleet is at $VERSION — mono versions must agree"
 done
 
-grep -q "^  zuraffa: \^$VERSION$" packages/zuraffa_permissions/pubspec.yaml \
-    || fail "packages/zuraffa_permissions no longer constrains the family core at zuraffa: ^$VERSION"
+grep -q "^  zuraffa_core: \^$VERSION$" packages/zuraffa_permissions/pubspec.yaml \
+    || fail "packages/zuraffa_permissions no longer constrains the family core at zuraffa_core: ^$VERSION"
 
 for member in zuraffa_permissions_platform_interface zuraffa_permissions_android zuraffa_permissions_ios zuraffa_permissions_macos; do
     grep -q "^  zuraffa_permissions: \^$VERSION$" "packages/$member/pubspec.yaml" \

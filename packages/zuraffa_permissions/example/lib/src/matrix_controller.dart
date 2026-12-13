@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 
 /// One chronological outcome-matrix event: what happened, to which scope, and
@@ -46,11 +47,15 @@ class FlowEvent {
 class MatrixController extends ChangeNotifier {
   /// Creates a controller over [service] (a fresh in-memory service by
   /// default, so the simulator tab works with no platform at all).
-  MatrixController({PermissionService? service})
-    : service = service ?? PermissionService();
+  MatrixController({PermissionService? service, ZfaContext? context})
+    : service = service ?? PermissionService(),
+      context = context ?? ZfaContext.root();
 
   /// The public permission API the whole panel drives.
   final PermissionService service;
+
+  /// The ambient execution context every port call carries.
+  final ZfaContext context;
 
   /// Set in [dispose]; the check/request sweeps launched from `initState` can
   /// complete after the screen is gone, and notifying then would throw.
@@ -89,7 +94,8 @@ class MatrixController extends ChangeNotifier {
 
   /// Re-checks a single scope's current status without prompting.
   Future<void> check(String scopeId) async {
-    final status = await service.check(scopeId);
+    final result = await service.check(scopeId, context);
+    final status = result.valueOrNull ?? PermissionStatus.undetermined;
     if (_disposed) return;
     events.add(
       FlowEvent(kind: FlowEventKind.check, scope: scopeId, to: status),
@@ -125,25 +131,32 @@ class MatrixController extends ChangeNotifier {
   /// [openSettings]).
   Future<PermissionRequestResult> request(String scopeId) async {
     final from = statusOf(scopeId);
-    final result = await service.request(scopeId);
-    if (_disposed) return result;
+    final result = await service.request(scopeId, context);
+    final value = result.getOrElse(
+      () => PermissionRequestResult.fromTrusted(
+        scope: scopeId,
+        status: from,
+        requestedAt: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
+    if (_disposed) return value;
     events.add(
       FlowEvent(
         kind: FlowEventKind.requested,
         scope: scopeId,
         from: from,
-        to: result.status,
+        to: value.status,
       ),
     );
-    _statuses[scopeId] = result.status;
+    _statuses[scopeId] = value.status;
     notifyListeners();
-    return result;
+    return value;
   }
 
   /// Opens the OS settings page through the port; reports whether it could
   /// be launched.
   Future<bool> openSettings() async {
-    final launched = await service.openSettings();
+    final launched = (await service.openSettings(context)).valueOrNull ?? false;
     if (_disposed) return launched;
     events.add(
       FlowEvent(kind: FlowEventKind.settingsOpened, launched: launched),

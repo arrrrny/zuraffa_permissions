@@ -4,7 +4,7 @@ import '../../../domain/entities/permission_scope/permission_scope.dart';
 /// instantiable with zero configuration.
 abstract final class BuiltInPermissionScopes {
   /// Camera capture (photo/video).
-  static final PermissionScope camera = PermissionScope(
+  static final PermissionScope camera = PermissionScope.fromTrusted(
     id: 'camera',
     name: 'camera',
     description: 'Take photos and record video.',
@@ -12,7 +12,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// Photo library read/write (gallery picker).
-  static final PermissionScope photos = PermissionScope(
+  static final PermissionScope photos = PermissionScope.fromTrusted(
     id: 'photos',
     name: 'photos',
     description: 'Pick and save photos from your library.',
@@ -20,7 +20,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// Push/local notifications.
-  static final PermissionScope notifications = PermissionScope(
+  static final PermissionScope notifications = PermissionScope.fromTrusted(
     id: 'notifications',
     name: 'notifications',
     description: 'Send you notifications.',
@@ -28,7 +28,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// Location while the app is in use.
-  static final PermissionScope locationWhenInUse = PermissionScope(
+  static final PermissionScope locationWhenInUse = PermissionScope.fromTrusted(
     id: 'locationWhenInUse',
     name: 'locationWhenInUse',
     description: 'Access your location while using the app.',
@@ -36,7 +36,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// Location always (background).
-  static final PermissionScope locationAlways = PermissionScope(
+  static final PermissionScope locationAlways = PermissionScope.fromTrusted(
     id: 'locationAlways',
     name: 'locationAlways',
     description: 'Access your location in the background.',
@@ -44,7 +44,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// Microphone capture (audio).
-  static final PermissionScope microphone = PermissionScope(
+  static final PermissionScope microphone = PermissionScope.fromTrusted(
     id: 'microphone',
     name: 'microphone',
     description: 'Record audio with your microphone.',
@@ -52,7 +52,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// File storage read/write.
-  static final PermissionScope storage = PermissionScope(
+  static final PermissionScope storage = PermissionScope.fromTrusted(
     id: 'storage',
     name: 'storage',
     description: 'Read and write files on your device.',
@@ -60,7 +60,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// Biometric authentication (Face ID / fingerprint).
-  static final PermissionScope biometrics = PermissionScope(
+  static final PermissionScope biometrics = PermissionScope.fromTrusted(
     id: 'biometrics',
     name: 'biometrics',
     description: 'Authenticate with biometrics.',
@@ -68,7 +68,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// Contacts read access.
-  static final PermissionScope contacts = PermissionScope(
+  static final PermissionScope contacts = PermissionScope.fromTrusted(
     id: 'contacts',
     name: 'contacts',
     description: 'Read your contacts.',
@@ -76,7 +76,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// Calendar read/write.
-  static final PermissionScope calendar = PermissionScope(
+  static final PermissionScope calendar = PermissionScope.fromTrusted(
     id: 'calendar',
     name: 'calendar',
     description: 'Read and write calendar events.',
@@ -84,7 +84,7 @@ abstract final class BuiltInPermissionScopes {
   );
 
   /// App Tracking Transparency (cross-app user tracking).
-  static final PermissionScope tracking = PermissionScope(
+  static final PermissionScope tracking = PermissionScope.fromTrusted(
     id: 'tracking',
     name: 'tracking',
     description: 'Track user activity across apps and websites.',

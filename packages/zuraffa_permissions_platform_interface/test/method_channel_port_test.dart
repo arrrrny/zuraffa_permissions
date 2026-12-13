@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart';
 
@@ -49,6 +50,8 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  final context = ZfaContext.root();
 
   tearDown(() async {
     // Restore the shipped default instance so instance-mutating tests
@@ -315,10 +318,10 @@ void main() {
         );
         final adapter = MethodChannelPermissionAdapter(platform: scripted);
 
-        expect(await adapter.check(kCameraScope), PermissionStatus.granted);
-        expect(await adapter.check(kPhotosScope), PermissionStatus.denied);
+        expect((await adapter.check(kCameraScope, context)).valueOrNull, PermissionStatus.granted);
+        expect((await adapter.check(kPhotosScope, context)).valueOrNull, PermissionStatus.denied);
         expect(
-          await adapter.check(kMicrophoneScope),
+          (await adapter.check(kMicrophoneScope, context)).valueOrNull,
           PermissionStatus.permanentlyDenied,
         );
       },
@@ -333,13 +336,13 @@ void main() {
         final adapter = MethodChannelPermissionAdapter(platform: scripted);
 
         expect(
-          await adapter.check(kCameraScope),
+          (await adapter.check(kCameraScope, context)).valueOrNull,
           PermissionStatus.undetermined,
           reason:
               'an unknown wire value from a newer native SDK never crashes older apps',
         );
         expect(
-          await adapter.check(kPhotosScope),
+          (await adapter.check(kPhotosScope, context)).valueOrNull,
           PermissionStatus.undetermined,
           reason: 'a scope the reply omits has no verdict — undetermined',
         );
@@ -355,7 +358,7 @@ void main() {
         final adapter = MethodChannelPermissionAdapter(platform: scripted);
         final before = DateTime.now().millisecondsSinceEpoch;
 
-        final result = await adapter.request(kCameraScope);
+        final result = (await adapter.request(kCameraScope, context)).valueOrNull!;
 
         expect(result.scope, kCameraScope);
         expect(result.status, PermissionStatus.granted);
@@ -381,8 +384,8 @@ void main() {
         final refused = MethodChannelPermissionAdapter(
           platform: _ScriptedPermissionsPlatform(settingsLaunched: false),
         );
-        expect(await launched.openSettings(), isTrue);
-        expect(await refused.openSettings(), isFalse);
+        expect((await launched.openSettings(context)).valueOrNull, isTrue);
+        expect((await refused.openSettings(context)).valueOrNull, isFalse);
       },
     );
 
@@ -397,7 +400,7 @@ void main() {
           ),
         );
         expect(
-          await adapter.check(kCameraScope),
+          (await adapter.check(kCameraScope, context)).valueOrNull,
           PermissionStatus.granted,
           reason: 'the injected platform is the one consulted',
         );
@@ -413,7 +416,7 @@ void main() {
         final adapter = MethodChannelPermissionAdapter();
 
         expect(
-          await adapter.check(kCameraScope),
+          (await adapter.check(kCameraScope, context)).valueOrNull,
           PermissionStatus.limited,
           reason: 'no injection — the registered instance is consulted',
         );

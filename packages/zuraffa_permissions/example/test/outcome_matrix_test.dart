@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 
 import 'package:example/main.dart';
@@ -12,6 +13,8 @@ import 'package:example/src/matrix_controller.dart';
 /// own [InMemoryPermissionAdapter] — the profile's in-memory-fake convention,
 /// no mocking library.
 void main() {
+  final context = ZfaContext.root();
+
   /// Test surface tall enough for the matrix, the exerciser, and the log.
   void useLargeSurface(WidgetTester tester) {
     tester.view.physicalSize = const Size(1200, 3000);
@@ -86,7 +89,7 @@ void main() {
               'the real port',
         );
         expect(
-          await adapter.check(scope.id),
+          (await adapter.check(scope.id, context)).valueOrNull,
           PermissionStatus.denied,
           reason: '${scope.id}: the port recorded the outcome',
         );
@@ -232,7 +235,7 @@ void main() {
           reason: 'the prompt outcome the adapter prepared is what shows',
         );
         expect(
-          await adapter.check('camera'),
+          (await adapter.check('camera', context)).valueOrNull,
           PermissionStatus.denied,
           reason: 'the resolved outcome is recorded (sticky)',
         );
@@ -255,7 +258,7 @@ void main() {
         reason: 'the in-memory default prompt resolves to granted',
       );
       expect(
-        await adapter.check('photos'),
+        (await adapter.check('photos', context)).valueOrNull,
         PermissionStatus.granted,
         reason: 'the default outcome is recorded',
       );
@@ -310,7 +313,7 @@ void main() {
           reason: 'a permanently denied scope does not re-prompt (FR-005)',
         );
         expect(
-          await adapter.check('camera'),
+          (await adapter.check('camera', context)).valueOrNull,
           PermissionStatus.permanentlyDenied,
           reason: 'the prepared outcome was ignored',
         );
@@ -533,7 +536,7 @@ void main() {
             reason: 'forcing ${scope.id} to ${status.name} shows that status',
           );
           expect(
-            await adapter.check(scope.id),
+            (await adapter.check(scope.id, context)).valueOrNull,
             status,
             reason: 'the adapter records ${scope.id} as ${status.name}',
           );

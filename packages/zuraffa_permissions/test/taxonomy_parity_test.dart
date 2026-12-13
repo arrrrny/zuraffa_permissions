@@ -1,4 +1,5 @@
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 
 /// Status-taxonomy parity review for the zik_zak adoption (issue #14,
@@ -16,6 +17,7 @@ import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 ///   granted/denied vocabulary and hard-denies every non-notification
 ///   scope (unknown native statuses map to denied too).
 void main() {
+  final context = ZfaContext.root();
   const kNotifications = 'notifications';
 
   /// The `permission_handler` statuses the app maps on iOS/Android, with
@@ -45,7 +47,7 @@ void main() {
   };
 
   PermissionRequestResult resultFor(PermissionStatus status) =>
-      PermissionRequestResult(
+      PermissionRequestResult.fromTrusted(
         scope: kNotifications,
         status: status,
         requestedAt: 0,
@@ -77,7 +79,7 @@ void main() {
       for (final status in PermissionStatus.values) {
         port.setStatus(kNotifications, status);
         expect(
-          await port.check(kNotifications),
+          (await port.check(kNotifications, context)).valueOrNull,
           status,
           reason: '${status.name}: expressible through the port surface',
         );
@@ -101,10 +103,10 @@ void main() {
         // not show a dialog, the caller routes to openSettings.
         ..setPromptOutcome(kNotifications, PermissionStatus.granted);
 
-      final result = await port.request(kNotifications);
+      final result = (await port.request(kNotifications, context)).valueOrNull!;
       expect(result.status, PermissionStatus.permanentlyDenied);
       expect(
-        await port.check(kNotifications),
+        (await port.check(kNotifications, context)).valueOrNull,
         PermissionStatus.permanentlyDenied,
         reason: 'the status survives the request unchanged',
       );

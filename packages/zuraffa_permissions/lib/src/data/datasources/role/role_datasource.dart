@@ -1,12 +1,14 @@
-// GENERATED - DO NOT EDIT
-import 'package:zuraffa/zuraffa.dart' hide Role;
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/role/role.dart';
+import '../../../domain/query/entity_query.dart';
 
-abstract class RoleDataSource with Loggable, FailureHandler {
-  Future<Role> get(QueryParams<Role> params);
-  Future<List<Role>> getList(ListQueryParams<Role> params);
-  Future<Role> create(Role role);
+/// The persistence contract for [Role] entities.
+abstract class RoleDataSource {
+  Future<Result<Role, AppFailure>> get(EntityQuery query, ZfaContext context);
+  Future<Result<List<Role>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  );
+  Future<Result<Role, AppFailure>> create(Role entity, ZfaContext context);
 }
-
-// END GENERATED

@@ -1,3 +1,5 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
+
 import '../../domain/entities/enums/permission_status.dart';
 import '../../domain/entities/permission_request_result/permission_request_result.dart';
 import '../../domain/permission/permission_port.dart';
@@ -10,7 +12,7 @@ import '../../domain/permission/permission_port.dart';
 /// final adapter = InMemoryPermissionAdapter()
 ///   ..grant('camera');
 /// final port = adapter;
-/// await port.check('camera'); // PermissionStatus.granted
+/// await port.check('camera', context); // Ok(PermissionStatus.granted)
 /// ```
 class InMemoryPermissionAdapter implements PermissionPort {
   final Map<String, PermissionStatus> _status = {};
@@ -44,13 +46,21 @@ class InMemoryPermissionAdapter implements PermissionPort {
   }
 
   @override
-  Future<PermissionStatus> check(String scope) async {
-    return _status[scope] ?? PermissionStatus.undetermined;
+  Future<Result<PermissionStatus, AppFailure>> check(
+    String scope,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    return Ok(_status[scope] ?? PermissionStatus.undetermined);
   }
 
   @override
-  Future<PermissionRequestResult> request(String scope) async {
-    final current = await check(scope);
+  Future<Result<PermissionRequestResult, AppFailure>> request(
+    String scope,
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
+    final current = _status[scope] ?? PermissionStatus.undetermined;
     PermissionStatus resolved;
     // Permanently denied never re-prompts (FR-005) — the OS would not show
     // a dialog either; the caller routes to settings.
@@ -68,13 +78,18 @@ class InMemoryPermissionAdapter implements PermissionPort {
       resolved = _nextPromptOutcome.remove(scope) ?? PermissionStatus.granted;
       _status[scope] = resolved;
     }
-    return PermissionRequestResult(
-      scope: scope,
-      status: resolved,
-      requestedAt: DateTime.now().millisecondsSinceEpoch,
+    return Ok(
+      PermissionRequestResult.fromTrusted(
+        scope: scope,
+        status: resolved,
+        requestedAt: DateTime.now().millisecondsSinceEpoch,
+      ),
     );
   }
 
   @override
-  Future<bool> openSettings() async => settingsLaunchable;
+  Future<Result<bool, AppFailure>> openSettings(ZfaContext context) async {
+    context.throwIfCancelled();
+    return Ok(settingsLaunchable);
+  }
 }

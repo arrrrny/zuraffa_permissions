@@ -3,7 +3,7 @@ description: >-
   The platform interface contract for zuraffa_permissions: the
   MethodChannel protocol and the PermissionPort bridge platform
   implementations conform to.
-version: 7.6.1
+version: 8.0.0-dev.33
 homepage: https://zuraffa.com
 
 environment:
@@ -13,8 +13,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  zuraffa_core: ^8.0.0-dev.33
   plugin_platform_interface: ^2.1.8
-  zuraffa_permissions: ^7.6.1
+  zuraffa_permissions: ^8.0.0-dev.33
 
 dependency_overrides:
   # Fleet-wide xml policy: pin the override to the latest xml so graphs

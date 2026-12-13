@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:zuraffa/zuraffa.dart' show GetIt;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 
 import 'status_theme.dart';
 
 /// The live tab: the same public [PermissionService] API against the
-/// GetIt-registered stack — the federated platform adapters
+/// platform-registered stack — the federated platform adapters
 /// (method-channel on Android/iOS/macOS) where they exist, the pure-Dart
 /// in-memory fallback elsewhere.
 ///
-/// A production `main()` calls `registerPermissionDependencies` before
-/// `runApp`, so this panel's default service is whatever the platform
+/// A production `main()` relies on the federated platform packages'
+/// `registerWith()`, so this panel's default service is whatever the platform
 /// packages registered. Tests inject their own.
 class LivePermissionPanel extends StatefulWidget {
   const LivePermissionPanel({super.key, this.service});
@@ -24,9 +24,10 @@ class LivePermissionPanel extends StatefulWidget {
 class _LivePermissionPanelState extends State<LivePermissionPanel> {
   PermissionService? _resolved;
   final Map<String, PermissionStatus> _statuses = {};
+  final ZfaContext _context = ZfaContext.root();
 
   PermissionService get _service =>
-      _resolved ??= widget.service ?? GetIt.instance<PermissionService>();
+      _resolved ??= widget.service ?? PermissionService();
 
   @override
   void initState() {
@@ -37,26 +38,30 @@ class _LivePermissionPanelState extends State<LivePermissionPanel> {
   Future<void> _checkAll() async {
     final statuses = <String, PermissionStatus>{};
     for (final scope in _service.scopes) {
-      statuses[scope.id] = await _service.check(scope.id);
+      final result = await _service.check(scope.id, _context);
+      statuses[scope.id] = result.valueOrNull ?? PermissionStatus.undetermined;
     }
     if (!mounted) return;
     setState(() => _statuses.addAll(statuses));
   }
 
   Future<void> _check(String scopeId) async {
-    final status = await _service.check(scopeId);
+    final result = await _service.check(scopeId, _context);
+    final status = result.valueOrNull ?? PermissionStatus.undetermined;
     if (!mounted) return;
     setState(() => _statuses[scopeId] = status);
   }
 
   Future<void> _request(String scopeId) async {
-    final result = await _service.request(scopeId);
-    if (!mounted) return;
-    setState(() => _statuses[scopeId] = result.status);
+    final result = await _service.request(scopeId, _context);
+    final value = result.valueOrNull;
+    if (!mounted || value == null) return;
+    setState(() => _statuses[scopeId] = value.status);
   }
 
   Future<void> _openSettings() async {
-    final launched = await _service.openSettings();
+    final launched =
+        (await _service.openSettings(_context)).valueOrNull ?? false;
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()

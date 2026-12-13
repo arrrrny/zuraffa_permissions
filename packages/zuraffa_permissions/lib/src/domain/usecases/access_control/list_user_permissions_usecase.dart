@@ -1,9 +1,7 @@
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../entities/permission/permission.dart';
-import '../../entities/role_permission/role_permission.dart';
-import '../../entities/user_permission/user_permission.dart';
-import '../../entities/user_role/user_role.dart';
+import '../../query/entity_query.dart';
 import '../../repositories/permission_repository.dart';
 import '../../repositories/role_permission_repository.dart';
 import '../../repositories/user_permission_repository.dart';
@@ -20,8 +18,7 @@ class ListUserPermissionsParams {
 /// Access control (FR-003): resolves a user's effective permissions by
 /// merging direct grants with permissions inherited through assigned
 /// roles, deduplicated by permission id.
-class ListUserPermissionsUseCase
-    extends UseCase<List<Permission>, ListUserPermissionsParams> {
+class ListUserPermissionsUseCase {
   ListUserPermissionsUseCase(
     this._userPermissions,
     this._userRoles,
@@ -34,36 +31,44 @@ class ListUserPermissionsUseCase
   final RolePermissionRepository _rolePermissions;
   final PermissionRepository _permissions;
 
-  @override
-  Future<List<Permission>> execute(
+  Future<Result<List<Permission>, AppFailure>> execute(
     ListUserPermissionsParams params,
-    CancelToken? cancelToken,
+    ZfaContext context,
   ) async {
-    cancelToken?.throwIfCancelled();
+    context.throwIfCancelled();
 
     final permissionIds = <String>{};
 
     final directGrants = await _userPermissions.getList(
-      ListQueryParams<UserPermission>(params: {'userId': params.userId}),
+      EntityQuery(params: {'userId': params.userId}),
+      context,
     );
-    permissionIds.addAll(directGrants.map((g) => g.permissionId));
+    if (directGrants.isErr) return Err(directGrants.errorOrNull!);
+    permissionIds.addAll(directGrants.valueOrNull!.map((g) => g.permissionId));
 
     final assignments = await _userRoles.getList(
-      ListQueryParams<UserRole>(params: {'userId': params.userId}),
+      EntityQuery(params: {'userId': params.userId}),
+      context,
     );
-    for (final assignment in assignments) {
+    if (assignments.isErr) return Err(assignments.errorOrNull!);
+    for (final assignment in assignments.valueOrNull!) {
       final memberships = await _rolePermissions.getList(
-        ListQueryParams<RolePermission>(params: {'roleId': assignment.roleId}),
+        EntityQuery(params: {'roleId': assignment.roleId}),
+        context,
       );
-      permissionIds.addAll(memberships.map((m) => m.permissionId));
+      if (memberships.isErr) return Err(memberships.errorOrNull!);
+      permissionIds.addAll(memberships.valueOrNull!.map((m) => m.permissionId));
     }
 
     final resolved = <Permission>[];
     for (final id in permissionIds) {
-      resolved.add(
-        await _permissions.get(QueryParams<Permission>(params: {'id': id})),
+      final permission = await _permissions.get(
+        EntityQuery(params: {'id': id}),
+        context,
       );
+      if (permission.isErr) return Err(permission.errorOrNull!);
+      resolved.add(permission.valueOrNull!);
     }
-    return resolved;
+    return Ok(resolved);
   }
 }
