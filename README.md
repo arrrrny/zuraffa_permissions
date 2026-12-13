@@ -35,7 +35,7 @@ siblings depend on each other via hosted dependencies.
 
 ```yaml
 dependencies:
-  zuraffa_permissions: ^7.6.1
+  zuraffa_permissions: ^8.0.0-dev.33
 ```
 
 That is the base dependency an app adds. There is no plugin endorsement in
@@ -44,7 +44,7 @@ this pure-Dart package: add the platform adapter(s) you need explicitly
 
 ```yaml
 dependencies:
-  zuraffa_permissions: ^7.6.1
+  zuraffa_permissions: ^8.0.0-dev.33
   zuraffa_permissions_android: ^7.6.1 # plus _ios / _macos as needed
 ```
 
