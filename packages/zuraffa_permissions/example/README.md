@@ -8,7 +8,7 @@ that exercises every built-in permission scope through the package's public
   package's pure-Dart `InMemoryPermissionAdapter`; tap any cell to place a
   scope in that status, then request it and watch the flow log record the
   transition (check → request → openSettings when permanently denied).
-- **Live tab** — the same API against the GetIt-registered stack, i.e. the
+- **Live tab** — the same API against the platform-registered stack, i.e. the
   real method-channel platform adapters on Android, iOS, and macOS.
 
 Run it with `flutter run` from this directory.

@@ -9,8 +9,8 @@ import 'scope_flow_tile.dart';
 
 /// The outcome-matrix home (issue #7): the simulator tab — scope × status
 /// matrix, per-scope exerciser, flow log — and the live tab, which runs the
-/// same public [PermissionService] API against the GetIt-registered stack (the
-/// federated platform adapters where they exist, the pure-Dart fallback
+/// same public [PermissionService] API against the platform-registered stack
+/// (the federated platform adapters where they exist, the pure-Dart fallback
 /// elsewhere).
 class OutcomeMatrixScreen extends StatefulWidget {
   const OutcomeMatrixScreen({super.key, this.matrixService, this.liveService});
@@ -18,7 +18,7 @@ class OutcomeMatrixScreen extends StatefulWidget {
   /// Service behind the simulator tab; defaults to a fresh in-memory service.
   final PermissionService? matrixService;
 
-  /// Service behind the live tab; defaults to the instance GetIt registered.
+  /// Service behind the live tab; defaults to the platform-registered port.
   final PermissionService? liveService;
 
   @override

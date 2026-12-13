@@ -1,196 +1,747 @@
 // dart format width=80
-// ignore_for_file: UNNECESSARY_CAST
-// ignore_for_file: type=lint
-
 part of 'role_permission.dart';
 
-// **************************************************************************
-// ZorphyGenerator
-// **************************************************************************
+// ignore_for_file: UNNECESSARY_CAST
+// ignore_for_file: type=lint
+typedef RolePermissionKey = ({String roleId, String permissionId});
 
-@JsonSerializable(explicitToJson: true, checked: true)
-class RolePermission {
-  RolePermission({
-    required String this.roleId,
-    required String this.permissionId,
+final class RolePermission implements ZorphyEntityBase<RolePermissionKey> {
+  const RolePermission.fromTrusted({
+    required this.roleId,
+    required this.permissionId,
   });
-
-  factory RolePermission.fromJson(Map<String, dynamic> json) =>
-      _$RolePermissionFromJson(json);
 
   final String roleId;
 
   final String permissionId;
 
-  RolePermission copyWith({String? roleId, String? permissionId}) {
-    return RolePermission(
-      roleId: roleId ?? this.roleId,
-      permissionId: permissionId ?? this.permissionId,
-    );
-  }
+  static const RolePermissionLenses lenses = RolePermissionLenses();
 
-  /// Returns a copy of this entity with [field] set to [value].
-  ///
-  /// Delegates to [copyWith]: the receiver is never mutated and a
-  /// null [value] keeps the current field value.
-  RolePermission copyWithField<T>(Field<RolePermission, T> field, T value) {
-    switch (field.name) {
-      case 'roleId':
-        return copyWith(roleId: value as String);
-      case 'permissionId':
-        return copyWith(permissionId: value as String);
-      default:
-        throw ArgumentError.value(
-          field.name,
-          'field',
-          'RolePermission has no settable field with this name',
-        );
-    }
-  }
+  static const ZorphyCompositeKeyDescriptor<RolePermission, RolePermissionKey>
+  descriptor = _RolePermissionDescriptor._();
 
-  RolePermission copyWithRolePermission({
-    String? roleId,
-    String? permissionId,
-  }) {
-    return copyWith(roleId: roleId, permissionId: permissionId);
-  }
+  static const String roleIdPointer = '/roleId';
 
-  RolePermission patchWithRolePermission([RolePermissionPatch? patchInput]) {
-    final _patcher = patchInput ?? RolePermissionPatch();
-    final _patchMap = _patcher.patchMap;
-    return RolePermission(
-      roleId: _patchMap.containsKey(RolePermission$.roleId)
-          ? ((_patchMap[RolePermission$.roleId] is Function)
-                    ? _patchMap[RolePermission$.roleId](this.roleId)
-                    : (_patchMap[RolePermission$.roleId] is Patch)
-                    ? _patchMap[RolePermission$.roleId].applyTo(this.roleId)
-                    : _patchMap[RolePermission$.roleId])
-                as String
-          : this.roleId,
-      permissionId: _patchMap.containsKey(RolePermission$.permissionId)
-          ? ((_patchMap[RolePermission$.permissionId] is Function)
-                    ? _patchMap[RolePermission$.permissionId](this.permissionId)
-                    : (_patchMap[RolePermission$.permissionId] is Patch)
-                    ? _patchMap[RolePermission$.permissionId].applyTo(
-                        this.permissionId,
-                      )
-                    : _patchMap[RolePermission$.permissionId])
-                as String
-          : this.permissionId,
-    );
-  }
+  static const String permissionIdPointer = '/permissionId';
+
+  RolePermissionCopyWith get copyWith => _RolePermissionCopyWith(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is RolePermission &&
-        roleId == other.roleId &&
-        permissionId == other.permissionId;
+        this.roleId == other.roleId &&
+        this.permissionId == other.permissionId;
   }
 
   @override
-  int get hashCode {
-    return Object.hash(this.roleId, this.permissionId);
-  }
+  int get hashCode => Object.hashAll([roleId, permissionId]);
 
   @override
-  String toString() {
-    return 'RolePermission(' +
-        'roleId: ${roleId}' +
-        ', ' +
-        'permissionId: ${permissionId})';
-  }
+  String toString() =>
+      'RolePermission(roleId: ${roleId}, permissionId: ${permissionId})';
 
-  Map<String, dynamic> toJsonLean() {
-    final Map<String, dynamic> data = _$RolePermissionToJson(this);
-    _sanitizeJson(data);
-    return data;
-  }
+  RolePermissionKey get principalKey =>
+      (roleId: roleId, permissionId: permissionId);
 
-  dynamic _sanitizeJson(dynamic json) {
-    if (json is Map<String, dynamic>) {
-      json.remove('__typename');
-      return json..forEach((key, value) {
-        json[key] = _sanitizeJson(value);
-      });
-    } else if (json is List) {
-      return json.map((e) => _sanitizeJson(e)).toList();
+  static ZorphyBoundaryResult<RolePermission> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
     }
-    return json;
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<RolePermission>(
+        targetType: 'RolePermission',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{'roleId', 'permissionId'}.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_roleId = rawMap['roleId'];
+    final String? _roleId = _boundaryAs<String>(
+      raw_roleId,
+      roleIdPointer,
+      violations,
+    );
+    final Object? raw_permissionId = rawMap['permissionId'];
+    final String? _permissionId = _boundaryAs<String>(
+      raw_permissionId,
+      permissionIdPointer,
+      violations,
+    );
+    if (violations.isNotEmpty) {
+      return BoundaryErr<RolePermission>(
+        targetType: 'RolePermission',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<RolePermission>(
+      RolePermission.fromTrusted(
+        roleId: _roleId!,
+        permissionId: _permissionId!,
+      ),
+    );
   }
-}
 
-extension RolePermissionPropertyHelpers on RolePermission {
-  bool get hasRoleId {
-    return this.roleId.isNotEmpty;
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding RolePermission',
+      );
+    }
+    final map = <String, Object?>{};
+    map['roleId'] = this.roleId;
+    map['permissionId'] = this.permissionId;
+    return map;
   }
 
-  bool get noRoleId {
-    return this.roleId.isEmpty;
+  static ZorphyBoundaryResult<RolePermission> fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return RolePermission.fromWire(json);
   }
 
-  bool get hasPermissionId {
-    return this.permissionId.isNotEmpty;
-  }
-
-  bool get noPermissionId {
-    return this.permissionId.isEmpty;
-  }
-}
-
-extension RolePermissionSerialization on RolePermission {
   Map<String, dynamic> toJson() {
-    return _$RolePermissionToJson(this);
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [RolePermission].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<RolePermission, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      roleIdPointer => ZorphyLens<RolePermission, Object?>(
+        path: roleIdPointer,
+        get: (root) => root.roleId,
+        set: (root, value) => root.copyWith(roleId: value as String),
+      ),
+      permissionIdPointer => ZorphyLens<RolePermission, Object?>(
+        path: permissionIdPointer,
+        get: (root) => root.permissionId,
+        set: (root, value) => root.copyWith(permissionId: value as String),
+      ),
+      _ => null,
+    };
   }
 }
 
-enum RolePermission$ { roleId, permissionId }
+abstract interface class RolePermissionCopyWith {
+  RolePermission call({String? roleId, String? permissionId});
+}
 
-class RolePermissionPatch extends PatchBase<RolePermission, RolePermission$> {
-  RolePermission applyTo(RolePermission entity) {
-    return entity.patchWithRolePermission(this);
-  }
+final class _RolePermissionCopyWith implements RolePermissionCopyWith {
+  const _RolePermissionCopyWith(this._value);
 
-  RolePermissionPatch withRoleId(String? value) {
-    patchMap[RolePermission$.roleId] = value;
-    return this;
-  }
+  final RolePermission _value;
 
-  RolePermissionPatch withPermissionId(String? value) {
-    patchMap[RolePermission$.permissionId] = value;
-    return this;
+  @override
+  RolePermission call({Object? roleId, Object? permissionId}) {
+    _value;
+    return RolePermission.fromTrusted(
+      roleId: roleId == null ? _value.roleId : roleId as String,
+      permissionId: permissionId == null
+          ? _value.permissionId
+          : permissionId as String,
+    );
   }
 }
 
-/// Field descriptors for [RolePermission] query construction
-abstract final class RolePermissionFields {
-  static const roleId = Field<RolePermission, String>('roleId', _$roleId);
+final class RolePermissionPatch implements ZorphyPatch<RolePermission> {
+  RolePermissionPatch({
+    PatchValue<String> roleId = const PatchValue.unchanged(),
+    PatchValue<String> permissionId = const PatchValue.unchanged(),
+  }) : roleId = roleId,
+       permissionId = permissionId;
 
-  static const permissionId = Field<RolePermission, String>(
-    'permissionId',
-    _$permissionId,
+  final PatchValue<String> roleId;
+
+  final PatchValue<String> permissionId;
+
+  RolePermissionPatch withRoleId(String value) {
+    return RolePermissionPatch(
+      roleId: PatchValue.set(value),
+      permissionId: this.permissionId,
+    );
+  }
+
+  RolePermissionPatch withPermissionId(String value) {
+    return RolePermissionPatch(
+      roleId: this.roleId,
+      permissionId: PatchValue.set(value),
+    );
+  }
+
+  @override
+  bool get isEmpty {
+    return roleId.isUnchanged && permissionId.isUnchanged;
+  }
+
+  @override
+  bool get isNotEmpty {
+    return !isEmpty;
+  }
+
+  @override
+  Set<String> get changedPaths {
+    final paths = <String>{};
+    for (final pointer in this.roleId.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? RolePermission.roleIdPointer
+            : '${RolePermission.roleIdPointer}$pointer',
+      );
+    }
+    for (final pointer in this.permissionId.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? RolePermission.permissionIdPointer
+            : '${RolePermission.permissionIdPointer}$pointer',
+      );
+    }
+    return paths;
+  }
+
+  @override
+  RolePermission apply(covariant RolePermission target) {
+    if (isEmpty) return target;
+    return target.copyWith(
+      roleId: this.roleId.isUnchanged ? target.roleId : this.roleId.valueOrNull,
+      permissionId: this.permissionId.isUnchanged
+          ? target.permissionId
+          : this.permissionId.valueOrNull,
+    );
+  }
+
+  @override
+  RolePermissionPatch compose(ZorphyPatch<RolePermission> next) {
+    if (next.isEmpty) return this;
+    if (next is! RolePermissionPatch) {
+      throw ArgumentError.value(
+        next,
+        'next',
+        'RolePermissionPatch cannot compose ${next.runtimeType}',
+      );
+    }
+    if (isEmpty) return next;
+    return RolePermissionPatch(
+      roleId: next.roleId.isUnchanged ? this.roleId : next.roleId,
+      permissionId: next.permissionId.isUnchanged
+          ? this.permissionId
+          : next.permissionId,
+    );
+  }
+
+  @override
+  RolePermissionPatch invert(RolePermission before) {
+    return RolePermissionPatch(
+      roleId: this.roleId.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.roleId),
+      permissionId: this.permissionId.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.permissionId),
+    );
+  }
+
+  @override
+  Map<String, Object?> toWire() {
+    final wire = <String, Object?>{};
+    if (this.roleId.isSet) wire['roleId'] = this.roleId.valueOrNull;
+    if (this.permissionId.isSet)
+      wire['permissionId'] = this.permissionId.valueOrNull;
+    return wire;
+  }
+
+  Map<String, Object?> toEnvelope({Object? principalKey}) {
+    return <String, Object?>{
+      'entityType': 'RolePermission',
+      'patchKind': 'RolePermission',
+      'principalKey': principalKey,
+      'ops': toWire(),
+    };
+  }
+
+  static RolePermissionPatch diff(
+    RolePermission previous,
+    RolePermission next,
+  ) {
+    if (identical(previous, next)) return RolePermissionPatch();
+    final patch_roleId = previous.roleId != next.roleId
+        ? PatchValue<String>.set(next.roleId)
+        : const PatchValue<String>.unchanged();
+    final patch_permissionId = previous.permissionId != next.permissionId
+        ? PatchValue<String>.set(next.permissionId)
+        : const PatchValue<String>.unchanged();
+    return RolePermissionPatch(
+      roleId: patch_roleId,
+      permissionId: patch_permissionId,
+    );
+  }
+
+  static ZorphyBoundaryResult<RolePermissionPatch> fromWire(
+    Map<String, Object?> raw,
+  ) {
+    final violations = <FieldViolation>[];
+    final ops = ZorphyPatchWire.opsOf(raw, '', violations);
+    final prefix = ZorphyPatchWire.opsPathOf(raw);
+    PatchValue<String>? roleIdValue;
+    if (ops != null && ops.containsKey('roleId')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['roleId'],
+        '$prefix/roleId',
+        violations,
+      );
+      roleIdValue = (() {
+        final roleIdDecoded = ZorphyPatchWire.as<String>(
+          rawValue,
+          '$prefix/roleId',
+          violations,
+        );
+        return roleIdDecoded == null
+            ? null
+            : PatchValue<String>.set(roleIdDecoded);
+      })();
+    }
+    PatchValue<String>? permissionIdValue;
+    if (ops != null && ops.containsKey('permissionId')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['permissionId'],
+        '$prefix/permissionId',
+        violations,
+      );
+      permissionIdValue = (() {
+        final permissionIdDecoded = ZorphyPatchWire.as<String>(
+          rawValue,
+          '$prefix/permissionId',
+          violations,
+        );
+        return permissionIdDecoded == null
+            ? null
+            : PatchValue<String>.set(permissionIdDecoded);
+      })();
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<RolePermissionPatch>(
+        targetType: 'RolePermissionPatch',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<RolePermissionPatch>(
+      RolePermissionPatch(
+        roleId: roleIdValue ?? const PatchValue<String>.unchanged(),
+        permissionId: permissionIdValue ?? const PatchValue<String>.unchanged(),
+      ),
+    );
+  }
+}
+
+class RolePermissionMockData {
+  RolePermissionMockData._();
+
+  static RolePermission single({
+    int seed = 0,
+    int depth = 0,
+    RolePermissionKey? key,
+  }) {
+    return RolePermission.fromTrusted(
+      roleId: key != null ? key.roleId : 'roleid-${seed}',
+      permissionId: key != null ? key.permissionId : 'permissionid-${seed}',
+    );
+  }
+
+  static RolePermission? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<RolePermission> list({int count = 10}) {
+    return List<RolePermission>.generate(count, (index) => single(seed: index));
+  }
+
+  static RolePermissionPatch samplePatch() {
+    var patch = RolePermissionPatch();
+    patch = patch.withRoleId('roleid-${0}');
+    patch = patch.withPermissionId('permissionid-${0}');
+    return patch;
+  }
+}
+
+class RolePermissionWireFixtures {
+  RolePermissionWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return RolePermissionMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('roleId'));
+    maps.add(Map<String, Object?>.of(base)..['roleId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('permissionId'));
+    maps.add(Map<String, Object?>.of(base)..['permissionId'] = 12345);
+    return maps;
+  }
+}
+
+String _boundaryDescribe(Object? value) {
+  if (value == null) return 'null';
+  final text = value.toString();
+  final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
+  return '${value.runtimeType} ("$clipped")';
+}
+
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+  if (value is T) return value;
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
   );
+  return null;
+}
 
-  static String _$roleId(RolePermission e) {
-    return e.roleId;
+/// Typed lenses over [RolePermission] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `RolePermission.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class RolePermissionLenses {
+  const RolePermissionLenses();
+
+  ZorphyLens<RolePermission, String> get roleId =>
+      const ZorphyLens<RolePermission, String>(
+        path: RolePermission.roleIdPointer,
+        get: _getRoleId,
+        set: _setRoleId,
+      );
+
+  static String _getRoleId(RolePermission root) => root.roleId;
+
+  static RolePermission _setRoleId(RolePermission root, String value) =>
+      root.copyWith(roleId: value);
+
+  ZorphyLens<RolePermission, String> get permissionId =>
+      const ZorphyLens<RolePermission, String>(
+        path: RolePermission.permissionIdPointer,
+        get: _getPermissionId,
+        set: _setPermissionId,
+      );
+
+  static String _getPermissionId(RolePermission root) => root.permissionId;
+
+  static RolePermission _setPermissionId(RolePermission root, String value) =>
+      root.copyWith(permissionId: value);
+}
+
+/// Typed field descriptors over [RolePermission] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `RolePermissionFields.all`.
+abstract final class RolePermissionFields {
+  static const ZorphyField<RolePermission, String> roleId =
+      ZorphyField<RolePermission, String>(
+        name: 'roleId',
+        jsonKey: 'roleId',
+        pointer: RolePermission.roleIdPointer,
+        get: _getRoleId,
+        set: _setRoleId,
+      );
+
+  static const ZorphyField<RolePermission, String> permissionId =
+      ZorphyField<RolePermission, String>(
+        name: 'permissionId',
+        jsonKey: 'permissionId',
+        pointer: RolePermission.permissionIdPointer,
+        get: _getPermissionId,
+        set: _setPermissionId,
+      );
+
+  static final List<ZorphyField<RolePermission, Object?>> all =
+      List.unmodifiable([roleId.asObject, permissionId.asObject]);
+
+  static const RolePermissionKeyField key = RolePermissionKeyField();
+
+  static String _getRoleId(RolePermission root) => root.roleId;
+
+  static RolePermission _setRoleId(RolePermission root, String value) =>
+      root.copyWith(roleId: value);
+
+  static String _getPermissionId(RolePermission root) => root.permissionId;
+
+  static RolePermission _setPermissionId(RolePermission root, String value) =>
+      root.copyWith(permissionId: value);
+}
+
+/// The composite principal-key field of [RolePermission]
+/// (zorphy#997).
+final class RolePermissionKeyField {
+  const RolePermissionKeyField();
+
+  ZorphyFilter<RolePermission> equals({
+    required String roleId,
+    required String permissionId,
+  }) {
+    return ZorphyAnd<RolePermission>(<ZorphyFilter<RolePermission>>[
+      RolePermissionFields.roleId.equals(roleId),
+      RolePermissionFields.permissionId.equals(permissionId),
+    ]);
   }
 
-  static String _$permissionId(RolePermission e) {
-    return e.permissionId;
+  ZorphyFilter<RolePermission> isIn(Iterable<RolePermissionKey> keys) {
+    return ZorphyOr<RolePermission>([
+      for (final key in keys)
+        equals(roleId: key.roleId, permissionId: key.permissionId),
+    ]);
+  }
+
+  ZorphyKeySort<RolePermission> asc({bool nullsFirst = false}) {
+    return ZorphyKeySort<RolePermission>(
+      components: [
+        RolePermissionFields.roleId.asObject,
+        RolePermissionFields.permissionId.asObject,
+      ],
+      nullsFirst: nullsFirst,
+    );
+  }
+
+  ZorphyKeySort<RolePermission> desc({bool nullsFirst = false}) {
+    return ZorphyKeySort<RolePermission>(
+      components: [
+        RolePermissionFields.roleId.asObject,
+        RolePermissionFields.permissionId.asObject,
+      ],
+      descending: true,
+      nullsFirst: nullsFirst,
+    );
   }
 }
 
-extension RolePermissionCompareE on RolePermission {
-  Map<String, dynamic> compareToRolePermission(RolePermission other) {
-    final Map<String, dynamic> diff = {};
+/// The reflection-free descriptor for [RolePermission] (issue #251).
+final class _RolePermissionDescriptor
+    implements ZorphyCompositeKeyDescriptor<RolePermission, RolePermissionKey> {
+  const _RolePermissionDescriptor._();
 
-    if (roleId != other.roleId) {
-      diff['roleId'] = () => other.roleId;
-    }
+  String get typeName {
+    return 'RolePermission';
+  }
 
-    if (permissionId != other.permissionId) {
-      diff['permissionId'] = () => other.permissionId;
+  int get schemaVersion {
+    return 1;
+  }
+
+  Map<String, Object?> Function(Map<String, Object?> raw, int fromVersion)?
+  get migrateWire {
+    return null;
+  }
+
+  List<Field<RolePermission, Object?>> get principalKeyFields {
+    return [
+      Field<RolePermission, Object?>(
+        'roleId',
+        (entity) => entity.roleId,
+        (entity, value) => entity.copyWith(roleId: value as String),
+      ),
+      Field<RolePermission, Object?>(
+        'permissionId',
+        (entity) => entity.permissionId,
+        (entity, value) => entity.copyWith(permissionId: value as String),
+      ),
+    ];
+  }
+
+  Map<String, Object?> encodeKey(RolePermission entity) {
+    return <String, Object?>{
+      'roleId': entity.roleId,
+      'permissionId': entity.permissionId,
+    };
+  }
+
+  ZorphyBoundaryResult<void> validateKey(RolePermission entity) {
+    final violations = <FieldViolation>[];
+    if (violations.isEmpty) return const BoundaryOk<void>(null);
+    return BoundaryErr<void>(
+      targetType: 'RolePermission',
+      violations: List<FieldViolation>.unmodifiable(violations),
+    );
+  }
+
+  String keyDigest(RolePermission entity) {
+    return _keySegment('roleId', entity.roleId) +
+        _keySegment('permissionId', entity.permissionId);
+  }
+
+  static String _keySegment(String field, Object? value) {
+    final text = value == null ? '' : value.toString();
+    final tag = value == null ? '~' : '=';
+    return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  Object? keyComponent(RolePermission entity, String field) {
+    switch (field) {
+      case 'roleId':
+        return entity.roleId;
+      case 'permissionId':
+        return entity.permissionId;
     }
-    return diff;
+    return null;
+  }
+
+  ZorphyBoundaryResult<RolePermissionKey> decodeKey(Map<String, Object?> key) {
+    final violations = <FieldViolation>[];
+    final c0 = key['roleId'];
+    if (c0 is! String) {
+      violations.add(
+        FieldViolation(
+          path: RolePermission.roleIdPointer,
+          expected: 'String',
+          actual: c0 == null ? 'null' : c0.runtimeType.toString(),
+          code: c0 == null ? 'missing_principal_key' : 'invalid_principal_key',
+        ),
+      );
+    }
+    final c1 = key['permissionId'];
+    if (c1 is! String) {
+      violations.add(
+        FieldViolation(
+          path: RolePermission.permissionIdPointer,
+          expected: 'String',
+          actual: c1 == null ? 'null' : c1.runtimeType.toString(),
+          code: c1 == null ? 'missing_principal_key' : 'invalid_principal_key',
+        ),
+      );
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr(
+        targetType: 'RolePermission',
+        violations: List<FieldViolation>.unmodifiable(violations),
+      );
+    }
+    return BoundaryOk((roleId: c0 as String, permissionId: c1 as String));
+  }
+
+  List<Field<RolePermission, Object?>> get fields {
+    return [
+      Field<RolePermission, Object?>(
+        'roleId',
+        (entity) => entity.roleId,
+        (entity, value) => entity.copyWith(roleId: value as String),
+      ),
+      Field<RolePermission, Object?>(
+        'permissionId',
+        (entity) => entity.permissionId,
+        (entity, value) => entity.copyWith(permissionId: value as String),
+      ),
+    ];
+  }
+
+  List<ZorphyIndex<RolePermission>> get indexes {
+    return const <ZorphyIndex<RolePermission>>[];
+  }
+
+  ZorphyPatch<RolePermission> diff(
+    RolePermission previous,
+    RolePermission next,
+  ) {
+    return RolePermissionPatch.diff(previous, next);
+  }
+
+  RolePermission applyPatch(
+    RolePermission entity,
+    ZorphyPatch<RolePermission> patch,
+  ) {
+    return patch.apply(entity);
+  }
+
+  Map<String, Object?> toWire(RolePermission entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<RolePermission> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return RolePermission.fromWire(raw, mode: mode);
+  }
+
+  Field<RolePermission, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+
+  Set<String> conflictingPaths(
+    ZorphyPatch<RolePermission> a,
+    ZorphyPatch<RolePermission> b,
+  ) {
+    final mine = a.toWire().keys.toSet();
+    final theirs = b.toWire().keys.toSet();
+    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+  }
+
+  ZorphyPatch<RolePermission> composePatches(
+    ZorphyPatch<RolePermission> base,
+    ZorphyPatch<RolePermission> next,
+  ) {
+    return base.compose(next);
   }
 }

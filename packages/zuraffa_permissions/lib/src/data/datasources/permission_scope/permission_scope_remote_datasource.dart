@@ -1,28 +1,35 @@
-// GENERATED - DO NOT EDIT
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/permission_scope/permission_scope.dart';
+import '../../../domain/query/entity_query.dart';
 import 'permission_scope_datasource.dart';
 
-class PermissionScopeRemoteDataSource
-    with Loggable, FailureHandler
-    implements PermissionScopeDataSource {
+/// The remote persistence seam for [PermissionScope] entities.
+///
+/// This package ships the pure-Dart in-memory store; a host app supplies a
+/// backed implementation of the same contract. Until one is wired, every
+/// operation answers a typed `Err` instead of throwing.
+class PermissionScopeRemoteDataSource implements PermissionScopeDataSource {
   @override
-  Future<PermissionScope> get(QueryParams<PermissionScope> params) async {
-    throw UnimplementedError('Implement remote get');
-  }
+  Future<Result<PermissionScope, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  ) async => Err(_unimplemented('get'));
 
   @override
-  Future<List<PermissionScope>> getList(
-    ListQueryParams<PermissionScope> params,
-  ) async {
-    throw UnimplementedError('Implement remote getList');
-  }
+  Future<Result<List<PermissionScope>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  ) async => Err(_unimplemented('getList'));
 
   @override
-  Future<PermissionScope> create(PermissionScope permissionScope) async {
-    throw UnimplementedError('Implement remote create');
-  }
+  Future<Result<PermissionScope, AppFailure>> create(
+    PermissionScope entity,
+    ZfaContext context,
+  ) async => Err(_unimplemented('create'));
+
+  static AppFailure _unimplemented(String op) => AppFailure.unexpected(
+    message: 'Implement remote $op',
+    code: 'unimplemented_remote',
+  );
 }
-
-// END GENERATED

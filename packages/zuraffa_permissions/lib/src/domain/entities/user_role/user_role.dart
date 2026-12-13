@@ -1,11 +1,10 @@
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 part 'user_role.zorphy.dart';
-part 'user_role.g.dart';
 
 /// UserRole entity (FR-001): an assignment of one role to one user,
 /// identified by the ([userId], [roleId]) pair.
-@Zorphy(generateJson: true, generateCompareTo: true)
+@ZorphyEntity(principalKey: [#userId, #roleId])
 abstract class $UserRole {
   /// The user holding the role.
   String get userId;

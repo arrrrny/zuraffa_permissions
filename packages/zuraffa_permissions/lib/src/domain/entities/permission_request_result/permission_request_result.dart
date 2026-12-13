@@ -5,10 +5,9 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 import '../enums/index.dart';
 
 part 'permission_request_result.zorphy.dart';
-part 'permission_request_result.g.dart';
 
 /// PermissionRequestResult entity
-@Zorphy(generateJson: true, generateCompareTo: true)
+@ZorphyValue()
 abstract class $PermissionRequestResult {
   String get scope;
   PermissionStatus get status;

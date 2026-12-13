@@ -1,3 +1,10 @@
+## 8.0.0-dev.33 - 2026-12-13
+
+- Migrated the whole federated family to the Zuraffa v8 kernel: `zuraffa_core: ^8.0.0-dev.33` replaces `zuraffa`, and Zorphy models are regenerated as v3 archetypes (`.zorphy.dart` parts only, no `.g.dart`).
+- `PermissionsModule implements ZfaModule` replaces the GetIt service locator; every port, repository and use case is constructor-injected.
+- `PermissionPort` methods take a trailing `ZfaContext` and return `Result<T, AppFailure>`; native `PlatformException`s map to typed `AppFailure`s at the adapter boundary.
+- `zorphy_annotation` is pinned to 3.6.0 while zuraffa_core 8.0.0-dev.34's generated `async_slice` predates its `toWire` contract.
+
 ## 7.6.1 - 2026-11-20
 
 - Fleet alignment to 7.6.1 and pub.dev 160/160 pana compliance.

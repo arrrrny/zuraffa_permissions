@@ -6,10 +6,11 @@ Typed permission requests for the Zuraffa ecosystem — the foundation layer eve
 
 ```dart
 final permissions = PermissionService();
+final context = ZfaContext.root();
 
-final status = await permissions.request('camera');
-if (status == PermissionStatus.permanentlyDenied) {
-  await permissions.openSettings();
+final result = await permissions.request('camera', context);
+if (result.valueOrNull?.status == PermissionStatus.permanentlyDenied) {
+  await permissions.openSettings(context);
 }
 ```
 
@@ -19,7 +20,7 @@ if (status == PermissionStatus.permanentlyDenied) {
 - **11 built-in scopes** — camera, photos, notifications, locationWhenInUse/Always, microphone, storage, biometrics, contacts, calendar, tracking — zero-config; custom scopes register through `PermissionScopeRegistry`.
 - **PermissionStatus** — granted / denied / permanentlyDenied / undetermined / restricted / limited. Requesting a permanently-denied scope never re-prompts; the caller routes to settings.
 - **InMemoryPermissionAdapter** — pure-Dart default so permission logic tests without a platform.
-- Entities generated via the zfa CLI (Zorphy); `registerPermissionDependencies` wires port + registry + service onto GetIt.
+- Entities are Zorphy v3 archetypes (`.zorphy.dart` parts only); `PermissionsModule` (a `ZfaModule`) composes port + registry + service with constructor injection and no service locator.
 
 ## Roles & access control (built on Zuraffa)
 
@@ -31,15 +32,16 @@ Zuraffa datasources/repositories with a pure-Dart
 `CheckPermissionUseCase`, `ListUserPermissionsUseCase`,
 `AssignRoleToUserUseCase`, `RemoveRoleFromUserUseCase`,
 `GrantPermissionToUserUseCase`, `RevokePermissionFromUserUseCase`,
-`GrantPermissionToRoleUseCase` — is a Zuraffa `UseCase` resolvable from
-GetIt via `registerPermissionDependencies` (FR-003/FR-004).
+`GrantPermissionToRoleUseCase` — is a use case taking a trailing
+`ZfaContext` and returning `Result<T, AppFailure>` (FR-003/FR-004).
 
 ```dart
-registerPermissionDependencies(getIt);
-final check = getIt<CheckPermissionUseCase>();
+final module = PermissionsModule();
+await module.start(context);
+final check = module.checkPermission;
 final allowed = await check.execute(
   const CheckPermissionParams(userId: 'u1', permissionId: 'perm.camera.read'),
-  null,
+  context,
 );
 ```
 
@@ -58,16 +60,18 @@ packages/
 
 ### Wiring the native stack
 
-The pure-Dart `PermissionPort` contract is unchanged. Apps register the real platform stack through the shared DI seam:
+The pure-Dart `PermissionPort` contract takes a trailing `ZfaContext` and returns `Result<T, AppFailure>`. Apps register the real platform stack through the shared composition seam:
 
 ```dart
 import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart';
 
-registerPermissionDependencies(
-  getIt,
-  port: MethodChannelPermissionAdapter(),  // routes to the native plugin
+final module = PermissionsModule(
+  port: MethodChannelPermissionAdapter(), // routes to the native plugin
 );
+await module.start(context);
 ```
+
+A `PlatformException` raised by the native channel is mapped at the adapter boundary into a typed `AppFailure` (`policyDenied`, `timeout`, or `unexpected`) instead of escaping as a raw exception.
 
 Wire statuses travel the channel as stable strings (`granted`/`denied`/`permanentlyDenied`/`undetermined`/`restricted`/`limited`); the adapter maps them onto the typed `PermissionStatus` enum with unknown values degrading to `undetermined` (forward-compatible).
 

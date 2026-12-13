@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 7.6.1
+version: 8.0.0-dev.33
 
 environment:
   sdk: ^3.13.1
@@ -32,21 +32,35 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  get_it: ^9.2.1
-  zuraffa: ^7.6.1
+  zuraffa_core:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
 
   # The federated plugin under test (app-facing + platform siblings).
-  zuraffa_permissions: ^7.6.1
-  zuraffa_permissions_platform_interface: ^7.6.1
-  zuraffa_permissions_android: ^7.6.1
-  zuraffa_permissions_ios: ^7.6.1
-  zuraffa_permissions_macos: ^7.6.1
+  zuraffa_permissions:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_platform_interface:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_android:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_ios:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_macos:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
 
   material_ui: any
 
 # Resolve the federated siblings to this checkout (the Flutter federated
 # plugin example pattern) while the published artifacts use hosted deps.
 dependency_overrides:
+  # See packages/zuraffa_permissions/pubspec.yaml: zuraffa_core 8.0.0-dev.34
+  # does not compile against zorphy_annotation >= 3.6.2.
+  zorphy_annotation: 3.6.0
   xml: 7.1.0
 dev_dependencies:
   flutter_test:

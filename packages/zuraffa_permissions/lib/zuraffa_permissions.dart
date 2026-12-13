@@ -9,18 +9,17 @@
 /// adapters (zuraffa_permissions_android/ios/…) implement the port as
 /// federated siblings.
 ///
-/// Built on the Zuraffa framework (issue #668, EPIC #214): permission
-/// and role domain objects are Zuraffa entities (FR-001), persistence
-/// flows through Zuraffa datasources/repositories (FR-002), and all
-/// business logic — permission checks, role assignment, access control
-/// — runs through Zuraffa use cases (FR-003) resolvable from GetIt
-/// (FR-004).
+/// Built on the Zuraffa v8 kernel (`zuraffa_core`): permission and role
+/// domain objects are Zorphy entities, persistence flows through plain
+/// datasources/repositories, business logic runs through use cases taking
+/// a trailing `ZfaContext` and returning `Result<T, AppFailure>`, and
+/// [PermissionsModule] is the composition unit (no service locator).
 ///
 /// ```dart
 /// final permissions = PermissionService();
-/// final status = await permissions.request('camera');
-/// if (status == PermissionStatus.permanentlyDenied) {
-///   await permissions.openSettings();
+/// final result = await permissions.request('camera', context);
+/// if (result.valueOrNull?.status == PermissionStatus.permanentlyDenied) {
+///   await permissions.openSettings(context);
 /// }
 /// ```
 library;
@@ -36,6 +35,7 @@ export 'src/domain/entities/role/role.dart';
 export 'src/domain/entities/user_permission/user_permission.dart';
 export 'src/domain/entities/user_role/user_role.dart';
 export 'src/domain/entities/role_permission/role_permission.dart';
+export 'src/domain/query/entity_query.dart';
 export 'src/domain/repositories/permission_repository.dart';
 export 'src/domain/repositories/role_repository.dart';
 export 'src/domain/repositories/user_permission_repository.dart';
@@ -51,4 +51,5 @@ export 'src/domain/usecases/user_role/remove_role_from_user_usecase.dart';
 export 'src/domain/usecases/access_control/check_permission_usecase.dart';
 export 'src/domain/usecases/access_control/list_user_permissions_usecase.dart';
 export 'src/data/datasources/permission_store/in_memory_permission_store.dart';
+export 'src/module/permissions_module.dart';
 export 'src/permission_service.dart';

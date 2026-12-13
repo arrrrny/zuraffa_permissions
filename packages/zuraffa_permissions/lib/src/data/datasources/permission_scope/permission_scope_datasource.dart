@@ -1,14 +1,20 @@
-// GENERATED - DO NOT EDIT
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/permission_scope/permission_scope.dart';
+import '../../../domain/query/entity_query.dart';
 
-abstract class PermissionScopeDataSource with Loggable, FailureHandler {
-  Future<PermissionScope> get(QueryParams<PermissionScope> params);
-  Future<List<PermissionScope>> getList(
-    ListQueryParams<PermissionScope> params,
+/// The persistence contract for [PermissionScope] entities.
+abstract class PermissionScopeDataSource {
+  Future<Result<PermissionScope, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
   );
-  Future<PermissionScope> create(PermissionScope permissionScope);
+  Future<Result<List<PermissionScope>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  );
+  Future<Result<PermissionScope, AppFailure>> create(
+    PermissionScope entity,
+    ZfaContext context,
+  );
 }
-
-// END GENERATED

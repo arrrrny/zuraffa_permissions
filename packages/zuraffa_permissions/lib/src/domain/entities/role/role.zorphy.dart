@@ -1,22 +1,14 @@
 // dart format width=80
-// ignore_for_file: UNNECESSARY_CAST
-// ignore_for_file: type=lint
-
 part of 'role.dart';
 
-// **************************************************************************
-// ZorphyGenerator
-// **************************************************************************
-
-@JsonSerializable(explicitToJson: true, checked: true)
-class Role {
-  Role({
-    required String this.id,
-    required String this.name,
-    required String this.description,
+// ignore_for_file: UNNECESSARY_CAST
+// ignore_for_file: type=lint
+final class Role implements ZorphyEntityBase<String> {
+  const Role.fromTrusted({
+    required this.id,
+    required this.name,
+    required this.description,
   });
-
-  factory Role.fromJson(Map<String, dynamic> json) => _$RoleFromJson(json);
 
   final String id;
 
@@ -24,204 +16,725 @@ class Role {
 
   final String description;
 
-  Role copyWith({String? id, String? name, String? description}) {
-    return Role(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      description: description ?? this.description,
-    );
-  }
+  static const RoleLenses lenses = RoleLenses();
 
-  /// Returns a copy of this entity with [field] set to [value].
-  ///
-  /// Delegates to [copyWith]: the receiver is never mutated and a
-  /// null [value] keeps the current field value.
-  Role copyWithField<T>(Field<Role, T> field, T value) {
-    switch (field.name) {
-      case 'id':
-        return copyWith(id: value as String);
-      case 'name':
-        return copyWith(name: value as String);
-      case 'description':
-        return copyWith(description: value as String);
-      default:
-        throw ArgumentError.value(
-          field.name,
-          'field',
-          'Role has no settable field with this name',
-        );
-    }
-  }
+  static const ZorphySingleKeyDescriptor<Role> descriptor = _RoleDescriptor._();
 
-  Role copyWithRole({String? id, String? name, String? description}) {
-    return copyWith(id: id, name: name, description: description);
-  }
+  static const String idPointer = '/id';
 
-  Role patchWithRole([RolePatch? patchInput]) {
-    final _patcher = patchInput ?? RolePatch();
-    final _patchMap = _patcher.patchMap;
-    return Role(
-      id: _patchMap.containsKey(Role$.id)
-          ? ((_patchMap[Role$.id] is Function)
-                    ? _patchMap[Role$.id](this.id)
-                    : (_patchMap[Role$.id] is Patch)
-                    ? _patchMap[Role$.id].applyTo(this.id)
-                    : _patchMap[Role$.id])
-                as String
-          : this.id,
-      name: _patchMap.containsKey(Role$.name_)
-          ? ((_patchMap[Role$.name_] is Function)
-                    ? _patchMap[Role$.name_](this.name)
-                    : (_patchMap[Role$.name_] is Patch)
-                    ? _patchMap[Role$.name_].applyTo(this.name)
-                    : _patchMap[Role$.name_])
-                as String
-          : this.name,
-      description: _patchMap.containsKey(Role$.description)
-          ? ((_patchMap[Role$.description] is Function)
-                    ? _patchMap[Role$.description](this.description)
-                    : (_patchMap[Role$.description] is Patch)
-                    ? _patchMap[Role$.description].applyTo(this.description)
-                    : _patchMap[Role$.description])
-                as String
-          : this.description,
-    );
-  }
+  static const String namePointer = '/name';
+
+  static const String descriptionPointer = '/description';
+
+  RoleCopyWith get copyWith => _RoleCopyWith(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is Role &&
-        id == other.id &&
-        name == other.name &&
-        description == other.description;
+        this.id == other.id &&
+        this.name == other.name &&
+        this.description == other.description;
   }
 
   @override
-  int get hashCode {
-    return Object.hash(this.id, this.name, this.description);
-  }
+  int get hashCode => Object.hashAll([id, name, description]);
 
   @override
-  String toString() {
-    return 'Role(' +
-        'id: ${id}' +
-        ', ' +
-        'name: ${name}' +
-        ', ' +
-        'description: ${description})';
-  }
+  String toString() =>
+      'Role(id: ${id}, name: ${name}, description: ${description})';
 
-  Map<String, dynamic> toJsonLean() {
-    final Map<String, dynamic> data = _$RoleToJson(this);
-    _sanitizeJson(data);
-    return data;
-  }
+  String get principalKey => id;
 
-  dynamic _sanitizeJson(dynamic json) {
-    if (json is Map<String, dynamic>) {
-      json.remove('__typename');
-      return json..forEach((key, value) {
-        json[key] = _sanitizeJson(value);
-      });
-    } else if (json is List) {
-      return json.map((e) => _sanitizeJson(e)).toList();
+  static ZorphyBoundaryResult<Role> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
     }
-    return json;
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<Role>(
+        targetType: 'Role',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{'id', 'name', 'description'}.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_id = rawMap['id'];
+    final String? _id = _boundaryAs<String>(raw_id, idPointer, violations);
+    final Object? raw_name = rawMap['name'];
+    final String? _name = _boundaryAs<String>(
+      raw_name,
+      namePointer,
+      violations,
+    );
+    final Object? raw_description = rawMap['description'];
+    final String? _description = _boundaryAs<String>(
+      raw_description,
+      descriptionPointer,
+      violations,
+    );
+    if (violations.isNotEmpty) {
+      return BoundaryErr<Role>(targetType: 'Role', violations: violations);
+    }
+    return BoundaryOk<Role>(
+      Role.fromTrusted(id: _id!, name: _name!, description: _description!),
+    );
   }
-}
 
-extension RolePropertyHelpers on Role {
-  bool get hasId {
-    return this.id.isNotEmpty;
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding Role',
+      );
+    }
+    final map = <String, Object?>{};
+    map['id'] = this.id;
+    map['name'] = this.name;
+    map['description'] = this.description;
+    return map;
   }
 
-  bool get noId {
-    return this.id.isEmpty;
+  static ZorphyBoundaryResult<Role> fromJson(Map<String, dynamic> json) {
+    return Role.fromWire(json);
   }
 
-  bool get hasName {
-    return this.name.isNotEmpty;
-  }
-
-  bool get noName {
-    return this.name.isEmpty;
-  }
-
-  bool get hasDescription {
-    return this.description.isNotEmpty;
-  }
-
-  bool get noDescription {
-    return this.description.isEmpty;
-  }
-}
-
-extension RoleSerialization on Role {
   Map<String, dynamic> toJson() {
-    return _$RoleToJson(this);
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [Role].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<Role, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      idPointer => ZorphyLens<Role, Object?>(
+        path: idPointer,
+        get: (root) => root.id,
+        set: (root, value) => root.copyWith(id: value as String),
+      ),
+      namePointer => ZorphyLens<Role, Object?>(
+        path: namePointer,
+        get: (root) => root.name,
+        set: (root, value) => root.copyWith(name: value as String),
+      ),
+      descriptionPointer => ZorphyLens<Role, Object?>(
+        path: descriptionPointer,
+        get: (root) => root.description,
+        set: (root, value) => root.copyWith(description: value as String),
+      ),
+      _ => null,
+    };
   }
 }
 
-enum Role$ { id, name_, description }
+abstract interface class RoleCopyWith {
+  Role call({String? id, String? name, String? description});
+}
 
-class RolePatch extends PatchBase<Role, Role$> {
-  Role applyTo(Role entity) {
-    return entity.patchWithRole(this);
-  }
+final class _RoleCopyWith implements RoleCopyWith {
+  const _RoleCopyWith(this._value);
 
-  RolePatch withId(String? value) {
-    patchMap[Role$.id] = value;
-    return this;
-  }
+  final Role _value;
 
-  RolePatch withName(String? value) {
-    patchMap[Role$.name_] = value;
-    return this;
-  }
-
-  RolePatch withDescription(String? value) {
-    patchMap[Role$.description] = value;
-    return this;
+  @override
+  Role call({Object? id, Object? name, Object? description}) {
+    _value;
+    return Role.fromTrusted(
+      id: id == null ? _value.id : id as String,
+      name: name == null ? _value.name : name as String,
+      description: description == null
+          ? _value.description
+          : description as String,
+    );
   }
 }
 
-/// Field descriptors for [Role] query construction
+final class RolePatch implements ZorphyPatch<Role> {
+  RolePatch({
+    PatchValue<String> id = const PatchValue.unchanged(),
+    PatchValue<String> name = const PatchValue.unchanged(),
+    PatchValue<String> description = const PatchValue.unchanged(),
+  }) : id = id,
+       name = name,
+       description = description;
+
+  final PatchValue<String> id;
+
+  final PatchValue<String> name;
+
+  final PatchValue<String> description;
+
+  RolePatch withId(String value) {
+    return RolePatch(
+      id: PatchValue.set(value),
+      name: this.name,
+      description: this.description,
+    );
+  }
+
+  RolePatch withName(String value) {
+    return RolePatch(
+      id: this.id,
+      name: PatchValue.set(value),
+      description: this.description,
+    );
+  }
+
+  RolePatch withDescription(String value) {
+    return RolePatch(
+      id: this.id,
+      name: this.name,
+      description: PatchValue.set(value),
+    );
+  }
+
+  @override
+  bool get isEmpty {
+    return id.isUnchanged && name.isUnchanged && description.isUnchanged;
+  }
+
+  @override
+  bool get isNotEmpty {
+    return !isEmpty;
+  }
+
+  @override
+  Set<String> get changedPaths {
+    final paths = <String>{};
+    for (final pointer in this.id.changedPaths) {
+      paths.add(pointer.isEmpty ? Role.idPointer : '${Role.idPointer}$pointer');
+    }
+    for (final pointer in this.name.changedPaths) {
+      paths.add(
+        pointer.isEmpty ? Role.namePointer : '${Role.namePointer}$pointer',
+      );
+    }
+    for (final pointer in this.description.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? Role.descriptionPointer
+            : '${Role.descriptionPointer}$pointer',
+      );
+    }
+    return paths;
+  }
+
+  @override
+  Role apply(covariant Role target) {
+    if (isEmpty) return target;
+    return target.copyWith(
+      id: this.id.isUnchanged ? target.id : this.id.valueOrNull,
+      name: this.name.isUnchanged ? target.name : this.name.valueOrNull,
+      description: this.description.isUnchanged
+          ? target.description
+          : this.description.valueOrNull,
+    );
+  }
+
+  @override
+  RolePatch compose(ZorphyPatch<Role> next) {
+    if (next.isEmpty) return this;
+    if (next is! RolePatch) {
+      throw ArgumentError.value(
+        next,
+        'next',
+        'RolePatch cannot compose ${next.runtimeType}',
+      );
+    }
+    if (isEmpty) return next;
+    return RolePatch(
+      id: next.id.isUnchanged ? this.id : next.id,
+      name: next.name.isUnchanged ? this.name : next.name,
+      description: next.description.isUnchanged
+          ? this.description
+          : next.description,
+    );
+  }
+
+  @override
+  RolePatch invert(Role before) {
+    return RolePatch(
+      id: this.id.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.id),
+      name: this.name.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.name),
+      description: this.description.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.description),
+    );
+  }
+
+  @override
+  Map<String, Object?> toWire() {
+    final wire = <String, Object?>{};
+    if (this.id.isSet) wire['id'] = this.id.valueOrNull;
+    if (this.name.isSet) wire['name'] = this.name.valueOrNull;
+    if (this.description.isSet)
+      wire['description'] = this.description.valueOrNull;
+    return wire;
+  }
+
+  Map<String, Object?> toEnvelope({Object? principalKey}) {
+    return <String, Object?>{
+      'entityType': 'Role',
+      'patchKind': 'Role',
+      'principalKey': principalKey,
+      'ops': toWire(),
+    };
+  }
+
+  static RolePatch diff(Role previous, Role next) {
+    if (identical(previous, next)) return RolePatch();
+    final patch_id = previous.id != next.id
+        ? PatchValue<String>.set(next.id)
+        : const PatchValue<String>.unchanged();
+    final patch_name = previous.name != next.name
+        ? PatchValue<String>.set(next.name)
+        : const PatchValue<String>.unchanged();
+    final patch_description = previous.description != next.description
+        ? PatchValue<String>.set(next.description)
+        : const PatchValue<String>.unchanged();
+    return RolePatch(
+      id: patch_id,
+      name: patch_name,
+      description: patch_description,
+    );
+  }
+
+  static ZorphyBoundaryResult<RolePatch> fromWire(Map<String, Object?> raw) {
+    final violations = <FieldViolation>[];
+    final ops = ZorphyPatchWire.opsOf(raw, '', violations);
+    final prefix = ZorphyPatchWire.opsPathOf(raw);
+    PatchValue<String>? idValue;
+    if (ops != null && ops.containsKey('id')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['id'],
+        '$prefix/id',
+        violations,
+      );
+      idValue = (() {
+        final idDecoded = ZorphyPatchWire.as<String>(
+          rawValue,
+          '$prefix/id',
+          violations,
+        );
+        return idDecoded == null ? null : PatchValue<String>.set(idDecoded);
+      })();
+    }
+    PatchValue<String>? nameValue;
+    if (ops != null && ops.containsKey('name')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['name'],
+        '$prefix/name',
+        violations,
+      );
+      nameValue = (() {
+        final nameDecoded = ZorphyPatchWire.as<String>(
+          rawValue,
+          '$prefix/name',
+          violations,
+        );
+        return nameDecoded == null ? null : PatchValue<String>.set(nameDecoded);
+      })();
+    }
+    PatchValue<String>? descriptionValue;
+    if (ops != null && ops.containsKey('description')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['description'],
+        '$prefix/description',
+        violations,
+      );
+      descriptionValue = (() {
+        final descriptionDecoded = ZorphyPatchWire.as<String>(
+          rawValue,
+          '$prefix/description',
+          violations,
+        );
+        return descriptionDecoded == null
+            ? null
+            : PatchValue<String>.set(descriptionDecoded);
+      })();
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<RolePatch>(
+        targetType: 'RolePatch',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<RolePatch>(
+      RolePatch(
+        id: idValue ?? const PatchValue<String>.unchanged(),
+        name: nameValue ?? const PatchValue<String>.unchanged(),
+        description: descriptionValue ?? const PatchValue<String>.unchanged(),
+      ),
+    );
+  }
+}
+
+class RoleMockData {
+  RoleMockData._();
+
+  static Role single({int seed = 0, int depth = 0}) {
+    return Role.fromTrusted(
+      id: 'id-${seed}',
+      name: 'name-${seed}',
+      description: 'description-${seed}',
+    );
+  }
+
+  static Role? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<Role> list({int count = 10}) {
+    return List<Role>.generate(count, (index) => single(seed: index));
+  }
+
+  static RolePatch samplePatch() {
+    var patch = RolePatch();
+    patch = patch.withId('id-${0}');
+    patch = patch.withName('name-${0}');
+    patch = patch.withDescription('description-${0}');
+    return patch;
+  }
+}
+
+class RoleWireFixtures {
+  RoleWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return RoleMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('id'));
+    maps.add(Map<String, Object?>.of(base)..['id'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('name'));
+    maps.add(Map<String, Object?>.of(base)..['name'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('description'));
+    maps.add(Map<String, Object?>.of(base)..['description'] = 12345);
+    return maps;
+  }
+}
+
+String _boundaryDescribe(Object? value) {
+  if (value == null) return 'null';
+  final text = value.toString();
+  final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
+  return '${value.runtimeType} ("$clipped")';
+}
+
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+  if (value is T) return value;
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+/// Typed lenses over [Role] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `Role.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class RoleLenses {
+  const RoleLenses();
+
+  ZorphyLens<Role, String> get id => const ZorphyLens<Role, String>(
+    path: Role.idPointer,
+    get: _getId,
+    set: _setId,
+  );
+
+  static String _getId(Role root) => root.id;
+
+  static Role _setId(Role root, String value) => root.copyWith(id: value);
+
+  ZorphyLens<Role, String> get name => const ZorphyLens<Role, String>(
+    path: Role.namePointer,
+    get: _getName,
+    set: _setName,
+  );
+
+  static String _getName(Role root) => root.name;
+
+  static Role _setName(Role root, String value) => root.copyWith(name: value);
+
+  ZorphyLens<Role, String> get description => const ZorphyLens<Role, String>(
+    path: Role.descriptionPointer,
+    get: _getDescription,
+    set: _setDescription,
+  );
+
+  static String _getDescription(Role root) => root.description;
+
+  static Role _setDescription(Role root, String value) =>
+      root.copyWith(description: value);
+}
+
+/// Typed field descriptors over [Role] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `RoleFields.all`.
 abstract final class RoleFields {
-  static const id = Field<Role, String>('id', _$id);
+  static const ZorphyField<Role, String> id = ZorphyField<Role, String>(
+    name: 'id',
+    jsonKey: 'id',
+    pointer: Role.idPointer,
+    get: _getId,
+    set: _setId,
+  );
 
-  static const name = Field<Role, String>('name', _$name);
+  static const ZorphyField<Role, String> name = ZorphyField<Role, String>(
+    name: 'name',
+    jsonKey: 'name',
+    pointer: Role.namePointer,
+    get: _getName,
+    set: _setName,
+  );
 
-  static const description = Field<Role, String>('description', _$description);
+  static const ZorphyField<Role, String> description =
+      ZorphyField<Role, String>(
+        name: 'description',
+        jsonKey: 'description',
+        pointer: Role.descriptionPointer,
+        get: _getDescription,
+        set: _setDescription,
+      );
 
-  static String _$id(Role e) {
-    return e.id;
-  }
+  static final List<ZorphyField<Role, Object?>> all = List.unmodifiable([
+    id.asObject,
+    name.asObject,
+    description.asObject,
+  ]);
 
-  static String _$name(Role e) {
-    return e.name;
-  }
+  static String _getId(Role root) => root.id;
 
-  static String _$description(Role e) {
-    return e.description;
-  }
+  static Role _setId(Role root, String value) => root.copyWith(id: value);
+
+  static String _getName(Role root) => root.name;
+
+  static Role _setName(Role root, String value) => root.copyWith(name: value);
+
+  static String _getDescription(Role root) => root.description;
+
+  static Role _setDescription(Role root, String value) =>
+      root.copyWith(description: value);
 }
 
-extension RoleCompareE on Role {
-  Map<String, dynamic> compareToRole(Role other) {
-    final Map<String, dynamic> diff = {};
+/// The reflection-free descriptor for [Role] (issue #251).
+final class _RoleDescriptor implements ZorphySingleKeyDescriptor<Role> {
+  const _RoleDescriptor._();
 
-    if (id != other.id) {
-      diff['id'] = () => other.id;
-    }
+  String get typeName {
+    return 'Role';
+  }
 
-    if (name != other.name) {
-      diff['name'] = () => other.name;
-    }
+  int get schemaVersion {
+    return 1;
+  }
 
-    if (description != other.description) {
-      diff['description'] = () => other.description;
+  Map<String, Object?> Function(Map<String, Object?> raw, int fromVersion)?
+  get migrateWire {
+    return null;
+  }
+
+  List<Field<Role, Object?>> get principalKeyFields {
+    return [
+      Field<Role, Object?>(
+        'id',
+        (entity) => entity.id,
+        (entity, value) => entity.copyWith(id: value as String),
+      ),
+    ];
+  }
+
+  Field<Role, Object?> get principalKeyField {
+    return principalKeyFields.single;
+  }
+
+  Map<String, Object?> encodeKey(Role entity) {
+    return <String, Object?>{'id': entity.id};
+  }
+
+  ZorphyBoundaryResult<void> validateKey(Role entity) {
+    final violations = <FieldViolation>[];
+    if (violations.isEmpty) return const BoundaryOk<void>(null);
+    return BoundaryErr<void>(
+      targetType: 'Role',
+      violations: List<FieldViolation>.unmodifiable(violations),
+    );
+  }
+
+  String keyDigest(Role entity) {
+    return _keySegment('id', entity.id);
+  }
+
+  static String _keySegment(String field, Object? value) {
+    final text = value == null ? '' : value.toString();
+    final tag = value == null ? '~' : '=';
+    return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  Object? keyComponent(Role entity, String field) {
+    switch (field) {
+      case 'id':
+        return entity.id;
     }
-    return diff;
+    return null;
+  }
+
+  ZorphyBoundaryResult<String> decodeKey(Map<String, Object?> key) {
+    final violations = <FieldViolation>[];
+    final c0 = key['id'];
+    if (c0 is! String) {
+      violations.add(
+        FieldViolation(
+          path: Role.idPointer,
+          expected: 'String',
+          actual: c0 == null ? 'null' : c0.runtimeType.toString(),
+          code: c0 == null ? 'missing_principal_key' : 'invalid_principal_key',
+        ),
+      );
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr(
+        targetType: 'Role',
+        violations: List<FieldViolation>.unmodifiable(violations),
+      );
+    }
+    return BoundaryOk(c0 as String);
+  }
+
+  List<Field<Role, Object?>> get fields {
+    return [
+      Field<Role, Object?>(
+        'id',
+        (entity) => entity.id,
+        (entity, value) => entity.copyWith(id: value as String),
+      ),
+      Field<Role, Object?>(
+        'name',
+        (entity) => entity.name,
+        (entity, value) => entity.copyWith(name: value as String),
+      ),
+      Field<Role, Object?>(
+        'description',
+        (entity) => entity.description,
+        (entity, value) => entity.copyWith(description: value as String),
+      ),
+    ];
+  }
+
+  List<ZorphyIndex<Role>> get indexes {
+    return const <ZorphyIndex<Role>>[];
+  }
+
+  ZorphyPatch<Role> diff(Role previous, Role next) {
+    return RolePatch.diff(previous, next);
+  }
+
+  Role applyPatch(Role entity, ZorphyPatch<Role> patch) {
+    return patch.apply(entity);
+  }
+
+  Map<String, Object?> toWire(Role entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<Role> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return Role.fromWire(raw, mode: mode);
+  }
+
+  Object principalKeyOf(Role entity) {
+    return entity.id;
+  }
+
+  Field<Role, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+
+  Set<String> conflictingPaths(ZorphyPatch<Role> a, ZorphyPatch<Role> b) {
+    final mine = a.toWire().keys.toSet();
+    final theirs = b.toWire().keys.toSet();
+    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+  }
+
+  ZorphyPatch<Role> composePatches(
+    ZorphyPatch<Role> base,
+    ZorphyPatch<Role> next,
+  ) {
+    return base.compose(next);
   }
 }

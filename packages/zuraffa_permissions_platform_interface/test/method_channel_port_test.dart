@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart';
 
@@ -27,28 +28,47 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
     this.checkReply = const {},
     this.requestReply = const {},
     this.settingsLaunched = false,
+    this.checkError,
+    this.requestError,
+    this.settingsError,
   });
 
   final Map<String, String> checkReply;
   final Map<String, String> requestReply;
   final bool settingsLaunched;
 
-  @override
-  Future<Map<String, String>> checkPermissions(List<String> scopes) async => {
-    for (final scope in scopes) scope: checkReply[scope] ?? 'undetermined',
-  };
+  /// When set, the corresponding call throws it instead of answering.
+  final Object? checkError;
+  final Object? requestError;
+  final Object? settingsError;
 
   @override
-  Future<Map<String, String>> requestPermissions(List<String> scopes) async => {
-    for (final scope in scopes) scope: requestReply[scope] ?? 'undetermined',
-  };
+  Future<Map<String, String>> checkPermissions(List<String> scopes) async {
+    if (checkError != null) throw checkError!;
+    return {
+      for (final scope in scopes) scope: checkReply[scope] ?? 'undetermined',
+    };
+  }
 
   @override
-  Future<bool> openSettings() async => settingsLaunched;
+  Future<Map<String, String>> requestPermissions(List<String> scopes) async {
+    if (requestError != null) throw requestError!;
+    return {
+      for (final scope in scopes) scope: requestReply[scope] ?? 'undetermined',
+    };
+  }
+
+  @override
+  Future<bool> openSettings() async {
+    if (settingsError != null) throw settingsError!;
+    return settingsLaunched;
+  }
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  final context = ZfaContext.root();
 
   tearDown(() async {
     // Restore the shipped default instance so instance-mutating tests
@@ -315,10 +335,16 @@ void main() {
         );
         final adapter = MethodChannelPermissionAdapter(platform: scripted);
 
-        expect(await adapter.check(kCameraScope), PermissionStatus.granted);
-        expect(await adapter.check(kPhotosScope), PermissionStatus.denied);
         expect(
-          await adapter.check(kMicrophoneScope),
+          (await adapter.check(kCameraScope, context)).valueOrNull,
+          PermissionStatus.granted,
+        );
+        expect(
+          (await adapter.check(kPhotosScope, context)).valueOrNull,
+          PermissionStatus.denied,
+        );
+        expect(
+          (await adapter.check(kMicrophoneScope, context)).valueOrNull,
           PermissionStatus.permanentlyDenied,
         );
       },
@@ -333,13 +359,13 @@ void main() {
         final adapter = MethodChannelPermissionAdapter(platform: scripted);
 
         expect(
-          await adapter.check(kCameraScope),
+          (await adapter.check(kCameraScope, context)).valueOrNull,
           PermissionStatus.undetermined,
           reason:
               'an unknown wire value from a newer native SDK never crashes older apps',
         );
         expect(
-          await adapter.check(kPhotosScope),
+          (await adapter.check(kPhotosScope, context)).valueOrNull,
           PermissionStatus.undetermined,
           reason: 'a scope the reply omits has no verdict — undetermined',
         );
@@ -355,7 +381,10 @@ void main() {
         final adapter = MethodChannelPermissionAdapter(platform: scripted);
         final before = DateTime.now().millisecondsSinceEpoch;
 
-        final result = await adapter.request(kCameraScope);
+        final result = (await adapter.request(
+          kCameraScope,
+          context,
+        )).valueOrNull!;
 
         expect(result.scope, kCameraScope);
         expect(result.status, PermissionStatus.granted);
@@ -381,8 +410,8 @@ void main() {
         final refused = MethodChannelPermissionAdapter(
           platform: _ScriptedPermissionsPlatform(settingsLaunched: false),
         );
-        expect(await launched.openSettings(), isTrue);
-        expect(await refused.openSettings(), isFalse);
+        expect((await launched.openSettings(context)).valueOrNull, isTrue);
+        expect((await refused.openSettings(context)).valueOrNull, isFalse);
       },
     );
 
@@ -397,7 +426,7 @@ void main() {
           ),
         );
         expect(
-          await adapter.check(kCameraScope),
+          (await adapter.check(kCameraScope, context)).valueOrNull,
           PermissionStatus.granted,
           reason: 'the injected platform is the one consulted',
         );
@@ -413,10 +442,81 @@ void main() {
         final adapter = MethodChannelPermissionAdapter();
 
         expect(
-          await adapter.check(kCameraScope),
+          (await adapter.check(kCameraScope, context)).valueOrNull,
           PermissionStatus.limited,
           reason: 'no injection — the registered instance is consulted',
         );
+      },
+    );
+  });
+
+  group('adapter failure mapping (platform boundary)', () {
+    test(
+      'U18: a PlatformException becomes a typed Err carrying the native code',
+      () async {
+        final adapter = MethodChannelPermissionAdapter(
+          platform: _ScriptedPermissionsPlatform(
+            checkError: PlatformException(
+              code: 'timeout',
+              message: 'the dialog timed out',
+            ),
+          ),
+        );
+
+        final result = await adapter.check(kCameraScope, context);
+
+        expect(result.errorOrNull?.kind, 'timeout');
+        expect(result.errorOrNull?.code, 'timeout');
+        expect(result.errorOrNull?.message, 'the dialog timed out');
+      },
+    );
+
+    test(
+      'U19: an unknown PlatformException code degrades to unexpected',
+      () async {
+        final adapter = MethodChannelPermissionAdapter(
+          platform: _ScriptedPermissionsPlatform(
+            requestError: PlatformException(
+              code: 'brandNewNativeCode',
+              message: 'not in the vocabulary',
+            ),
+          ),
+        );
+
+        final result = await adapter.request(kCameraScope, context);
+
+        expect(result.errorOrNull?.kind, 'unexpected');
+        expect(result.errorOrNull?.code, 'brandNewNativeCode');
+      },
+    );
+
+    test('U20: a MissingPluginException is mapped, never thrown raw', () async {
+      final adapter = MethodChannelPermissionAdapter(
+        platform: _ScriptedPermissionsPlatform(
+          settingsError: MissingPluginException('no handler registered'),
+        ),
+      );
+
+      final result = await adapter.openSettings(context);
+
+      expect(result.errorOrNull?.kind, 'unexpected');
+      expect(result.errorOrNull?.code, 'missing_plugin');
+      expect(result.errorOrNull?.message, 'no handler registered');
+    });
+
+    test(
+      'U21: any other channel Exception is mapped as channel_error',
+      () async {
+        final adapter = MethodChannelPermissionAdapter(
+          platform: _ScriptedPermissionsPlatform(
+            checkError: const FormatException('malformed channel reply'),
+          ),
+        );
+
+        final result = await adapter.check(kCameraScope, context);
+
+        expect(result.errorOrNull?.kind, 'unexpected');
+        expect(result.errorOrNull?.code, 'channel_error');
       },
     );
   });

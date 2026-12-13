@@ -1,16 +1,11 @@
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'data/permission/in_memory_permission_adapter.dart';
 import 'domain/entities/enums/permission_status.dart';
 import 'domain/entities/permission_request_result/permission_request_result.dart';
 import 'domain/entities/permission_scope/permission_scope.dart';
 import 'domain/entities/scopes/built_in_permission_scopes.dart';
-
-import 'data/datasources/permission_scope/permission_scope_remote_datasource.dart';
-import 'data/repositories/data_permission_scope_repository.dart';
-import 'di/index.dart';
 import 'domain/permission/permission_port.dart';
-import 'domain/repositories/permission_scope_repository.dart';
 
 export 'domain/permission/permission_port.dart';
 
@@ -33,13 +28,17 @@ class PermissionScopeRegistry {
   factory PermissionScopeRegistry.withBuiltIns() => PermissionScopeRegistry();
 
   /// Registers a custom scope; duplicate ids are rejected with a typed
-  /// [ZuraffaPlatformException]-style error so one domain cannot silently
-  /// shadow another's scope.
+  /// [AppFailure] so one domain cannot silently shadow another's scope.
+  ///
+  /// This is a synchronous wiring-time API: it throws (fail-fast) instead of
+  /// returning an [Err] because a constructor has no caller to hand a
+  /// `Result` back to, and a silently ignored `Err` would resurrect the
+  /// shadowing this check exists to prevent.
   void register(PermissionScope scope) {
     if (_scopes.containsKey(scope.id)) {
-      throw ZuraffaPlatformException(
-        code: 'duplicate_scope',
+      throw AppFailure.unexpected(
         message: 'A permission scope "${scope.id}" is already registered.',
+        code: 'duplicate_scope',
       );
     }
     _scopes[scope.id] = scope;
@@ -61,7 +60,7 @@ class PermissionScopeRegistry {
 /// final permissions = PermissionService(
 ///   port: InMemoryPermissionAdapter(),
 /// );
-/// final status = await permissions.request('camera');
+/// final result = await permissions.request('camera', context);
 /// ```
 class PermissionService {
   /// The platform adapter (or the in-memory default in tests).
@@ -75,22 +74,33 @@ class PermissionService {
       registry = registry ?? PermissionScopeRegistry.withBuiltIns();
 
   /// Current status of [scopeId] without prompting.
-  Future<PermissionStatus> check(String scopeId) => port.check(scopeId);
+  Future<Result<PermissionStatus, AppFailure>> check(
+    String scopeId,
+    ZfaContext context,
+  ) => port.check(scopeId, context);
 
   /// Requests [scopeId]; an unknown scope is a typed error (a typo in
   /// your own scope wiring should fail fast, not silently "succeed").
-  Future<PermissionRequestResult> request(String scopeId) {
+  Future<Result<PermissionRequestResult, AppFailure>> request(
+    String scopeId,
+    ZfaContext context,
+  ) {
     if (!registry.contains(scopeId)) {
-      throw ZuraffaPlatformException(
-        code: 'unknown_scope',
-        message: 'No permission scope registered under "$scopeId".',
+      return Future.value(
+        Err(
+          AppFailure.unexpected(
+            message: 'No permission scope registered under "$scopeId".',
+            code: 'unknown_scope',
+          ),
+        ),
       );
     }
-    return port.request(scopeId);
+    return port.request(scopeId, context);
   }
 
   /// Opens OS settings; returns whether it could be launched.
-  Future<bool> openSettings() => port.openSettings();
+  Future<Result<bool, AppFailure>> openSettings(ZfaContext context) =>
+      port.openSettings(context);
 
   /// All registered scopes (built-ins + customs).
   Iterable<PermissionScope> get scopes => registry.all;
@@ -116,37 +126,3 @@ void setPlatformPermissionPortFactory(PermissionPort Function() factory) {
 /// package's real adapter if one registered, otherwise the in-memory default.
 PermissionPort _defaultPermissionPort() =>
     _platformPortFactory?.call() ?? InMemoryPermissionAdapter();
-
-/// Registers the permission stack onto [getIt] (FR-007).
-///
-/// ```dart
-/// final getIt = GetIt.instance;
-/// registerPermissionDependencies(getIt);
-/// final permissions = getIt<PermissionService>();
-/// ```
-void registerPermissionDependencies(
-  GetIt getIt, {
-  PermissionPort? port,
-  PermissionScopeRegistry? registry,
-}) {
-  getIt
-    ..registerLazySingleton<PermissionPort>(
-      () => port ?? _defaultPermissionPort(),
-    )
-    ..registerLazySingleton<PermissionScopeRegistry>(
-      () => registry ?? PermissionScopeRegistry.withBuiltIns(),
-    )
-    ..registerLazySingleton<PermissionService>(
-      () => PermissionService(
-        port: getIt<PermissionPort>(),
-        registry: getIt<PermissionScopeRegistry>(),
-      ),
-    )
-    // FR-007: also wire the permission-scope use cases and their repository.
-    ..registerLazySingleton<PermissionScopeRepository>(
-      () => DataPermissionScopeRepository(
-        getIt<PermissionScopeRemoteDataSource>(),
-      ),
-    );
-  setupDependencies(getIt);
-}

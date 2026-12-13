@@ -1,23 +1,14 @@
 // dart format width=80
-// ignore_for_file: UNNECESSARY_CAST
-// ignore_for_file: type=lint
-
 part of 'permission_request_result.dart';
 
-// **************************************************************************
-// ZorphyGenerator
-// **************************************************************************
-
-@JsonSerializable(explicitToJson: true, checked: true)
-class PermissionRequestResult {
-  PermissionRequestResult({
-    required String this.scope,
-    required PermissionStatus this.status,
-    required int this.requestedAt,
+// ignore_for_file: UNNECESSARY_CAST
+// ignore_for_file: type=lint
+final class PermissionRequestResult implements ZorphyValueBase {
+  const PermissionRequestResult.fromTrusted({
+    required this.scope,
+    required this.status,
+    required this.requestedAt,
   });
-
-  factory PermissionRequestResult.fromJson(Map<String, dynamic> json) =>
-      _$PermissionRequestResultFromJson(json);
 
   final String scope;
 
@@ -25,242 +16,369 @@ class PermissionRequestResult {
 
   final int requestedAt;
 
-  PermissionRequestResult copyWith({
-    String? scope,
-    PermissionStatus? status,
-    int? requestedAt,
-  }) {
-    return PermissionRequestResult(
-      scope: scope ?? this.scope,
-      status: status ?? this.status,
-      requestedAt: requestedAt ?? this.requestedAt,
-    );
-  }
+  static const PermissionRequestResultLenses lenses =
+      PermissionRequestResultLenses();
 
-  /// Returns a copy of this entity with [field] set to [value].
-  ///
-  /// Delegates to [copyWith]: the receiver is never mutated and a
-  /// null [value] keeps the current field value.
-  PermissionRequestResult copyWithField<T>(
-    Field<PermissionRequestResult, T> field,
-    T value,
-  ) {
-    switch (field.name) {
-      case 'scope':
-        return copyWith(scope: value as String);
-      case 'status':
-        return copyWith(status: value as PermissionStatus);
-      case 'requestedAt':
-        return copyWith(requestedAt: value as int);
-      default:
-        throw ArgumentError.value(
-          field.name,
-          'field',
-          'PermissionRequestResult has no settable field with this name',
-        );
-    }
-  }
+  static const String scopePointer = '/scope';
 
-  PermissionRequestResult copyWithPermissionRequestResult({
-    String? scope,
-    PermissionStatus? status,
-    int? requestedAt,
-  }) {
-    return copyWith(scope: scope, status: status, requestedAt: requestedAt);
-  }
+  static const String statusPointer = '/status';
 
-  PermissionRequestResult patchWithPermissionRequestResult([
-    PermissionRequestResultPatch? patchInput,
-  ]) {
-    final _patcher = patchInput ?? PermissionRequestResultPatch();
-    final _patchMap = _patcher.patchMap;
-    return PermissionRequestResult(
-      scope: _patchMap.containsKey(PermissionRequestResult$.scope)
-          ? ((_patchMap[PermissionRequestResult$.scope] is Function)
-                    ? _patchMap[PermissionRequestResult$.scope](this.scope)
-                    : (_patchMap[PermissionRequestResult$.scope] is Patch)
-                    ? _patchMap[PermissionRequestResult$.scope].applyTo(
-                        this.scope,
-                      )
-                    : _patchMap[PermissionRequestResult$.scope])
-                as String
-          : this.scope,
-      status: _patchMap.containsKey(PermissionRequestResult$.status)
-          ? ((_patchMap[PermissionRequestResult$.status] is Function)
-                    ? _patchMap[PermissionRequestResult$.status](this.status)
-                    : (_patchMap[PermissionRequestResult$.status] is Patch)
-                    ? _patchMap[PermissionRequestResult$.status].applyTo(
-                        this.status,
-                      )
-                    : _patchMap[PermissionRequestResult$.status])
-                as PermissionStatus
-          : this.status,
-      requestedAt: _patchMap.containsKey(PermissionRequestResult$.requestedAt)
-          ? ((_patchMap[PermissionRequestResult$.requestedAt] is Function)
-                    ? _patchMap[PermissionRequestResult$.requestedAt](
-                        this.requestedAt,
-                      )
-                    : (_patchMap[PermissionRequestResult$.requestedAt] is Patch)
-                    ? _patchMap[PermissionRequestResult$.requestedAt].applyTo(
-                        this.requestedAt,
-                      )
-                    : _patchMap[PermissionRequestResult$.requestedAt])
-                as int
-          : this.requestedAt,
-    );
-  }
+  static const String requestedAtPointer = '/requestedAt';
+
+  PermissionRequestResultCopyWith get copyWith =>
+      _PermissionRequestResultCopyWith(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is PermissionRequestResult &&
-        scope == other.scope &&
-        status == other.status &&
-        requestedAt == other.requestedAt;
+        this.scope == other.scope &&
+        this.status == other.status &&
+        this.requestedAt == other.requestedAt;
   }
 
   @override
-  int get hashCode {
-    return Object.hash(this.scope, this.status, this.requestedAt);
-  }
+  int get hashCode => Object.hashAll([scope, status, requestedAt]);
 
   @override
-  String toString() {
-    return 'PermissionRequestResult(' +
-        'scope: ${scope}' +
-        ', ' +
-        'status: ${status}' +
-        ', ' +
-        'requestedAt: ${requestedAt})';
-  }
+  String toString() =>
+      'PermissionRequestResult(scope: ${scope}, status: ${status}, requestedAt: ${requestedAt})';
 
-  Map<String, dynamic> toJsonLean() {
-    final Map<String, dynamic> data = _$PermissionRequestResultToJson(this);
-    _sanitizeJson(data);
-    return data;
-  }
-
-  dynamic _sanitizeJson(dynamic json) {
-    if (json is Map<String, dynamic>) {
-      json.remove('__typename');
-      return json..forEach((key, value) {
-        json[key] = _sanitizeJson(value);
-      });
-    } else if (json is List) {
-      return json.map((e) => _sanitizeJson(e)).toList();
+  static ZorphyBoundaryResult<PermissionRequestResult> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
     }
-    return json;
-  }
-}
-
-extension PermissionRequestResultPropertyHelpers on PermissionRequestResult {
-  bool get hasScope {
-    return this.scope.isNotEmpty;
-  }
-
-  bool get noScope {
-    return this.scope.isEmpty;
-  }
-
-  bool get isStatusGranted {
-    return this.status == PermissionStatus.granted;
-  }
-
-  bool get isStatusDenied {
-    return this.status == PermissionStatus.denied;
-  }
-
-  bool get isStatusPermanentlyDenied {
-    return this.status == PermissionStatus.permanentlyDenied;
-  }
-
-  bool get isStatusUndetermined {
-    return this.status == PermissionStatus.undetermined;
-  }
-
-  bool get isStatusRestricted {
-    return this.status == PermissionStatus.restricted;
-  }
-
-  bool get isStatusLimited {
-    return this.status == PermissionStatus.limited;
-  }
-}
-
-extension PermissionRequestResultSerialization on PermissionRequestResult {
-  Map<String, dynamic> toJson() {
-    return _$PermissionRequestResultToJson(this);
-  }
-}
-
-enum PermissionRequestResult$ { scope, status, requestedAt }
-
-class PermissionRequestResultPatch
-    extends PatchBase<PermissionRequestResult, PermissionRequestResult$> {
-  PermissionRequestResult applyTo(PermissionRequestResult entity) {
-    return entity.patchWithPermissionRequestResult(this);
-  }
-
-  PermissionRequestResultPatch withScope(String? value) {
-    patchMap[PermissionRequestResult$.scope] = value;
-    return this;
-  }
-
-  PermissionRequestResultPatch withStatus(PermissionStatus? value) {
-    patchMap[PermissionRequestResult$.status] = value;
-    return this;
-  }
-
-  PermissionRequestResultPatch withRequestedAt(int? value) {
-    patchMap[PermissionRequestResult$.requestedAt] = value;
-    return this;
-  }
-}
-
-/// Field descriptors for [PermissionRequestResult] query construction
-abstract final class PermissionRequestResultFields {
-  static const scope = Field<PermissionRequestResult, String>('scope', _$scope);
-
-  static const status = Field<PermissionRequestResult, PermissionStatus>(
-    'status',
-    _$status,
-  );
-
-  static const requestedAt = Field<PermissionRequestResult, int>(
-    'requestedAt',
-    _$requestedAt,
-  );
-
-  static String _$scope(PermissionRequestResult e) {
-    return e.scope;
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<PermissionRequestResult>(
+        targetType: 'PermissionRequestResult',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{'scope', 'status', 'requestedAt'}.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_scope = rawMap['scope'];
+    final String? _scope = _boundaryAs<String>(
+      raw_scope,
+      scopePointer,
+      violations,
+    );
+    final Object? raw_status = rawMap['status'];
+    final PermissionStatus? _status =
+        ZorphyPatchWire.enumByName<PermissionStatus>(
+          PermissionStatus.values,
+          raw_status,
+          statusPointer,
+          violations,
+        );
+    final Object? raw_requestedAt = rawMap['requestedAt'];
+    final int? _requestedAt = _boundaryAs<int>(
+      raw_requestedAt,
+      requestedAtPointer,
+      violations,
+    );
+    if (violations.isNotEmpty) {
+      return BoundaryErr<PermissionRequestResult>(
+        targetType: 'PermissionRequestResult',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<PermissionRequestResult>(
+      PermissionRequestResult.fromTrusted(
+        scope: _scope!,
+        status: _status!,
+        requestedAt: _requestedAt!,
+      ),
+    );
   }
 
-  static PermissionStatus _$status(PermissionRequestResult e) {
-    return e.status;
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding PermissionRequestResult',
+      );
+    }
+    final map = <String, Object?>{};
+    map['scope'] = this.scope;
+    map['status'] = this.status.name;
+    map['requestedAt'] = this.requestedAt;
+    return map;
   }
 
-  static int _$requestedAt(PermissionRequestResult e) {
-    return e.requestedAt;
-  }
-}
-
-extension PermissionRequestResultCompareE on PermissionRequestResult {
-  Map<String, dynamic> compareToPermissionRequestResult(
-    PermissionRequestResult other,
+  static ZorphyBoundaryResult<PermissionRequestResult> fromJson(
+    Map<String, dynamic> json,
   ) {
-    final Map<String, dynamic> diff = {};
-
-    if (scope != other.scope) {
-      diff['scope'] = () => other.scope;
-    }
-
-    if (status != other.status) {
-      diff['status'] = () => other.status;
-    }
-
-    if (requestedAt != other.requestedAt) {
-      diff['requestedAt'] = () => other.requestedAt;
-    }
-    return diff;
+    return PermissionRequestResult.fromWire(json);
   }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [PermissionRequestResult].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<PermissionRequestResult, Object?>? resolvePath(
+    String pointer,
+  ) {
+    return switch (pointer) {
+      scopePointer => ZorphyLens<PermissionRequestResult, Object?>(
+        path: scopePointer,
+        get: (root) => root.scope,
+        set: (root, value) => root.copyWith(scope: value as String),
+      ),
+      statusPointer => ZorphyLens<PermissionRequestResult, Object?>(
+        path: statusPointer,
+        get: (root) => root.status,
+        set: (root, value) => root.copyWith(status: value as PermissionStatus),
+      ),
+      requestedAtPointer => ZorphyLens<PermissionRequestResult, Object?>(
+        path: requestedAtPointer,
+        get: (root) => root.requestedAt,
+        set: (root, value) => root.copyWith(requestedAt: value as int),
+      ),
+      _ => null,
+    };
+  }
+}
+
+abstract interface class PermissionRequestResultCopyWith {
+  PermissionRequestResult call({
+    String? scope,
+    PermissionStatus? status,
+    int? requestedAt,
+  });
+}
+
+final class _PermissionRequestResultCopyWith
+    implements PermissionRequestResultCopyWith {
+  const _PermissionRequestResultCopyWith(this._value);
+
+  final PermissionRequestResult _value;
+
+  @override
+  PermissionRequestResult call({
+    Object? scope,
+    Object? status,
+    Object? requestedAt,
+  }) {
+    _value;
+    return PermissionRequestResult.fromTrusted(
+      scope: scope == null ? _value.scope : scope as String,
+      status: status == null ? _value.status : status as PermissionStatus,
+      requestedAt: requestedAt == null
+          ? _value.requestedAt
+          : requestedAt as int,
+    );
+  }
+}
+
+class PermissionRequestResultMockData {
+  PermissionRequestResultMockData._();
+
+  static PermissionRequestResult single({int seed = 0, int depth = 0}) {
+    return PermissionRequestResult.fromTrusted(
+      scope: 'scope-${seed}',
+      status: PermissionStatus.values[seed % PermissionStatus.values.length],
+      requestedAt: seed % 97 + 609,
+    );
+  }
+
+  static PermissionRequestResult? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<PermissionRequestResult> list({int count = 10}) {
+    return List<PermissionRequestResult>.generate(
+      count,
+      (index) => single(seed: index),
+    );
+  }
+}
+
+String _boundaryDescribe(Object? value) {
+  if (value == null) return 'null';
+  final text = value.toString();
+  final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
+  return '${value.runtimeType} ("$clipped")';
+}
+
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+  if (value is T) return value;
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+/// Typed lenses over [PermissionRequestResult] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `PermissionRequestResult.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class PermissionRequestResultLenses {
+  const PermissionRequestResultLenses();
+
+  ZorphyLens<PermissionRequestResult, String> get scope =>
+      const ZorphyLens<PermissionRequestResult, String>(
+        path: PermissionRequestResult.scopePointer,
+        get: _getScope,
+        set: _setScope,
+      );
+
+  static String _getScope(PermissionRequestResult root) => root.scope;
+
+  static PermissionRequestResult _setScope(
+    PermissionRequestResult root,
+    String value,
+  ) => root.copyWith(scope: value);
+
+  ZorphyLens<PermissionRequestResult, PermissionStatus> get status =>
+      const ZorphyLens<PermissionRequestResult, PermissionStatus>(
+        path: PermissionRequestResult.statusPointer,
+        get: _getStatus,
+        set: _setStatus,
+      );
+
+  static PermissionStatus _getStatus(PermissionRequestResult root) =>
+      root.status;
+
+  static PermissionRequestResult _setStatus(
+    PermissionRequestResult root,
+    PermissionStatus value,
+  ) => root.copyWith(status: value);
+
+  ZorphyLens<PermissionRequestResult, int> get requestedAt =>
+      const ZorphyLens<PermissionRequestResult, int>(
+        path: PermissionRequestResult.requestedAtPointer,
+        get: _getRequestedAt,
+        set: _setRequestedAt,
+      );
+
+  static int _getRequestedAt(PermissionRequestResult root) => root.requestedAt;
+
+  static PermissionRequestResult _setRequestedAt(
+    PermissionRequestResult root,
+    int value,
+  ) => root.copyWith(requestedAt: value);
+}
+
+/// Typed field descriptors over [PermissionRequestResult] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `PermissionRequestResultFields.all`.
+abstract final class PermissionRequestResultFields {
+  static const ZorphyField<PermissionRequestResult, String> scope =
+      ZorphyField<PermissionRequestResult, String>(
+        name: 'scope',
+        jsonKey: 'scope',
+        pointer: PermissionRequestResult.scopePointer,
+        get: _getScope,
+        set: _setScope,
+      );
+
+  static const ZorphyField<PermissionRequestResult, PermissionStatus> status =
+      ZorphyField<PermissionRequestResult, PermissionStatus>(
+        name: 'status',
+        jsonKey: 'status',
+        pointer: PermissionRequestResult.statusPointer,
+        get: _getStatus,
+        set: _setStatus,
+      );
+
+  static const ZorphyField<PermissionRequestResult, int> requestedAt =
+      ZorphyField<PermissionRequestResult, int>(
+        name: 'requestedAt',
+        jsonKey: 'requestedAt',
+        pointer: PermissionRequestResult.requestedAtPointer,
+        get: _getRequestedAt,
+        set: _setRequestedAt,
+      );
+
+  static final List<ZorphyField<PermissionRequestResult, Object?>> all =
+      List.unmodifiable([
+        scope.asObject,
+        status.asObject,
+        requestedAt.asObject,
+      ]);
+
+  static String _getScope(PermissionRequestResult root) => root.scope;
+
+  static PermissionRequestResult _setScope(
+    PermissionRequestResult root,
+    String value,
+  ) => root.copyWith(scope: value);
+
+  static PermissionStatus _getStatus(PermissionRequestResult root) =>
+      root.status;
+
+  static PermissionRequestResult _setStatus(
+    PermissionRequestResult root,
+    PermissionStatus value,
+  ) => root.copyWith(status: value);
+
+  static int _getRequestedAt(PermissionRequestResult root) => root.requestedAt;
+
+  static PermissionRequestResult _setRequestedAt(
+    PermissionRequestResult root,
+    int value,
+  ) => root.copyWith(requestedAt: value);
 }

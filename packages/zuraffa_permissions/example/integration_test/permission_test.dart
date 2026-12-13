@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:zuraffa/zuraffa.dart' show GetIt;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 
 /// Real-device characterization of the zuraffa_permissions federated plugin.
@@ -26,18 +25,17 @@ void main() {
 
   group('zuraffa_permissions — real native plugin (001-permission-port)', () {
     late PermissionService service;
+    final context = ZfaContext.root();
 
     setUp(() {
-      final getIt = GetIt.asNewInstance();
-      registerPermissionDependencies(getIt);
-      service = getIt<PermissionService>();
+      service = PermissionService();
     });
 
     testWidgets('native plugin is live and the method channel round-trips', (
       tester,
     ) async {
       // Proves the federated platform package registered and answered.
-      final bio = await service.check('biometrics');
+      final bio = (await service.check('biometrics', context)).valueOrNull;
       expect(
         bio,
         isNot(PermissionStatus.undetermined),
@@ -47,21 +45,24 @@ void main() {
       );
 
       // A mapped scope returns a valid enum status straight from the OS.
-      final camera = await service.check('camera');
+      final camera = (await service.check('camera', context)).valueOrNull;
       expect(PermissionStatus.values, contains(camera));
 
       // A built-in location scope returns a valid enum without a dialog,
       // proving the channel handles the location platform group.
-      final location = await service.check('locationWhenInUse');
+      final location = (await service.check(
+        'locationWhenInUse',
+        context,
+      )).valueOrNull;
       expect(PermissionStatus.values, contains(location));
 
       // request() is plumbed through the channel and carries the scope id.
-      final result = await service.request('storage');
+      final result = (await service.request('storage', context)).valueOrNull!;
       expect(result, isA<PermissionRequestResult>());
       expect(result.scope, 'storage');
 
       // openSettings resolves to a bool from the native handler.
-      expect(await service.openSettings(), isA<bool>());
+      expect((await service.openSettings(context)).valueOrNull, isA<bool>());
     });
   });
 }

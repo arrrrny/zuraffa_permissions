@@ -33,9 +33,14 @@ siblings depend on each other via hosted dependencies.
 
 ## Install
 
+The fleet resolves its packages from the fleet registry,
+`https://pub.zuzu.dev` (CI does the same). Point the dependency at it:
+
 ```yaml
 dependencies:
-  zuraffa_permissions: ^7.6.1
+  zuraffa_permissions:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
 ```
 
 That is the base dependency an app adds. There is no plugin endorsement in
@@ -44,9 +49,17 @@ this pure-Dart package: add the platform adapter(s) you need explicitly
 
 ```yaml
 dependencies:
-  zuraffa_permissions: ^7.6.1
-  zuraffa_permissions_android: ^7.6.1 # plus _ios / _macos as needed
+  zuraffa_permissions:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33
+  zuraffa_permissions_android:
+    hosted: https://pub.zuzu.dev
+    version: ^8.0.0-dev.33 # plus _ios / _macos as needed
 ```
+
+`pub.zuzu.dev` currently serves reads anonymously; if it ever requires a
+token, add it once with
+`dart pub token add https://pub.zuzu.dev --env-var=PUB_ZUZU_TOKEN`.
 
 ## Platform support
 

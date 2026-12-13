@@ -1,6 +1,6 @@
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../../entities/user_role/user_role.dart';
+import '../../query/entity_query.dart';
 import '../../repositories/user_role_repository.dart';
 
 /// Role assignment query (FR-003): which user + role assignment to
@@ -14,21 +14,16 @@ class RemoveRoleParams {
 
 /// Role assignment (FR-003): removes a role from a user. Pure use case
 /// over the permission store; no statics, no Flutter.
-class RemoveRoleFromUserUseCase extends UseCase<void, RemoveRoleParams> {
+class RemoveRoleFromUserUseCase {
   RemoveRoleFromUserUseCase(this._repository);
 
   final UserRoleRepository _repository;
 
-  @override
-  Future<void> execute(
+  Future<Result<void, AppFailure>> execute(
     RemoveRoleParams params,
-    CancelToken? cancelToken,
-  ) async {
-    cancelToken?.throwIfCancelled();
-    return _repository.delete(
-      QueryParams<UserRole>(
-        params: {'userId': params.userId, 'roleId': params.roleId},
-      ),
-    );
-  }
+    ZfaContext context,
+  ) => _repository.delete(
+    EntityQuery(params: {'userId': params.userId, 'roleId': params.roleId}),
+    context,
+  );
 }

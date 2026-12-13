@@ -1,13 +1,24 @@
-// GENERATED - DO NOT EDIT
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/user_permission/user_permission.dart';
+import '../../../domain/query/entity_query.dart';
 
-abstract class UserPermissionDataSource with Loggable, FailureHandler {
-  Future<UserPermission> get(QueryParams<UserPermission> params);
-  Future<List<UserPermission>> getList(ListQueryParams<UserPermission> params);
-  Future<UserPermission> create(UserPermission userPermission);
-  Future<void> delete(QueryParams<UserPermission> params);
+/// The persistence contract for [UserPermission] entities.
+abstract class UserPermissionDataSource {
+  Future<Result<UserPermission, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  );
+  Future<Result<List<UserPermission>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  );
+  Future<Result<UserPermission, AppFailure>> create(
+    UserPermission entity,
+    ZfaContext context,
+  );
+  Future<Result<void, AppFailure>> delete(
+    EntityQuery query,
+    ZfaContext context,
+  );
 }
-
-// END GENERATED

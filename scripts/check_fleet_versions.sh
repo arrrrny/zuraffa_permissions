@@ -4,9 +4,10 @@ set -e
 #
 # Fails — naming the offending member — unless:
 #   1. every federated member's pubspec version equals the fleet version,
-#   2. the in-family dependency constraints (including the family `zuraffa`
-#      constraint in the app package) read ^<fleet version>,
-#   3. the root README's install guide shows the fleet version.
+#   2. the in-family dependency constraints (including the family `zuraffa_core`
+#      constraint in the app package) resolve from the fleet registry
+#      (https://pub.zuzu.dev) at ^<fleet version>,
+#   3. the root README's install guide shows the fleet registry and version.
 #
 # Releases only ever move versions via the fleet mono bump
 # (`../zuraffa/scripts/update_fleet.sh`), so any drift here means a member
@@ -31,20 +32,43 @@ for member in $MEMBERS; do
     [ "$v" = "$VERSION" ] || fail "member $member is at $v, fleet is at $VERSION — mono versions must agree"
 done
 
-grep -q "^  zuraffa: \^$VERSION$" packages/zuraffa_permissions/pubspec.yaml \
-    || fail "packages/zuraffa_permissions no longer constrains the family core at zuraffa: ^$VERSION"
+# A fleet dependency is declared as a block so it resolves from the fleet
+# registry (CI resolves the same registry the fleet publishes to):
+#   <dep>:
+#     hosted: https://pub.zuzu.dev
+#     version: ^<fleet version>
+dep_field() { # <pubspec> <dep> <field>
+    awk -v dep="$2" -v field="$3" '
+        $0 == "  " dep ":" { inblk = 1; next }
+        inblk && /^  [^ ]/ { inblk = 0 }
+        inblk && index($0, "    " field ": ") == 1 { print substr($0, length("    " field ": ") + 1); exit }
+    ' "$1"
+}
+
+check_hosted_dep() { # <pubspec> <dep>
+    local pubspec="$1" dep="$2" hosted version
+    hosted="$(dep_field "$pubspec" "$dep" hosted)"
+    version="$(dep_field "$pubspec" "$dep" version)"
+    [ "$hosted" = "https://pub.zuzu.dev" ] \
+        || fail "$pubspec does not resolve $dep from https://pub.zuzu.dev (hosted: '${hosted:-none}')"
+    [ "$version" = "^$VERSION" ] \
+        || fail "$pubspec constrains $dep at '${version:-none}', expected ^$VERSION"
+}
+
+check_hosted_dep packages/zuraffa_permissions/pubspec.yaml zuraffa_core
 
 for member in zuraffa_permissions_platform_interface zuraffa_permissions_android zuraffa_permissions_ios zuraffa_permissions_macos; do
-    grep -q "^  zuraffa_permissions: \^$VERSION$" "packages/$member/pubspec.yaml" \
-        || fail "$member no longer constrains zuraffa_permissions at ^$VERSION"
+    check_hosted_dep "packages/$member/pubspec.yaml" zuraffa_permissions
 done
 
 for member in zuraffa_permissions_android zuraffa_permissions_ios zuraffa_permissions_macos; do
-    grep -q "^  zuraffa_permissions_platform_interface: \^$VERSION$" "packages/$member/pubspec.yaml" \
-        || fail "$member no longer constrains zuraffa_permissions_platform_interface at ^$VERSION"
+    check_hosted_dep "packages/$member/pubspec.yaml" zuraffa_permissions_platform_interface
 done
 
-grep -q "zuraffa_permissions: \^$VERSION" README.md \
+grep -q "hosted: https://pub.zuzu.dev" README.md \
+    || fail "README install guide does not point at the fleet registry (hosted: https://pub.zuzu.dev)"
+
+grep -q "version: \^$VERSION" README.md \
     || fail "README install guide does not show the fleet version (^$VERSION) — update it in the same change as any version bump (PUBLISH.md)"
 
-echo -e "${GREEN}fleet parity OK: all members at $VERSION, family constraints at ^$VERSION, README install guide matches${NC}"
+echo -e "${GREEN}fleet parity OK: all members at $VERSION, family constraints hosted at https://pub.zuzu.dev and pinned at ^$VERSION, README install guide matches${NC}"
