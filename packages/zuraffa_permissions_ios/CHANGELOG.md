@@ -1,3 +1,7 @@
+## 8.0.0-dev.34 - 2026-12-13
+
+- Aligned with the family republished to pub.dev (dropped the pub.zuzu.dev hosted overrides) at 8.0.0-dev.34 (#23).
+
 ## 8.0.0-dev.33 - 2026-12-13
 
 - Migrated to the Zuraffa v8 kernel (`zuraffa_core: ^8.0.0-dev.33`) and aligned with the 8.0.0-dev.33 federated family.

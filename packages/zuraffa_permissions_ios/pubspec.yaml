@@ -2,7 +2,7 @@ name: zuraffa_permissions_ios
 description: >-
   The iOS implementation of zuraffa_permissions (AVFoundation, Photos,
   CoreLocation, UNUserNotificationCenter) across the eleven built-in scopes.
-version: 8.0.0-dev.33
+version: 8.0.0-dev.34
 homepage: https://zuraffa.com
 
 environment:
@@ -21,14 +21,11 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core:
-    hosted: https://pub.zuzu.dev
-    version: ^8.0.0-dev.33
+    version: ^8.0.0-dev.34
   zuraffa_permissions:
-    hosted: https://pub.zuzu.dev
-    version: ^8.0.0-dev.33
+    version: ^8.0.0-dev.34
   zuraffa_permissions_platform_interface:
-    hosted: https://pub.zuzu.dev
-    version: ^8.0.0-dev.33
+    version: ^8.0.0-dev.34
 
 dependency_overrides:
   # zuraffa_core 8.0.0-dev.34 ships a generated async_slice.zorphy.dart that

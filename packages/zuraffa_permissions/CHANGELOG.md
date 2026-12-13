@@ -1,3 +1,7 @@
+## 8.0.0-dev.34 - 2026-12-13
+
+- Family republished to pub.dev (dropped the pub.zuzu.dev hosted overrides) at 8.0.0-dev.34 (#23).
+
 ## 8.0.0-dev.33 - 2026-12-13
 
 - Migrated the whole federated family to the Zuraffa v8 kernel: `zuraffa_core: ^8.0.0-dev.33` replaces `zuraffa`, and Zorphy models are regenerated as v3 archetypes (`.zorphy.dart` parts only, no `.g.dart`).
