@@ -9,10 +9,13 @@ permissions:
 # plus a fleet parity check (mono versions, family constraints, README
 # install guide) and the example app's headless tests.
 #
-# Single lane (ubuntu-latest): unlike zuraffa_intents' suite, nothing in
-# these tests is platform-conditional (no Platform.is* branching — the
-# adapters' Dart tests mock the method channel), so the ubuntu + macos
-# matrix would buy nothing here.
+# The Dart test lanes stay on ubuntu-latest: nothing in them is
+# platform-conditional (no Platform.is* branching — the adapters' Dart tests
+# mock the method channel), so a ubuntu + macos matrix would buy nothing.
+# The native-compilation lanes (issue #27) are a separate concern and run
+# where their toolchain lives: Android on ubuntu-latest, iOS + macOS on
+# macos-latest. They build the example app, which is the only place the
+# federated plugin family's Kotlin/Swift side is actually compiled.
 #
 # The five members are one Dart workspace (root pubspec.yaml), so a single
 # `flutter pub get` at the repo root resolves them together and every member
@@ -112,4 +115,55 @@ jobs:
       # variants need a device or simulator and stay out of CI.
       - name: flutter test (headless, concurrency capped at 2)
         run: flutter test --concurrency=2
+        working-directory: packages/zuraffa_permissions/example
+
+  # Native compilation verification (issue #27). The Dart lanes above never
+  # compile the platform packages' Kotlin/Swift side; these do, by building
+  # the example app for each platform. macOS + iOS share one runner because
+  # both need the same Xcode toolchain; Android runs on the ubuntu image,
+  # whose Android SDK + JDK are preinstalled.
+  native-apple:
+    name: example app (native iOS + macOS builds)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: flutter pub get
+        run: flutter pub get
+        working-directory: packages/zuraffa_permissions/example
+
+      # Simulator target: compiles the iOS plugin Swift sources without a
+      # signing identity.
+      - name: flutter build ios (simulator, debug)
+        run: flutter build ios --simulator --debug
+        working-directory: packages/zuraffa_permissions/example
+
+      - name: flutter build macos (debug)
+        run: flutter build macos --debug
+        working-directory: packages/zuraffa_permissions/example
+
+  native-android:
+    name: example app (native Android build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: flutter pub get
+        run: flutter pub get
+        working-directory: packages/zuraffa_permissions/example
+
+      - name: flutter build apk (debug)
+        run: flutter build apk --debug
         working-directory: packages/zuraffa_permissions/example
