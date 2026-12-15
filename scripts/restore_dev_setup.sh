@@ -1,6 +1,0 @@
-#!/bin/bash
-# Dev setup for this repo needs no path<->versioned conversion: overrides
-# are never committed (pub does not strip them from the archive), and
-# in-family deps are hosted constraints.
-echo "Nothing to restore: this repo publishes straight from its committed state."
-echo "Local sibling overrides (dependency_overrides) are dev-only and never published."

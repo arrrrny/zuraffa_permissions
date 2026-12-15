@@ -1,8 +1,12 @@
+include: package:lints/recommended.yaml
+
 # The root package is pure Dart; the federated platform sub-packages
 # (zuraffa_permissions_android/ios/macos, *_platform_interface) are
 # Flutter plugins analyzed by their own toolchains (flutter analyze).
 analyzer:
   exclude:
+    # zfa-generated enum barrel; regenerated, never hand-edited.
+    - lib/src/domain/entities/enums/index.dart
     - zuraffa_permissions_platform_interface/**
     - zuraffa_permissions_android/**
     - zuraffa_permissions_ios/**

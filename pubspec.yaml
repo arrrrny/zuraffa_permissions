@@ -1,0 +1,14 @@
+name: zuraffa_permissions_workspace
+description: Dart workspace for the federated zuraffa_permissions plugin family.
+publish_to: none
+homepage: https://zuraffa.com
+
+environment:
+  sdk: ^3.11.0
+
+workspace:
+  - packages/zuraffa_permissions
+  - packages/zuraffa_permissions_platform_interface
+  - packages/zuraffa_permissions_android
+  - packages/zuraffa_permissions_ios
+  - packages/zuraffa_permissions_macos

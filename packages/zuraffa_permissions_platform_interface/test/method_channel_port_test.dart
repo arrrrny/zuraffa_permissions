@@ -42,8 +42,13 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
   final Object? requestError;
   final Object? settingsError;
 
+  /// Every platform call made through this fake. An aborted call must
+  /// never reach the platform, so the cancellation tests assert it stays 0.
+  int invocations = 0;
+
   @override
   Future<Map<String, String>> checkPermissions(List<String> scopes) async {
+    invocations++;
     if (checkError != null) throw checkError!;
     return {
       for (final scope in scopes) scope: checkReply[scope] ?? 'undetermined',
@@ -52,6 +57,7 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
 
   @override
   Future<Map<String, String>> requestPermissions(List<String> scopes) async {
+    invocations++;
     if (requestError != null) throw requestError!;
     return {
       for (final scope in scopes) scope: requestReply[scope] ?? 'undetermined',
@@ -60,6 +66,7 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
 
   @override
   Future<bool> openSettings() async {
+    invocations++;
     if (settingsError != null) throw settingsError!;
     return settingsLaunched;
   }
@@ -517,6 +524,61 @@ void main() {
 
         expect(result.errorOrNull?.kind, 'unexpected');
         expect(result.errorOrNull?.code, 'channel_error');
+      },
+    );
+  });
+
+  group('cancellation at the port boundary (issue #25)', () {
+    ZfaContext cancelledContext() {
+      final token = CancellationToken()..cancel('caller cancelled');
+      return ZfaContext.root(cancellation: token);
+    }
+
+    test('U22: check returns Err(cancelled) instead of throwing', () async {
+      final platform = _ScriptedPermissionsPlatform();
+      final adapter = MethodChannelPermissionAdapter(platform: platform);
+
+      final result = await adapter.check(kCameraScope, cancelledContext());
+
+      expect(result.errorOrNull, isA<CancelledFailure>());
+      expect(result.errorOrNull?.message, 'caller cancelled');
+      expect(
+        platform.invocations,
+        0,
+        reason: 'a cancelled call never reaches the platform',
+      );
+    });
+
+    test('U23: request returns Err(cancelled) instead of throwing', () async {
+      final platform = _ScriptedPermissionsPlatform();
+      final adapter = MethodChannelPermissionAdapter(platform: platform);
+
+      final result = await adapter.request(kCameraScope, cancelledContext());
+
+      expect(result.errorOrNull, isA<CancelledFailure>());
+      expect(result.errorOrNull?.message, 'caller cancelled');
+      expect(
+        platform.invocations,
+        0,
+        reason: 'a cancelled call never reaches the platform',
+      );
+    });
+
+    test(
+      'U24: openSettings returns Err(cancelled) instead of throwing',
+      () async {
+        final platform = _ScriptedPermissionsPlatform();
+        final adapter = MethodChannelPermissionAdapter(platform: platform);
+
+        final result = await adapter.openSettings(cancelledContext());
+
+        expect(result.errorOrNull, isA<CancelledFailure>());
+        expect(result.errorOrNull?.message, 'caller cancelled');
+        expect(
+          platform.invocations,
+          0,
+          reason: 'a cancelled call never reaches the platform',
+        );
       },
     );
   });

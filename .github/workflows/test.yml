@@ -14,13 +14,13 @@ permissions:
 # adapters' Dart tests mock the method channel), so the ubuntu + macos
 # matrix would buy nothing here.
 #
-# The committed pubspecs carry dev-only dependency_overrides that point at
-# sibling working copies OUTSIDE this repo (`path: ../../../zuraffa`) and
-# cannot resolve on a fresh checkout, so every job strips them and resolves
-# against pub.dev. The deletion is never committed (see
-# PUBLISH.md: dev-only state; pub strips overrides on publish anyway) —
-# which is also why pub may report the stripped pubspec as "modified in
-# git" during the dry-run: expected noise, the exit code is what gates.
+# The five members are one Dart workspace (root pubspec.yaml), so a single
+# `flutter pub get` at the repo root resolves them together and every member
+# shares one lockfile. No dev-only dependency_overrides are committed any
+# more (issue #25) — the workspace resolves the family against pub.dev.
+#
+# Actions are pinned to commit SHAs (issue #25): a tag is mutable, a SHA is
+# not. The trailing comment names the tag each SHA came from.
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
     name: fleet parity (versions + family constraints + README install guide)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: check fleet version parity
         run: ./scripts/check_fleet_versions.sh
 
@@ -58,32 +58,26 @@ jobs:
           - member: zuraffa_permissions_macos
             tool: flutter
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           cache: true
 
-      - name: strip dev-only path overrides (resolve against the published fleet)
-        run: ./scripts/strip_dev_overrides.sh
+      - name: pub get (workspace root)
+        run: flutter pub get
 
-      - name: pub get
-        run: ${{ matrix.tool }} pub get
+      - name: analyze (--fatal-infos)
+        run: ${{ matrix.tool }} analyze --fatal-infos
         working-directory: packages/${{ matrix.member }}
 
-      - name: analyze
-        run: ${{ matrix.tool }} analyze
-        working-directory: packages/${{ matrix.member }}
-
-      # zuraffa_permissions_android has no test/ yet — analyze and the
-      # dry-run still gate it (do not invent tests to fill the gap).
       - name: test (concurrency capped at 2 — shared-host guard)
         working-directory: packages/${{ matrix.member }}
         run: |
           if [ ! -d test ]; then
-            echo "no test/ directory in ${{ matrix.member }} — analyze and publish dry-run still gate this member"
-            exit 0
+            echo "no test/ directory in ${{ matrix.member }}"
+            exit 1
           fi
           if [ "${{ matrix.tool }}" = "dart" ]; then
             dart test -j 2
@@ -93,40 +87,25 @@ jobs:
 
       - name: publish dry-run
         working-directory: packages/${{ matrix.member }}
-        run: |
-          # The strip step rewrote the member's pubspec.yaml on purpose (the
-          # dev-only overrides cannot resolve on a fresh checkout), but pub
-          # refuses to publish from a dirty tree — "checked-in files are
-          # modified in git" exits 65. Commit the stripped state locally
-          # (never pushed) so the dry-run validates the exact publishable
-          # content — pub strips dependency_overrides from the archive
-          # anyway — from a clean git state.
-          git add -A .
-          git diff --cached --quiet || git -c user.name="zuraffa CI" \
-            -c user.email="ci@zuraffa.local" \
-            commit -q -m "ci: strip dev-only dependency_overrides (publish-validation working state)"
-          ${{ matrix.tool }} pub publish --dry-run
+        run: ${{ matrix.tool }} pub publish --dry-run
 
   example:
     name: example app (headless widget tests)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           cache: true
-
-      - name: strip dev-only path overrides (resolve against the published fleet)
-        run: ./scripts/strip_dev_overrides.sh
 
       - name: flutter pub get
         run: flutter pub get
         working-directory: packages/zuraffa_permissions/example
 
-      - name: flutter analyze
-        run: flutter analyze
+      - name: flutter analyze (--fatal-infos)
+        run: flutter analyze --fatal-infos
         working-directory: packages/zuraffa_permissions/example
 
       # The outcome-matrix demonstrator (specs/007); integration_test/
