@@ -55,8 +55,8 @@ class PermissionsModule extends ZfaModule {
        _registry = registry,
        _store = store;
 
-  PermissionPort? _port;
-  PermissionScopeRegistry? _registry;
+  final PermissionPort? _port;
+  final PermissionScopeRegistry? _registry;
   InMemoryPermissionStore? _store;
 
   PermissionService? _service;

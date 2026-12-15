@@ -520,4 +520,47 @@ void main() {
       },
     );
   });
+
+  group('cancellation at the port boundary (issue #25)', () {
+    ZfaContext cancelledContext() {
+      final token = CancellationToken()..cancel('caller cancelled');
+      return ZfaContext.root(cancellation: token);
+    }
+
+    test('U22: check returns Err(cancelled) instead of throwing', () async {
+      final adapter = MethodChannelPermissionAdapter(
+        platform: _ScriptedPermissionsPlatform(),
+      );
+
+      final result = await adapter.check(kCameraScope, cancelledContext());
+
+      expect(result.errorOrNull, isA<CancelledFailure>());
+      expect(result.errorOrNull?.message, 'caller cancelled');
+    });
+
+    test('U23: request returns Err(cancelled) instead of throwing', () async {
+      final adapter = MethodChannelPermissionAdapter(
+        platform: _ScriptedPermissionsPlatform(),
+      );
+
+      final result = await adapter.request(kCameraScope, cancelledContext());
+
+      expect(result.errorOrNull, isA<CancelledFailure>());
+      expect(result.errorOrNull?.message, 'caller cancelled');
+    });
+
+    test(
+      'U24: openSettings returns Err(cancelled) instead of throwing',
+      () async {
+        final adapter = MethodChannelPermissionAdapter(
+          platform: _ScriptedPermissionsPlatform(),
+        );
+
+        final result = await adapter.openSettings(cancelledContext());
+
+        expect(result.errorOrNull, isA<CancelledFailure>());
+        expect(result.errorOrNull?.message, 'caller cancelled');
+      },
+    );
+  });
 }

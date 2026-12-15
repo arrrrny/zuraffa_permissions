@@ -32,7 +32,8 @@ class MethodChannelPermissionAdapter implements PermissionPort {
     String scope,
     ZfaContext context,
   ) {
-    context.throwIfCancelled();
+    final aborted = _abort<PermissionStatus>(context);
+    if (aborted != null) return Future.value(aborted);
     return _guard(() async {
       final statuses = await platform.checkPermissions([scope]);
       return _toStatus(statuses[scope]);
@@ -44,7 +45,8 @@ class MethodChannelPermissionAdapter implements PermissionPort {
     String scope,
     ZfaContext context,
   ) {
-    context.throwIfCancelled();
+    final aborted = _abort<PermissionRequestResult>(context);
+    if (aborted != null) return Future.value(aborted);
     return _guard(() async {
       final statuses = await platform.requestPermissions([scope]);
       return PermissionRequestResult.fromTrusted(
@@ -57,8 +59,23 @@ class MethodChannelPermissionAdapter implements PermissionPort {
 
   @override
   Future<Result<bool, AppFailure>> openSettings(ZfaContext context) {
-    context.throwIfCancelled();
+    final aborted = _abort<bool>(context);
+    if (aborted != null) return Future.value(aborted);
     return _guard(platform.openSettings);
+  }
+
+  /// The context's abort (cancelled, deadline exceeded, budget exhausted) as
+  /// a typed [Err], or `null` when the context is live.
+  ///
+  /// These methods answer `Future<Result<…, AppFailure>>`, so an abort is a
+  /// failure value, never a [ZfaContextAbortedException] thrown across the
+  /// boundary (issue #25). [ZfaContext.abortFailure] is the same ordered
+  /// probe [ZfaContext.throwIfCancelled] uses, as a value. The canonical
+  /// guard (`ZfaPlatformCallGuard`, arrrrny/zuraffa_core#362) replaces this
+  /// probe once it ships.
+  static Err<T, AppFailure>? _abort<T>(ZfaContext context) {
+    final failure = context.abortFailure;
+    return failure == null ? null : Err<T, AppFailure>(failure);
   }
 
   /// Runs [body] and converts every channel failure into a typed [Err] so
