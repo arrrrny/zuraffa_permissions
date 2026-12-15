@@ -18,7 +18,7 @@
 - **Pre-publish**: `./scripts/prepare_for_publish.sh <version>` — creates `publish-<version>` branch, bumps all package versions + in-family constraints, propagates the root CHANGELOG entry into each package, commits
 - **Publish**: `./scripts/publish.sh` — dry-run + publish per package in order, waits for pub.dev propagation (needs flutter/dart on PATH)
 - **Post-publish**: `./scripts/push_to_master.sh -f` — merges the publish branch to master, tags, pushes, deletes the branch
-- **Restore dev**: not needed — `dependency_overrides` are stripped by pub on publish; nothing to convert back
+- **Restore dev**: none — the workspace resolves every member from one lockfile and carries no `dependency_overrides` to convert back
 
 ## Workflow
 
@@ -30,8 +30,8 @@
 
 ## Notes
 
-- `zikzak`-style sibling path overrides never need converting: pub ignores `dependency_overrides` when publishing.
-- The example apps resolve siblings through their own `dependency_overrides` and are never published.
+- There are no sibling path overrides to convert: the workspace resolves every member from the shared lockfile.
+- The example app resolves the published family versions from pub.dev and is never published (`publish_to: 'none'`).
 
 ---
 

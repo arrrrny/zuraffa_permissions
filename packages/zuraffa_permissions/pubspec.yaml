@@ -29,13 +29,3 @@ topics:
   - state
 
 resolution: workspace
-
-flutter:
-  plugin:
-    platforms:
-      android:
-        default_package: zuraffa_permissions_android
-      ios:
-        default_package: zuraffa_permissions_ios
-      macos:
-        default_package: zuraffa_permissions_macos
