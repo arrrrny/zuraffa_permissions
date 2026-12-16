@@ -9,6 +9,8 @@
 // TestDefaultBinaryMessengerBinding seam instead).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
@@ -31,11 +33,16 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
     this.checkError,
     this.requestError,
     this.settingsError,
+    this.checkGate,
   });
 
   final Map<String, String> checkReply;
   final Map<String, String> requestReply;
   final bool settingsLaunched;
+
+  /// When set, `checkPermissions` waits for it before answering — the
+  /// in-flight window a cancellation test needs.
+  final Completer<void>? checkGate;
 
   /// When set, the corresponding call throws it instead of answering.
   final Object? checkError;
@@ -49,6 +56,8 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
   @override
   Future<Map<String, String>> checkPermissions(List<String> scopes) async {
     invocations++;
+    final gate = checkGate;
+    if (gate != null) await gate.future;
     if (checkError != null) throw checkError!;
     return {
       for (final scope in scopes) scope: checkReply[scope] ?? 'undetermined',
@@ -581,5 +590,26 @@ void main() {
         );
       },
     );
+
+    test('U25: a value arriving after cancellation is discarded', () async {
+      final gate = Completer<void>();
+      final platform = _ScriptedPermissionsPlatform(checkGate: gate);
+      final adapter = MethodChannelPermissionAdapter(platform: platform);
+      final token = CancellationToken();
+      final context = ZfaContext.root(cancellation: token);
+
+      final pending = adapter.check(kCameraScope, context);
+      token.cancel('cancelled mid-flight');
+      gate.complete();
+
+      final result = await pending;
+
+      // Post-flight: the platform DID answer, but after the cancel, so the
+      // abort failure wins over the late value (the pre-flight-only probe
+      // this replaces answered Ok(undetermined)).
+      expect(platform.invocations, 1);
+      expect(result.errorOrNull, isA<CancelledFailure>());
+      expect(result.errorOrNull?.message, 'cancelled mid-flight');
+    });
   });
 }
