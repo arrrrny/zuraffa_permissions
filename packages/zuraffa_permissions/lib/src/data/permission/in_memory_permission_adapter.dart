@@ -15,6 +15,20 @@ import '../../domain/permission/permission_port.dart';
 /// await port.check('camera', context); // Ok(PermissionStatus.granted)
 /// ```
 class InMemoryPermissionAdapter implements PermissionPort {
+  static const ZfaPlatformCallGuard _guard = ZfaPlatformCallGuard();
+
+  /// The in-memory machine holds no native resource: releasing is a no-op
+  /// (idempotent by contract).
+  @override
+  Future<void> dispose() async {}
+
+  /// Runs [body] under [context]: a cancelled or expired context answers its
+  /// typed failure instead of throwing out of a `Future<Result<...>>` method.
+  Future<Result<T, AppFailure>> _run<T>(
+    ZfaContext context,
+    Future<T> Function() body,
+  ) => _guard.run(body, context: context);
+
   final Map<String, PermissionStatus> _status = {};
 
   /// Prepares an outcome for the next [request] of [scope] — the value a
@@ -49,17 +63,18 @@ class InMemoryPermissionAdapter implements PermissionPort {
   Future<Result<PermissionStatus, AppFailure>> check(
     String scope,
     ZfaContext context,
-  ) async {
-    context.throwIfCancelled();
-    return Ok(_status[scope] ?? PermissionStatus.undetermined);
-  }
+  ) => _run(
+    context,
+    () async => _status[scope] ?? PermissionStatus.undetermined,
+  );
 
   @override
   Future<Result<PermissionRequestResult, AppFailure>> request(
     String scope,
     ZfaContext context,
-  ) async {
-    context.throwIfCancelled();
+  ) => _run(context, () async => _request(scope));
+
+  PermissionRequestResult _request(String scope) {
     final current = _status[scope] ?? PermissionStatus.undetermined;
     PermissionStatus resolved;
     // Permanently denied never re-prompts (FR-005) — the OS would not show
@@ -78,18 +93,14 @@ class InMemoryPermissionAdapter implements PermissionPort {
       resolved = _nextPromptOutcome.remove(scope) ?? PermissionStatus.granted;
       _status[scope] = resolved;
     }
-    return Ok(
-      PermissionRequestResult.fromTrusted(
-        scope: scope,
-        status: resolved,
-        requestedAt: DateTime.now().millisecondsSinceEpoch,
-      ),
+    return PermissionRequestResult.fromTrusted(
+      scope: scope,
+      status: resolved,
+      requestedAt: DateTime.now().millisecondsSinceEpoch,
     );
   }
 
   @override
-  Future<Result<bool, AppFailure>> openSettings(ZfaContext context) async {
-    context.throwIfCancelled();
-    return Ok(settingsLaunchable);
-  }
+  Future<Result<bool, AppFailure>> openSettings(ZfaContext context) =>
+      _run(context, () async => settingsLaunchable);
 }

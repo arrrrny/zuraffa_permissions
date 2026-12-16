@@ -51,6 +51,10 @@ abstract class ZuraffaPermissionsPlatform extends PlatformInterface {
 
   /// Opens the OS settings page; returns whether it could be launched.
   Future<bool> openSettings();
+
+  /// Releases every native resource this implementation holds (channel
+  /// handlers, subscriptions, native handles). Idempotent, never throws.
+  Future<void> dispose() async {}
 }
 
 /// The fallback used when no platform package registered — reports

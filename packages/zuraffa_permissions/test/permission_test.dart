@@ -382,15 +382,13 @@ void main() {
 
     setUp(() {
       fake = InMemoryPermissionAdapter()..grant(kCamera);
-      setPlatformPermissionPortFactory(() => fake);
+      registerPlatformPermissionPort(() => fake);
     });
 
     // Restore the pure-Dart default so the rest of the suite (and any later
     // test) still sees the in-memory adapter when no platform package is
     // registered (FR-006).
-    tearDown(
-      () => setPlatformPermissionPortFactory(() => InMemoryPermissionAdapter()),
-    );
+    tearDown(() => clearPlatformPermissionPort());
 
     test('PermissionService uses the factory-supplied port', () async {
       final service = PermissionService();

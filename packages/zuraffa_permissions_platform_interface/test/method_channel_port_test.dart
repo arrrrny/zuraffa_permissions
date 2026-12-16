@@ -512,7 +512,7 @@ void main() {
     });
 
     test(
-      'U21: any other channel Exception is mapped as channel_error',
+      'U21: any other error is classified by the canonical taxonomy',
       () async {
         final adapter = MethodChannelPermissionAdapter(
           platform: _ScriptedPermissionsPlatform(
@@ -523,7 +523,7 @@ void main() {
         final result = await adapter.check(kCameraScope, context);
 
         expect(result.errorOrNull?.kind, 'unexpected');
-        expect(result.errorOrNull?.code, 'channel_error');
+        expect(result.errorOrNull?.code, zfaPlatformNativeErrorCode);
       },
     );
   });

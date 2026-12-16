@@ -6,6 +6,14 @@ import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platf
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  tearDown(() async {
+    try {
+      await clearPlatformPermissionPort();
+    } on StateError {
+      // A case closed the registry: nothing left to release.
+    }
+  });
+
   test('registerWith installs the MethodChannel platform implementation', () {
     ZuraffaPermissionsAndroid.registerWith();
 

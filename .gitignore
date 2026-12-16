@@ -34,3 +34,6 @@ local.properties
 GeneratedPluginRegistrant.*
 **/Flutter/ephemeral/
 **/Flutter/Generated.xcconfig
+
+# Mutation sweep output (the launch gate)
+mutation-out/
