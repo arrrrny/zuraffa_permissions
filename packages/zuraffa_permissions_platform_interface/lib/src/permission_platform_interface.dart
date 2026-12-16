@@ -1,4 +1,5 @@
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The string statuses exchanged over the MethodChannel (stable wire
 /// vocabulary — the typed enum lives in the app-facing package).
@@ -21,24 +22,48 @@ abstract final class PermissionWireStatus {
 /// - `requestPermissions` → `[List<String> scopes]` →
 ///   `Map<Object?, Object?>` scope → wire status string.
 /// - `openSettings` → none → `bool`.
-abstract class ZuraffaPermissionsPlatform extends PlatformInterface {
+///
+/// The registered instance lives in [ports], a typed
+/// [ZfaPlatformPortRegistry] (`zuraffa_core#362`) rather than a hand-rolled
+/// mutable static: the registry owns the lifecycle ([dispose]) and the test
+/// hook ([resetForTesting]), so state never leaks between tests or profiles.
+abstract class ZuraffaPermissionsPlatform extends PlatformInterface
+    implements ZfaPlatformPort {
   /// Constructs a platform interface.
   ZuraffaPermissionsPlatform() : super(token: _token);
 
   static final Object _token = Object();
 
-  static ZuraffaPermissionsPlatform _instance =
-      DefaultZuraffaPermissionsPlatform();
+  /// The typed, test-resettable slot holding the registered implementation.
+  ///
+  /// First read creates [DefaultZuraffaPermissionsPlatform]; a platform
+  /// package's `registerWith()` replaces it through [instance].
+  static final ZfaPlatformPortRegistry<ZuraffaPermissionsPlatform> ports =
+      ZfaPlatformPortRegistry<ZuraffaPermissionsPlatform>(
+        DefaultZuraffaPermissionsPlatform.new,
+      );
 
   /// The default instance (overridden by platform packages at
   /// registration time via [instance = ...]).
-  static ZuraffaPermissionsPlatform get instance => _instance;
+  static ZuraffaPermissionsPlatform get instance => ports.port;
 
   /// Platform packages set this to their native implementation.
   static set instance(ZuraffaPermissionsPlatform value) {
     PlatformInterface.verifyToken(value, _token);
-    _instance = value;
+    ports.register(value);
   }
+
+  /// Releases the registered implementation and forgets it, so the next
+  /// [instance] read creates a fresh default. The registry stays open.
+  static Future<void> resetForTesting() => ports.resetForTesting();
+
+  /// Releases every resource this platform holds.
+  ///
+  /// The default implementation is a no-op: a MethodChannel client holds no
+  /// native handle. Implementations that own one override this; the registry
+  /// calls it from [ports]' teardown.
+  @override
+  Future<void> dispose() async {}
 
   /// Returns the current status for every scope (wire status strings,
   /// absent scopes map to `undetermined`).

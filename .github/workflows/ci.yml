@@ -1,0 +1,65 @@
+name: CI
+
+# The hardened launch gate emitted by `zfa plugin ci` (zuraffa_codegen#751),
+# adapted to this repo:
+# - `flutter pub get` / the Flutter action: four of the five members carry
+#   Flutter SDK dependencies, so the workspace resolves through the Flutter
+#   toolchain (the generator's pure-Dart default only sets up Dart);
+# - the test step drives each member with its own runner at the shared-host
+#   concurrency cap (the generator's single `dart test packages` cannot run
+#   `flutter_test` suites);
+# - the example app (its own resolution) and the native builds stay in
+#   test.yml, which owns the repo-specific lanes.
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workspace:
+    name: Workspace gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve
+        run: flutter pub get
+      - name: Format
+        run: dart format --set-exit-if-changed .
+      - name: Analyze
+        run: dart analyze --fatal-infos
+      - name: Test (concurrency capped at 2 — shared-host guard)
+        run: |
+          set -e
+          for member in \
+            packages/zuraffa_permissions \
+            packages/zuraffa_permissions_platform_interface \
+            packages/zuraffa_permissions_android \
+            packages/zuraffa_permissions_ios \
+            packages/zuraffa_permissions_macos; do
+            echo "::group::$member"
+            if [ "$member" = packages/zuraffa_permissions ]; then
+              (cd "$member" && dart test -j 2)
+            else
+              (cd "$member" && flutter test --concurrency=2)
+            fi
+            echo "::endgroup::"
+          done
+      - name: Manifest
+        run: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
+      - name: Mutation gate
+        run: dart run zuraffa_mutation_gate:zmutation_gate
+      - name: API golden
+        run: dart run tool/api_summary.dart --check

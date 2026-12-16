@@ -133,6 +133,7 @@ class PermissionsModule extends ZfaModule {
   /// flag that says whether [start] has run.
   @override
   Future<void> stop() async {
+    final service = _service;
     _service = null;
     _permissions = null;
     _permissionScopes = null;
@@ -141,6 +142,14 @@ class PermissionsModule extends ZfaModule {
     _userPermissions = null;
     _userRoles = null;
     _started = false;
+    if (_port == null && service != null) {
+      // The port was resolved from [permissionPorts]: release it and re-arm
+      // the slot, so a later start() resolves a fresh implementation instead
+      // of a released one. An injected port is caller-owned configuration and
+      // stays untouched.
+      await service.dispose();
+      await permissionPorts.resetForTesting();
+    }
   }
 
   /// Whether [start] completed.

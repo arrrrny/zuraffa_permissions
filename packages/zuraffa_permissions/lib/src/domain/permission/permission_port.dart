@@ -13,7 +13,11 @@ import '../entities/permission_request_result/permission_request_result.dart';
 /// Every method takes the ambient [ZfaContext] as its trailing parameter and
 /// returns a typed [Result]: a platform failure is an `Err(AppFailure)`,
 /// never a thrown raw exception.
-abstract class PermissionPort {
+///
+/// It is also a [ZfaPlatformPort] (`zuraffa_core#362`), so implementations live
+/// in a [ZfaPlatformPortRegistry] that owns their lifecycle: [dispose] releases
+/// them and the registry's `resetForTesting` forgets them.
+abstract class PermissionPort implements ZfaPlatformPort {
   /// Returns the current status of [scope] without prompting.
   Future<Result<PermissionStatus, AppFailure>> check(
     String scope,
@@ -33,4 +37,12 @@ abstract class PermissionPort {
   /// Opens the OS settings page where the user can change permissions.
   /// Returns whether settings could be launched at all.
   Future<Result<bool, AppFailure>> openSettings(ZfaContext context);
+
+  /// Releases every resource this port holds.
+  ///
+  /// The default is a no-op for the stateless adapters; an implementation that
+  /// owns a channel, a timer or a native handle overrides it. Idempotent and
+  /// never throws, per the [ZfaPlatformPort] contract.
+  @override
+  Future<void> dispose() async {}
 }

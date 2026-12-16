@@ -104,25 +104,36 @@ class PermissionService {
 
   /// All registered scopes (built-ins + customs).
   Iterable<PermissionScope> get scopes => registry.all;
+
+  /// Releases the [port] this service was built on.
+  ///
+  /// The service is a thin view over its port, so releasing it means releasing
+  /// the port. The platform registry keeps its slot: call
+  /// [ZfaPlatformPortRegistry.resetForTesting] to forget the released port.
+  Future<void> dispose() => port.dispose();
 }
 
-/// Optional factory installed by a federated platform package so apps get
-/// real OS permissions without wiring the adapter by hand.
+/// The single typed slot for the platform [PermissionPort]
+/// (`zuraffa_core#362`).
 ///
-/// `zuraffa_permissions_android` / `_ios` / `_macos` call
-/// [setPlatformPermissionPortFactory] from their `registerWith()` (which Flutter
-/// runs when the app starts). Until one does, the package stays pure Dart and
-/// defaults to [InMemoryPermissionAdapter] — so it tests without a platform
-/// (FR-006) and consumers can still inject a custom [PermissionPort].
-PermissionPort? Function()? _platformPortFactory;
+/// `zuraffa_permissions_android` / `_ios` / `_macos` register their real
+/// adapter here from `registerWith()` (which Flutter runs when the app
+/// starts). Until one does, the slot creates [InMemoryPermissionAdapter] —
+/// so the package stays pure Dart and tests without a platform (FR-006) —
+/// and consumers can still inject a custom [PermissionPort].
+///
+/// The registry owns the lifecycle: [ZfaPlatformPortRegistry.resetForTesting]
+/// releases and forgets the current port between tests, and
+/// [ZfaPlatformPortRegistry.dispose] closes it for good.
+final ZfaPlatformPortRegistry<PermissionPort> permissionPorts =
+    ZfaPlatformPortRegistry<PermissionPort>(InMemoryPermissionAdapter.new);
 
 /// Called by a platform package at registration time to supply the real
 /// [PermissionPort] (bridged onto its native [ZuraffaPermissionsPlatform]).
 void setPlatformPermissionPortFactory(PermissionPort Function() factory) {
-  _platformPortFactory = factory;
+  permissionPorts.register(factory());
 }
 
-/// The default [PermissionPort] when the caller injects none: the platform
-/// package's real adapter if one registered, otherwise the in-memory default.
-PermissionPort _defaultPermissionPort() =>
-    _platformPortFactory?.call() ?? InMemoryPermissionAdapter();
+/// The default [PermissionPort] when the caller injects none: the registered
+/// platform adapter if one registered, otherwise the in-memory default.
+PermissionPort _defaultPermissionPort() => permissionPorts.port;

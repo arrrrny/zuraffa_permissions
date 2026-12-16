@@ -34,3 +34,8 @@ local.properties
 GeneratedPluginRegistrant.*
 **/Flutter/ephemeral/
 **/Flutter/Generated.xcconfig
+
+# Generated hook shims (zfa plugin ci)
+hooks/_/
+mutation-out/
+mutation-test-report/

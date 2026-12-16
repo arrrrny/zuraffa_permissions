@@ -24,6 +24,13 @@ class InMemoryPermissionAdapter implements PermissionPort {
   /// Whether [openSettings] reports success (default true).
   bool settingsLaunchable = true;
 
+  /// Drops every recorded status and pending prompt outcome.
+  @override
+  Future<void> dispose() async {
+    _status.clear();
+    _nextPromptOutcome.clear();
+  }
+
   /// Forces the status of [scope] (test/setup seam).
   void setStatus(String scope, PermissionStatus status) {
     _status[scope] = status;

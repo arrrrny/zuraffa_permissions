@@ -13,31 +13,42 @@ import 'permission_platform_interface.dart';
 /// ```
 ///
 /// Wire-status strings map onto the typed [PermissionStatus] enum; an
-/// unknown wire value degrades to `undetermined` (forward-compatible:
-/// a newer native SDK introducing a status never crashes older apps).
-/// A channel failure is mapped at this boundary into a typed [AppFailure] —
-/// a `PlatformException`, a `MissingPluginException` (no native handler
-/// registered) or any other thrown `Exception` never escapes as a raw
-/// exception.
+/// unknown wire value degrades to `undetermined` (forward-compatible: a
+/// newer native SDK introducing a status never crashes older apps).
+/// Every call runs under [ZfaPlatformCallGuard] (`zuraffa_core#362`): the
+/// context is checked before and after the await, a deadline bounds it, and
+/// the returned future never completes with an error. A channel failure is
+/// mapped at this boundary into a typed [AppFailure] — a `PlatformException`,
+/// a `MissingPluginException` (no native handler registered) or any other
+/// thrown `Exception` never escapes as a raw exception.
 class MethodChannelPermissionAdapter implements PermissionPort {
   /// The platform instance backing this adapter (defaults to
   /// [ZuraffaPermissionsPlatform.instance]).
   final ZuraffaPermissionsPlatform platform;
 
-  MethodChannelPermissionAdapter({ZuraffaPermissionsPlatform? platform})
-    : platform = platform ?? ZuraffaPermissionsPlatform.instance;
+  /// The guarded-invocation seam every call goes through.
+  final ZfaPlatformCallGuard guard;
+
+  MethodChannelPermissionAdapter({
+    ZuraffaPermissionsPlatform? platform,
+    this.guard = const ZfaPlatformCallGuard(),
+  }) : platform = platform ?? ZuraffaPermissionsPlatform.instance;
+
+  @override
+  Future<void> dispose() async {
+    // The adapter owns no native handle: the platform instance's lifecycle is
+    // owned by ZuraffaPermissionsPlatform.ports.
+  }
 
   @override
   Future<Result<PermissionStatus, AppFailure>> check(
     String scope,
     ZfaContext context,
   ) {
-    final aborted = _abort<PermissionStatus>(context);
-    if (aborted != null) return Future.value(aborted);
-    return _guard(() async {
+    return _run(() async {
       final statuses = await platform.checkPermissions([scope]);
       return _toStatus(statuses[scope]);
-    });
+    }, context);
   }
 
   @override
@@ -45,60 +56,51 @@ class MethodChannelPermissionAdapter implements PermissionPort {
     String scope,
     ZfaContext context,
   ) {
-    final aborted = _abort<PermissionRequestResult>(context);
-    if (aborted != null) return Future.value(aborted);
-    return _guard(() async {
+    return _run(() async {
       final statuses = await platform.requestPermissions([scope]);
       return PermissionRequestResult.fromTrusted(
         scope: scope,
         status: _toStatus(statuses[scope]),
         requestedAt: DateTime.now().millisecondsSinceEpoch,
       );
-    });
+    }, context);
   }
 
   @override
   Future<Result<bool, AppFailure>> openSettings(ZfaContext context) {
-    final aborted = _abort<bool>(context);
-    if (aborted != null) return Future.value(aborted);
-    return _guard(platform.openSettings);
+    return _run(platform.openSettings, context);
   }
 
-  /// The context's abort (cancelled, deadline exceeded, budget exhausted) as
-  /// a typed [Err], or `null` when the context is live.
+  /// Runs [body] under [context] through the canonical call guard and
+  /// classifies every failure into the permission vocabulary.
   ///
-  /// These methods answer `Future<Result<…, AppFailure>>`, so an abort is a
-  /// failure value, never a [ZfaContextAbortedException] thrown across the
-  /// boundary (issue #25). [ZfaContext.abortFailure] is the same ordered
-  /// probe [ZfaContext.throwIfCancelled] uses, as a value. The canonical
-  /// guard (`ZfaPlatformCallGuard`, arrrrny/zuraffa_core#362) replaces this
-  /// probe once it ships.
-  static Err<T, AppFailure>? _abort<T>(ZfaContext context) {
-    final failure = context.abortFailure;
-    return failure == null ? null : Err<T, AppFailure>(failure);
-  }
-
-  /// Runs [body] and converts every channel failure into a typed [Err] so
-  /// the [PermissionPort] contract ("a platform failure is an
-  /// `Err(AppFailure)`, never a thrown raw exception") holds at this
-  /// boundary.
-  static Future<Result<T, AppFailure>> _guard<T>(
+  /// The guard owns the context dimensions (pre-flight abort, deadline,
+  /// post-flight discard). This boundary owns the native-code taxonomy: a
+  /// mapped [AppFailure] is thrown inside the closure and the guard's
+  /// [ZfaPlatformFailureMapper] returns an existing [AppFailure] unchanged
+  /// (idempotent), so the native code survives.
+  Future<Result<T, AppFailure>> _run<T>(
     Future<T> Function() body,
-  ) async {
-    try {
-      return Ok(await body());
-    } on PlatformException catch (error) {
-      return Err(mapPlatformException(error));
-    } on MissingPluginException catch (error) {
-      return Err(mapMissingPluginException(error));
-    } on Exception catch (error) {
-      return Err(
-        AppFailure.unexpected(
+    ZfaContext context,
+  ) {
+    return guard.run(() async {
+      try {
+        return await body();
+      } on PlatformException catch (error) {
+        throw mapPlatformException(error);
+      } on MissingPluginException catch (error) {
+        throw mapMissingPluginException(error);
+      } on AppFailure {
+        rethrow;
+      } on ZfaContextAbortedException {
+        rethrow;
+      } on Exception catch (error) {
+        throw AppFailure.unexpected(
           message: 'Permission channel failed: $error',
           code: 'channel_error',
-        ),
-      );
-    }
+        );
+      }
+    }, context: context);
   }
 
   /// Maps a native channel error onto the v8 failure vocabulary.

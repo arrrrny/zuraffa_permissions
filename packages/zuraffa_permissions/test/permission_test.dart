@@ -1,9 +1,6 @@
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
-import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/create_permission_scope_usecase.dart';
-import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_list_usecase.dart';
-import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_usecase.dart';
 
 /// Named scope identifiers — the literal ids the registry keys on, reused
 /// across tests so a typo fails a compile rather than a silent mismatch.
@@ -18,6 +15,21 @@ const kBiometrics = 'biometrics';
 const kContacts = 'contacts';
 const kCalendar = 'calendar';
 const kTracking = 'tracking';
+
+/// An in-memory adapter that records its release, modeling the idempotent
+/// [PermissionPort.dispose] the [ZfaPlatformPort] contract requires.
+class _DisposablePermissionAdapter extends InMemoryPermissionAdapter {
+  int disposeCount = 0;
+  bool _disposed = false;
+
+  @override
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    disposeCount++;
+    await super.dispose();
+  }
+}
 
 /// Spec `001-permission-port` on the v8 kernel: the port contract, the
 /// registry, the service, and the in-memory adapter's state machine (all
@@ -431,6 +443,51 @@ void main() {
         'restricted',
         'limited',
       });
+    });
+  });
+
+  group('platform port registry (zuraffa_core#362)', () {
+    tearDown(() async {
+      await permissionPorts.resetForTesting();
+    });
+
+    test(
+      'module.stop disposes the registry-resolved port and re-arms the slot',
+      () async {
+        final port = _DisposablePermissionAdapter();
+        setPlatformPermissionPortFactory(() => port);
+        final module = PermissionsModule();
+        await module.start(context);
+        expect(identical(module.service.port, port), isTrue);
+
+        await module.stop();
+
+        expect(
+          port.disposeCount,
+          1,
+          reason: 'stop releases the port the module handed out',
+        );
+        expect(
+          identical(PermissionService().port, port),
+          isFalse,
+          reason:
+              'the slot was re-armed, so the next start resolves a fresh port',
+        );
+      },
+    );
+
+    test('module.stop leaves an injected port untouched', () async {
+      final port = _DisposablePermissionAdapter();
+      final module = PermissionsModule(port: port);
+      await module.start(context);
+
+      await module.stop();
+
+      expect(
+        port.disposeCount,
+        0,
+        reason: 'an injected port is caller-owned configuration',
+      );
     });
   });
 }

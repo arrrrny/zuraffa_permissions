@@ -9,6 +9,8 @@
 // TestDefaultBinaryMessengerBinding seam instead).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
@@ -28,6 +30,7 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
     this.checkReply = const {},
     this.requestReply = const {},
     this.settingsLaunched = false,
+    this.checkPending,
     this.checkError,
     this.requestError,
     this.settingsError,
@@ -36,6 +39,10 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
   final Map<String, String> checkReply;
   final Map<String, String> requestReply;
   final bool settingsLaunched;
+
+  /// When set, [checkPermissions] answers this future instead of [checkReply]
+  /// (the in-flight probe the cancellation tests complete by hand).
+  final Future<Map<String, String>>? checkPending;
 
   /// When set, the corresponding call throws it instead of answering.
   final Object? checkError;
@@ -50,6 +57,7 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
   Future<Map<String, String>> checkPermissions(List<String> scopes) async {
     invocations++;
     if (checkError != null) throw checkError!;
+    if (checkPending != null) return checkPending!;
     return {
       for (final scope in scopes) scope: checkReply[scope] ?? 'undetermined',
     };
@@ -69,6 +77,21 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
     invocations++;
     if (settingsError != null) throw settingsError!;
     return settingsLaunched;
+  }
+}
+
+/// A scripted platform that records its release: the [ZfaPlatformPort]
+/// lifecycle [ZfaPlatformPortRegistry] drives, modeled idempotently.
+class _DisposablePermissionsPlatform extends _ScriptedPermissionsPlatform {
+  int disposeCount = 0;
+  bool _disposed = false;
+
+  @override
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    disposeCount++;
+    await super.dispose();
   }
 }
 
@@ -154,6 +177,27 @@ void main() {
           identical(ZuraffaPermissionsPlatform.instance, scripted),
           isTrue,
           reason: 'the registered implementation is the one reads observe',
+        );
+      },
+    );
+
+    test(
+      'U3b: resetForTesting disposes the registered instance and restores the default',
+      () async {
+        final platform = _DisposablePermissionsPlatform();
+        ZuraffaPermissionsPlatform.instance = platform;
+
+        await ZuraffaPermissionsPlatform.resetForTesting();
+
+        expect(
+          platform.disposeCount,
+          1,
+          reason: 'the registry owns the registered instance lifecycle',
+        );
+        expect(
+          ZuraffaPermissionsPlatform.instance,
+          isA<DefaultZuraffaPermissionsPlatform>(),
+          reason: 'the slot re-arms to the safe fallback',
         );
       },
     );
@@ -578,6 +622,35 @@ void main() {
           platform.invocations,
           0,
           reason: 'a cancelled call never reaches the platform',
+        );
+      },
+    );
+
+    test(
+      'U25: a value arriving after cancellation is discarded for the abort failure',
+      () async {
+        final pending = Completer<Map<String, String>>();
+        final platform = _ScriptedPermissionsPlatform(
+          checkPending: pending.future,
+        );
+        final adapter = MethodChannelPermissionAdapter(platform: platform);
+        final token = CancellationToken();
+        final context = ZfaContext.root(cancellation: token);
+
+        final result = adapter.check(kCameraScope, context);
+        token.cancel('cancelled mid-flight');
+        pending.complete({kCameraScope: 'granted'});
+
+        expect(
+          (await result).errorOrNull,
+          isA<CancelledFailure>(),
+          reason: 'the guard discards a post-cancel value',
+        );
+        expect((await result).errorOrNull?.message, 'cancelled mid-flight');
+        expect(
+          platform.invocations,
+          1,
+          reason: 'the call had already reached the platform before the cancel',
         );
       },
     );
