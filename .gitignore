@@ -37,3 +37,4 @@ GeneratedPluginRegistrant.*
 
 # Mutation sweep output (the launch gate)
 mutation-out/
+.zread/
