@@ -15,8 +15,10 @@ class _AndroidPermissionsSubject implements ZfaPlatformConformanceSubject {
   @override
   String get name => 'zuraffa_permissions_android';
 
+  final PermissionsModule _module = PermissionsModule();
+
   @override
-  ZfaModule get module => PermissionsModule();
+  ZfaModule get module => _module;
 
   @override
   ZfaContext liveContext() => ZfaContext.root();

@@ -451,30 +451,30 @@ void main() {
       await permissionPorts.resetForTesting();
     });
 
-    test(
-      'module.stop disposes the registry-resolved port and re-arms the slot',
-      () async {
-        final port = _DisposablePermissionAdapter();
-        setPlatformPermissionPortFactory(() => port);
-        final module = PermissionsModule();
-        await module.start(context);
-        expect(identical(module.service.port, port), isTrue);
+    test('module.stop keeps the registry-resolved port registered', () async {
+      final port = _DisposablePermissionAdapter();
+      setPlatformPermissionPortFactory(() => port);
+      final module = PermissionsModule();
+      await module.start(context);
+      expect(identical(module.service.port, port), isTrue);
 
-        await module.stop();
+      await module.stop();
 
-        expect(
-          port.disposeCount,
-          1,
-          reason: 'stop releases the port the module handed out',
-        );
-        expect(
-          identical(PermissionService().port, port),
-          isFalse,
-          reason:
-              'the slot was re-armed, so the next start resolves a fresh port',
-        );
-      },
-    );
+      expect(
+        port.disposeCount,
+        0,
+        reason:
+            'the registry owns its port lifecycle; the module must not '
+            'dispose what it did not create',
+      );
+      expect(
+        identical(PermissionService().port, port),
+        isTrue,
+        reason:
+            'a later start must keep the registered platform port instead '
+            'of falling back to the in-memory default',
+      );
+    });
 
     test('module.stop leaves an injected port untouched', () async {
       final port = _DisposablePermissionAdapter();

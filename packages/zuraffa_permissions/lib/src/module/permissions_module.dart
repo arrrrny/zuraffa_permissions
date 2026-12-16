@@ -128,12 +128,15 @@ class PermissionsModule extends ZfaModule {
   ///
   /// The constructor dependencies ([_port], [_registry], [_store]) are
   /// configuration, not state: they are kept so a later [start] re-wires with
-  /// the same inputs. The typed getters are start-independent by design and
-  /// lazily rebuild their stack when read after [stop] — [isStarted] is the
-  /// flag that says whether [start] has run.
+  /// the same inputs. The port resolved from [permissionPorts] is owned by
+  /// that registry (its `resetForTesting`/`dispose` are the release paths),
+  /// so [stop] never releases it: doing so would drop the platform adapter
+  /// registered by `registerWith()` and silently downgrade a later [start]
+  /// to the in-memory default. The typed getters are start-independent by
+  /// design and lazily rebuild their stack when read after [stop] —
+  /// [isStarted] is the flag that says whether [start] has run.
   @override
   Future<void> stop() async {
-    final service = _service;
     _service = null;
     _permissions = null;
     _permissionScopes = null;
@@ -142,14 +145,6 @@ class PermissionsModule extends ZfaModule {
     _userPermissions = null;
     _userRoles = null;
     _started = false;
-    if (_port == null && service != null) {
-      // The port was resolved from [permissionPorts]: release it and re-arm
-      // the slot, so a later start() resolves a fresh implementation instead
-      // of a released one. An injected port is caller-owned configuration and
-      // stays untouched.
-      await service.dispose();
-      await permissionPorts.resetForTesting();
-    }
   }
 
   /// Whether [start] completed.
