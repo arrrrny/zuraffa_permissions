@@ -8,6 +8,6 @@ import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platf
 class ZuraffaPermissionsAndroid {
   static void registerWith() {
     ZuraffaPermissionsPlatform.instance = MethodChannelZuraffaPermissions();
-    setPlatformPermissionPortFactory(() => MethodChannelPermissionAdapter());
+    registerPlatformPermissionPort(MethodChannelPermissionAdapter.new);
   }
 }

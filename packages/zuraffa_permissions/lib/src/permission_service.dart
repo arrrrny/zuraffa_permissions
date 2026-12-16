@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'data/permission/in_memory_permission_adapter.dart';
@@ -70,7 +72,7 @@ class PermissionService {
   final PermissionScopeRegistry registry;
 
   PermissionService({PermissionPort? port, PermissionScopeRegistry? registry})
-    : port = port ?? _defaultPermissionPort(),
+    : port = port ?? defaultPermissionPort(),
       registry = registry ?? PermissionScopeRegistry.withBuiltIns();
 
   /// Current status of [scopeId] without prompting.
@@ -106,23 +108,112 @@ class PermissionService {
   Iterable<PermissionScope> get scopes => registry.all;
 }
 
-/// Optional factory installed by a federated platform package so apps get
-/// real OS permissions without wiring the adapter by hand.
+/// The process-wide platform port slot for the real OS adapter
+/// (`ZfaPlatformPortRegistry`, arrrrny/zuraffa_core#362).
 ///
-/// `zuraffa_permissions_android` / `_ios` / `_macos` call
-/// [setPlatformPermissionPortFactory] from their `registerWith()` (which Flutter
-/// runs when the app starts). Until one does, the package stays pure Dart and
-/// defaults to [InMemoryPermissionAdapter] — so it tests without a platform
-/// (FR-006) and consumers can still inject a custom [PermissionPort].
-PermissionPort? Function()? _platformPortFactory;
+/// A federated platform package registers its adapter here from
+/// `registerWith()` (Flutter runs it at app start):
+///
+/// ```dart
+/// registerPlatformPermissionPort(MethodChannelPermissionAdapter.new);
+/// ```
+///
+/// Until one does, the registry holds [_UnregisteredPermissionPort] and
+/// [defaultPermissionPort] answers a fresh [InMemoryPermissionAdapter] per
+/// read. The registry (rather than the mutable factory variable it replaces)
+/// makes that state resettable: `resetForTesting()` disposes the registered
+/// port and the next read starts clean.
+final ZfaPlatformPortRegistry<PermissionPort> permissionPlatformPorts =
+    ZfaPlatformPortRegistry<PermissionPort>(_createPermissionPort);
+
+/// The platform package's registered factory, kept beside the registry.
+///
+/// A registry's lazy factory is fixed at construction, so a reset (which
+/// forgets the cached port) would fall back to the in-memory adapter and
+/// silently lose the OS permission adapter for every later consumer.
+/// Re-reading this factory on every create makes the platform port come back
+/// after a reset.
+PermissionPort Function()? _platformPortFactory;
+
+PermissionPort _createPermissionPort() {
+  final created = _platformPortFactory?.call() ?? _UnregisteredPermissionPort();
+  if (created is! _UnregisteredPermissionPort) {
+    // A lazy rebuild is a live platform port too: record it so a later
+    // register/release names it instead of leaking it.
+    _registeredPlatformPort = created;
+  }
+  return created;
+}
+
+/// The registry's placeholder for "no platform adapter registered": it is
+/// swapped for a fresh [InMemoryPermissionAdapter] on every read, because the
+/// in-memory adapter carries mutable state and must never be shared
+/// process-wide.
+final class _UnregisteredPermissionPort extends InMemoryPermissionAdapter {}
+
+/// The registry's live platform port, kept in step with its cache.
+///
+/// [_createPermissionPort] records every platform port it builds (the
+/// [_UnregisteredPermissionPort] placeholder excluded), so the field never
+/// drifts behind a lazy rebuild, and every release clears it before awaiting
+/// the dispose.
+PermissionPort? _registeredPlatformPort;
 
 /// Called by a platform package at registration time to supply the real
 /// [PermissionPort] (bridged onto its native [ZuraffaPermissionsPlatform]).
-void setPlatformPermissionPortFactory(PermissionPort Function() factory) {
+///
+/// Re-registering replaces the port and releases the one it replaced:
+/// `ZfaPlatformPortRegistry.register` deliberately does not dispose. The
+/// process-wide state is mutated only after the registry accepted [next], so
+/// a register against a closed registry releases [next] and changes nothing.
+void registerPlatformPermissionPort(PermissionPort Function() factory) {
+  final next = factory();
+  try {
+    permissionPlatformPorts.register(next);
+  } catch (_) {
+    unawaited(next.dispose());
+    rethrow;
+  }
+  final previous = _registeredPlatformPort;
   _platformPortFactory = factory;
+  _registeredPlatformPort = next;
+  if (previous != null && !identical(previous, next)) {
+    unawaited(previous.dispose());
+  }
+}
+
+/// Releases the registered platform port and forgets it.
+///
+/// The registry stays open and [_platformPortFactory] survives, so the next
+/// read rebuilds the platform adapter instead of silently downgrading to the
+/// in-memory default. The probe is cleared before the await: even when the
+/// registry is already closed (the reset throws), it never reports a port the
+/// registry just released.
+Future<void> resetPlatformPermissionPort() async {
+  _registeredPlatformPort = null;
+  await permissionPlatformPorts.resetForTesting();
+}
+
+/// The registered platform port while one is live, `null` after a release.
+PermissionPort? get registeredPlatformPort => _registeredPlatformPort;
+
+/// Forgets the platform registration entirely (test teardown / profile
+/// switch): unlike a reset, the next read answers the in-memory default
+/// because no factory is left to rebuild the OS adapter.
+Future<void> clearPlatformPermissionPort() async {
+  try {
+    await resetPlatformPermissionPort();
+  } finally {
+    _platformPortFactory = null;
+  }
 }
 
 /// The default [PermissionPort] when the caller injects none: the platform
-/// package's real adapter if one registered, otherwise the in-memory default.
-PermissionPort _defaultPermissionPort() =>
-    _platformPortFactory?.call() ?? InMemoryPermissionAdapter();
+/// package's real adapter if one registered, otherwise a fresh in-memory
+/// default.
+PermissionPort defaultPermissionPort() {
+  final port = permissionPlatformPorts.port;
+  return port is _UnregisteredPermissionPort
+      ? InMemoryPermissionAdapter()
+      : port;
+}

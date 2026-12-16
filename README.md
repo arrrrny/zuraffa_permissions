@@ -40,9 +40,10 @@ dependencies:
   zuraffa_permissions: ^8.0.0-dev.34
 ```
 
-That is the base dependency an app adds. There is no plugin endorsement in
-this pure-Dart package: add the platform adapter(s) you need explicitly
-(the platform interface comes along transitively):
+That is the base dependency an app adds. The package endorses its default
+implementation for android/ios/macos, but `default_package` only resolves a
+plugin already in the app's dependency graph: add the platform adapter(s)
+you need explicitly (the platform interface comes along transitively):
 
 ```yaml
 dependencies:

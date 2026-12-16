@@ -33,7 +33,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   zuraffa_core:
-    version: ^8.0.0-dev.34
+    version: ^8.0.0-dev.41
 
   # The federated plugin under test (app-facing + platform siblings).
   zuraffa_permissions:

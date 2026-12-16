@@ -13,7 +13,16 @@ import '../entities/permission_request_result/permission_request_result.dart';
 /// Every method takes the ambient [ZfaContext] as its trailing parameter and
 /// returns a typed [Result]: a platform failure is an `Err(AppFailure)`,
 /// never a thrown raw exception.
-abstract class PermissionPort {
+///
+/// A port is also a [ZfaPlatformPort]: [dispose] releases whatever native
+/// resources it holds (the default releases nothing). Platform packages
+/// register their adapter in `permissionPlatformPorts`, a
+/// [ZfaPlatformPortRegistry] whose lifecycle the module owns.
+abstract class PermissionPort implements ZfaPlatformPort {
+  /// Releases the resources this port holds. Idempotent, never throws.
+  @override
+  Future<void> dispose() async {}
+
   /// Returns the current status of [scope] without prompting.
   Future<Result<PermissionStatus, AppFailure>> check(
     String scope,

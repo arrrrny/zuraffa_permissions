@@ -1,4 +1,4 @@
-name: test
+name: CI
 
 permissions:
   contents: read
@@ -42,6 +42,45 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: check fleet version parity
         run: ./scripts/check_fleet_versions.sh
+
+  workspace-gate:
+    name: workspace gate (format, analyze, API golden, mutation)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: flutter pub get (workspace root)
+        run: flutter pub get
+
+      # The scope is the packages this launch gate owns: the iOS/macOS test
+      # trees carry pre-existing formatting drift of their own. The member
+      # lanes run analyze, test and publish dry-run only, so that drift is
+      # deferred, not gated anywhere yet.
+      - name: format
+        run: >
+          dart format --set-exit-if-changed
+          packages/zuraffa_permissions
+          packages/zuraffa_permissions_platform_interface
+          packages/zuraffa_permissions_android
+          tool
+
+      - name: analyze (--fatal-infos)
+        run: dart analyze --fatal-infos
+
+      - name: manifest
+        run: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
+
+      - name: API golden
+        run: dart run tool/api_summary.dart --check
+
+      - name: mutation gate (100%)
+        run: dart run zuraffa_mutation_gate:zmutation_gate --run mutation-scope.xml
 
   member:
     name: ${{ matrix.member }} (${{ matrix.tool }})

@@ -128,11 +128,14 @@ class PermissionsModule extends ZfaModule {
   ///
   /// The constructor dependencies ([_port], [_registry], [_store]) are
   /// configuration, not state: they are kept so a later [start] re-wires with
-  /// the same inputs. The typed getters are start-independent by design and
+  /// the same inputs. A port resolved from the process-wide platform registry
+  /// is state: it is disposed here and the registry is reset, so the next
+  /// start rebuilds it. The typed getters are start-independent by design and
   /// lazily rebuild their stack when read after [stop] — [isStarted] is the
   /// flag that says whether [start] has run.
   @override
   Future<void> stop() async {
+    final service = _service;
     _service = null;
     _permissions = null;
     _permissionScopes = null;
@@ -141,6 +144,19 @@ class PermissionsModule extends ZfaModule {
     _userPermissions = null;
     _userRoles = null;
     _started = false;
+    if (service != null && _port == null) {
+      // The port came from the process-wide platform registry, so this
+      // module owns its release: dispose the platform contract, then forget
+      // it so a later start rebuilds it from the registered factory instead
+      // of reusing a disposed adapter.
+      await service.port.dispose();
+      try {
+        await resetPlatformPermissionPort();
+      } on StateError {
+        // The registry was already disposed: there is nothing left to
+        // release.
+      }
+    }
   }
 
   /// Whether [start] completed.

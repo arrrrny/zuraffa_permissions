@@ -56,7 +56,20 @@ check_pub_dev_dep() { # <pubspec> <dep>
         || fail "$pubspec constrains $dep at '${version:-none}', expected ^$VERSION"
 }
 
-check_pub_dev_dep packages/zuraffa_permissions/pubspec.yaml zuraffa_core
+# zuraffa_core is the kernel: it is versioned on its own release line, not
+# with this family, so parity means LOCKSTEP across every member (the same
+# plain hosted constraint everywhere) instead of equality with the family
+# version (issue #25).
+CORE_VERSION="$(dep_field packages/zuraffa_permissions/pubspec.yaml zuraffa_core version)"
+[ -n "$CORE_VERSION" ] || fail "packages/zuraffa_permissions/pubspec.yaml declares no zuraffa_core version"
+for pubspec in packages/*/pubspec.yaml; do
+    hosted="$(dep_field "$pubspec" zuraffa_core hosted)"
+    version="$(dep_field "$pubspec" zuraffa_core version)"
+    [ -z "$hosted" ] \
+        || fail "$pubspec pins zuraffa_core to a non-default registry (hosted: '$hosted') — pub.dev rejects an explicit dependency url"
+    [ "$version" = "$CORE_VERSION" ] \
+        || fail "$pubspec constrains zuraffa_core at '${version:-none}', expected $CORE_VERSION — the family resolves one kernel in lockstep"
+done
 
 for member in zuraffa_permissions_platform_interface zuraffa_permissions_android zuraffa_permissions_ios zuraffa_permissions_macos; do
     check_pub_dev_dep "packages/$member/pubspec.yaml" zuraffa_permissions
