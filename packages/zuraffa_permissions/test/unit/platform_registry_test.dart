@@ -2,7 +2,8 @@
 // (arrrrny/zuraffa_core#362, issue #25).
 //
 // `permissionPlatformPorts` is process-wide, so every case resets it; the
-// terminal dispose case runs last and closes it for this isolate.
+// PermissionsModule dispose case closes it for this isolate, so the cases
+// after it run against a closed registry by design.
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
@@ -71,6 +72,22 @@ void main() {
       expect(permissionPlatformPorts.port, isNot(same(first)));
     });
 
+    test('a rebuilt port after a reset is released on re-register', () async {
+      registerPlatformPermissionPort(_PlatformPort.new);
+      await resetPlatformPermissionPort();
+
+      // A read after the reset rebuilds the platform port: it is live, so
+      // the registry-side record must name it.
+      final rebuilt = permissionPlatformPorts.port as _PlatformPort;
+      expect(registeredPlatformPort, same(rebuilt));
+
+      registerPlatformPermissionPort(_PlatformPort.new);
+
+      // Re-registering replaces the rebuilt port: the one it replaced is
+      // released, never leaked.
+      expect(rebuilt.disposeCalls, 1);
+    });
+
     test('re-registering releases the port it replaces', () async {
       registerPlatformPermissionPort(_PlatformPort.new);
       final first = permissionPlatformPorts.port as _PlatformPort;
@@ -110,12 +127,29 @@ void main() {
     });
 
     test('stop never throws after the registry was disposed', () async {
+      registerPlatformPermissionPort(_PlatformPort.new);
       final module = PermissionsModule();
       await module.start(context);
       await permissionPlatformPorts.dispose();
+      expect(registeredPlatformPort, isNotNull);
 
       await expectLater(module.stop(), completes);
       await expectLater(module.stop(), completes);
+
+      // The reset threw (the registry is closed) but it forgot the port
+      // first: the probe never reports a port the registry already released.
+      expect(registeredPlatformPort, isNull);
     });
+  });
+
+  // Runs after the case above closed the process-wide registry: a register
+  // against a closed registry releases the port it was handed and leaves the
+  // process-wide state untouched.
+  test('registering on a disposed registry releases the new port', () {
+    final port = _PlatformPort();
+
+    expect(() => registerPlatformPermissionPort(() => port), throwsStateError);
+    expect(port.disposeCalls, 1);
+    expect(registeredPlatformPort, isNull);
   });
 }

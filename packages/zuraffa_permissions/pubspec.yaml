@@ -30,9 +30,11 @@ topics:
   - state
 
 # Federated endorsement (zuraffa_codegen#751): the app-facing package names
-# the OS implementation Flutter should register for each platform. The
-# `environment.flutter` bound above is what `dart pub publish` validates
-# this block against; the facade itself stays pure Dart.
+# the default OS implementation for each platform, but `default_package`
+# only resolves a plugin already in the app's dependency graph — consumers
+# still add the platform packages explicitly. The `environment.flutter`
+# bound above is what `dart pub publish` validates this block against; the
+# facade itself stays pure Dart.
 flutter:
   plugin:
     platforms:

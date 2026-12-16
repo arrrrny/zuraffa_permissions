@@ -59,8 +59,9 @@ jobs:
         run: flutter pub get
 
       # The scope is the packages this launch gate owns: the iOS/macOS test
-      # trees carry pre-existing formatting drift of their own and are gated
-      # by their member lanes, not this one.
+      # trees carry pre-existing formatting drift of their own. The member
+      # lanes run analyze, test and publish dry-run only, so that drift is
+      # deferred, not gated anywhere yet.
       - name: format
         run: >
           dart format --set-exit-if-changed

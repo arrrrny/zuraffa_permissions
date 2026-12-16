@@ -135,8 +135,15 @@ final ZfaPlatformPortRegistry<PermissionPort> permissionPlatformPorts =
 /// after a reset.
 PermissionPort Function()? _platformPortFactory;
 
-PermissionPort _createPermissionPort() =>
-    _platformPortFactory?.call() ?? _UnregisteredPermissionPort();
+PermissionPort _createPermissionPort() {
+  final created = _platformPortFactory?.call() ?? _UnregisteredPermissionPort();
+  if (created is! _UnregisteredPermissionPort) {
+    // A lazy rebuild is a live platform port too: record it so a later
+    // register/release names it instead of leaking it.
+    _registeredPlatformPort = created;
+  }
+  return created;
+}
 
 /// The registry's placeholder for "no platform adapter registered": it is
 /// swapped for a fresh [InMemoryPermissionAdapter] on every read, because the
@@ -144,20 +151,32 @@ PermissionPort _createPermissionPort() =>
 /// process-wide.
 final class _UnregisteredPermissionPort extends InMemoryPermissionAdapter {}
 
-/// The port [registerPlatformPermissionPort] installed last.
+/// The registry's live platform port, kept in step with its cache.
+///
+/// [_createPermissionPort] records every platform port it builds (the
+/// [_UnregisteredPermissionPort] placeholder excluded), so the field never
+/// drifts behind a lazy rebuild, and every release clears it before awaiting
+/// the dispose.
 PermissionPort? _registeredPlatformPort;
 
 /// Called by a platform package at registration time to supply the real
 /// [PermissionPort] (bridged onto its native [ZuraffaPermissionsPlatform]).
 ///
 /// Re-registering replaces the port and releases the one it replaced:
-/// `ZfaPlatformPortRegistry.register` deliberately does not dispose.
+/// `ZfaPlatformPortRegistry.register` deliberately does not dispose. The
+/// process-wide state is mutated only after the registry accepted [next], so
+/// a register against a closed registry releases [next] and changes nothing.
 void registerPlatformPermissionPort(PermissionPort Function() factory) {
-  _platformPortFactory = factory;
-  final previous = _registeredPlatformPort;
   final next = factory();
+  try {
+    permissionPlatformPorts.register(next);
+  } catch (_) {
+    unawaited(next.dispose());
+    rethrow;
+  }
+  final previous = _registeredPlatformPort;
+  _platformPortFactory = factory;
   _registeredPlatformPort = next;
-  permissionPlatformPorts.register(next);
   if (previous != null && !identical(previous, next)) {
     unawaited(previous.dispose());
   }
@@ -167,10 +186,12 @@ void registerPlatformPermissionPort(PermissionPort Function() factory) {
 ///
 /// The registry stays open and [_platformPortFactory] survives, so the next
 /// read rebuilds the platform adapter instead of silently downgrading to the
-/// in-memory default.
+/// in-memory default. The probe is cleared before the await: even when the
+/// registry is already closed (the reset throws), it never reports a port the
+/// registry just released.
 Future<void> resetPlatformPermissionPort() async {
-  await permissionPlatformPorts.resetForTesting();
   _registeredPlatformPort = null;
+  await permissionPlatformPorts.resetForTesting();
 }
 
 /// The registered platform port while one is live, `null` after a release.
@@ -180,8 +201,11 @@ PermissionPort? get registeredPlatformPort => _registeredPlatformPort;
 /// switch): unlike a reset, the next read answers the in-memory default
 /// because no factory is left to rebuild the OS adapter.
 Future<void> clearPlatformPermissionPort() async {
-  await resetPlatformPermissionPort();
-  _platformPortFactory = null;
+  try {
+    await resetPlatformPermissionPort();
+  } finally {
+    _platformPortFactory = null;
+  }
 }
 
 /// The default [PermissionPort] when the caller injects none: the platform
