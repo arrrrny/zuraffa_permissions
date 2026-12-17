@@ -1,6 +1,6 @@
 name: zuraffa_permissions
 description: Typed permission requests for the Zuraffa ecosystem.
-version: 8.0.0-dev.46
+version: 8.0.0-dev.47
 homepage: https://zuraffa.com
 
 environment:

@@ -1,5 +1,5 @@
 name: zuraffa_permissions_workspace
-version: 8.0.0-dev.46
+version: 8.0.0-dev.47
 description: Dart workspace for the federated zuraffa_permissions plugin family.
 publish_to: none
 homepage: https://zuraffa.com
