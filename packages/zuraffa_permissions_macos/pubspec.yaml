@@ -2,7 +2,7 @@ name: zuraffa_permissions_macos
 description: >-
   The macOS implementation of zuraffa_permissions (AVFoundation, Photos,
   CoreLocation, UNUserNotificationCenter) across the eleven built-in scopes.
-version: 8.0.0-dev.45
+version: 8.0.0-dev.46
 homepage: https://zuraffa.com
 
 environment:
