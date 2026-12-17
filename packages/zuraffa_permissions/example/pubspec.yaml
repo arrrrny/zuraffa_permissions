@@ -28,6 +28,9 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  # The Flutter SDK exact-pins `material_color_utilities` 0.13.0 (0.13.1 is
+  # available): a Latest-only hold, not this repo's constraint (issue #33).
+  # It moves only with a Flutter SDK upgrade.
   flutter:
     sdk: flutter
 
