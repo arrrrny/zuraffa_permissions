@@ -1,11 +1,11 @@
 // dart format width=80
 part of 'user_permission.dart';
 
-// ignore_for_file: UNNECESSARY_CAST
 // ignore_for_file: type=lint
 typedef UserPermissionKey = ({String userId, String permissionId});
 
-final class UserPermission implements ZorphyEntityBase<UserPermissionKey> {
+final class UserPermission
+    implements ZorphyEntityBase<UserPermissionKey>, ZorphyBoundedWireEncodable {
   const UserPermission.fromTrusted({
     required this.userId,
     required this.permissionId,
@@ -518,14 +518,18 @@ class UserPermissionWireFixtures {
 }
 
 String _boundaryDescribe(Object? value) {
-  if (value == null) return 'null';
+  if (value == null) {
+    return 'null';
+  }
   final text = value.toString();
   final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
   return '${value.runtimeType} ("$clipped")';
 }
 
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
-  if (value is T) return value;
+  if (value is T) {
+    return value;
+  }
   violations.add(
     FieldViolation(
       path: path,
