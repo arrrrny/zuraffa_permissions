@@ -3,7 +3,7 @@ description: >-
   The platform interface contract for zuraffa_permissions: the
   MethodChannel protocol and the PermissionPort bridge platform
   implementations conform to.
-version: 8.0.0-dev.46
+version: 8.0.0-dev.45
 homepage: https://zuraffa.com
 
 environment:
