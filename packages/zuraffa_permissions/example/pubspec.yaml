@@ -28,6 +28,9 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  # The Flutter SDK exact-pins `material_color_utilities` 0.13.0 (0.13.1 is
+  # available): a Latest-only hold, not this repo's constraint (issue #33).
+  # It moves only with a Flutter SDK upgrade.
   flutter:
     sdk: flutter
 
@@ -102,8 +105,12 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
+# Fleet dev policy: one pinned xml version for every repo so graphs that
+# still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
+# xml 7.2.0 is available and resolves here, but the pin is policy, not
+# drift (issue #33): the fleet moves its single xml version together, and
+# 7.2.0 raises the SDK floor to ^3.14.0 against this app's ^3.13.1.
+# Sibling fleet checkouts resolve not-yet-published constraints locally.
 # dependency_overrides are stripped on publish.
 dependency_overrides:
   xml: 7.1.0
