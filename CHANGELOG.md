@@ -1,3 +1,7 @@
+## 8.0.0-dev.45 - 2026-12-17
+
+Zuraffa 8.0.0-dev.45: zorphy ^3.9.5, zuraffa_core ^8.0.0-dev.45
+
 ## 8.0.0-dev.34 - 2026-12-13
 
 - Publish the 8.x family to pub.dev: dropped the `hosted: https://pub.zuzu.dev` overrides from the family pubspecs (pub.dev rejects an explicit dependency url) and aligned the family at 8.0.0-dev.34 (#23).
