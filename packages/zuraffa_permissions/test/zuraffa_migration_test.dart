@@ -1,11 +1,6 @@
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
-import 'package:zuraffa_permissions/src/data/repositories/data_permission_repository.dart';
-import 'package:zuraffa_permissions/src/data/repositories/data_role_permission_repository.dart';
-import 'package:zuraffa_permissions/src/data/repositories/data_role_repository.dart';
-import 'package:zuraffa_permissions/src/data/repositories/data_user_permission_repository.dart';
-import 'package:zuraffa_permissions/src/data/repositories/data_user_role_repository.dart';
 
 /// The v8 kernel migration (issue #19): permission and role domain objects are
 /// Zorphy v3 entities, persistence flows through plain datasources and
@@ -105,19 +100,11 @@ void main() {
 
     setUp(() async {
       store = InMemoryPermissionStore();
-      final permissionRepo = DataPermissionRepository(
-        InMemoryPermissionDataSource(store),
-      );
-      final roleRepo = DataRoleRepository(InMemoryRoleDataSource(store));
-      final userPermissionRepo = DataUserPermissionRepository(
-        InMemoryUserPermissionDataSource(store),
-      );
-      final userRoleRepo = DataUserRoleRepository(
-        InMemoryUserRoleDataSource(store),
-      );
-      final rolePermissionRepo = DataRolePermissionRepository(
-        InMemoryRolePermissionDataSource(store),
-      );
+      final permissionRepo = InMemoryPermissionDataSource(store);
+      final roleRepo = InMemoryRoleDataSource(store);
+      final userPermissionRepo = InMemoryUserPermissionDataSource(store);
+      final userRoleRepo = InMemoryUserRoleDataSource(store);
+      final rolePermissionRepo = InMemoryRolePermissionDataSource(store);
 
       createPermission = CreatePermissionUseCase(permissionRepo);
       createRole = CreateRoleUseCase(roleRepo);

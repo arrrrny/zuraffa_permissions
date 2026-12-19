@@ -1,4 +1,4 @@
-import '../../../domain/entities/permission_scope/permission_scope.dart';
+import '../../domain/entities/permission_scope/permission_scope.dart';
 
 /// Built-in permission scopes (FR-003): the eleven every app touches,
 /// instantiable with zero configuration.

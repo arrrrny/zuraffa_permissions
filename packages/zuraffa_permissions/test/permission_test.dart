@@ -297,9 +297,9 @@ void main() {
           ),
       );
 
-      expect(service.scopes, hasLength(12));
+      expect(service.scopes(context).valueOrNull, hasLength(12));
       expect(
-        service.scopes.map((scope) => scope.id),
+        service.scopes(context).valueOrNull!.map((scope) => scope.id),
         containsAll(<String>['nfc', kBiometrics]),
       );
     });
@@ -317,7 +317,7 @@ void main() {
           (await service.check(kMicrophone, context)).valueOrNull,
           PermissionStatus.undetermined,
         );
-        expect(service.scopes, hasLength(11));
+        expect(service.scopes(context).valueOrNull, hasLength(11));
       },
     );
 

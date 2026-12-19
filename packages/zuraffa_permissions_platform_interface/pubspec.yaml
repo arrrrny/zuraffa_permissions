@@ -1,28 +1,20 @@
 name: zuraffa_permissions_platform_interface
 description: >-
-  The platform interface contract for zuraffa_permissions: the
-  MethodChannel protocol and the PermissionPort bridge platform
-  implementations conform to.
+  The platform interface contract for zuraffa_permissions: the pure-Dart
+  PermissionPort protocol platform implementations conform to.
 version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.11.0
-  flutter: ">=3.41.0"
 
 dependencies:
-  flutter:
-    sdk: flutter
   zuraffa_core:
     version: ^8.0.0-dev.45
-  plugin_platform_interface: ^2.1.8
-  zuraffa_permissions:
-    version: ^8.0.0-dev.47
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^6.0.0
+  lints: ^6.0.0
+  test: ^1.24.0
 
 topics:
   - permissions

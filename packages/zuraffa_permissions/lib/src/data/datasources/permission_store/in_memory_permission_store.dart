@@ -6,11 +6,11 @@ import '../../../domain/entities/role_permission/role_permission.dart';
 import '../../../domain/entities/user_permission/user_permission.dart';
 import '../../../domain/entities/user_role/user_role.dart';
 import '../../../domain/query/entity_query.dart';
-import '../permission/permission_datasource.dart';
-import '../role/role_datasource.dart';
-import '../role_permission/role_permission_datasource.dart';
-import '../user_permission/user_permission_datasource.dart';
-import '../user_role/user_role_datasource.dart';
+import '../../../domain/repositories/permission_repository.dart';
+import '../../../domain/repositories/role_permission_repository.dart';
+import '../../../domain/repositories/role_repository.dart';
+import '../../../domain/repositories/user_permission_repository.dart';
+import '../../../domain/repositories/user_role_repository.dart';
 
 /// Pure-Dart in-memory permission store (FR-002): the shared state
 /// behind the five in-memory datasource adapters, so the whole access
@@ -102,8 +102,8 @@ class InMemoryStoreOps {
   }
 }
 
-/// In-memory [PermissionDataSource]: permissions keyed by id.
-class InMemoryPermissionDataSource implements PermissionDataSource {
+/// In-memory [PermissionRepository]: permissions keyed by id.
+class InMemoryPermissionDataSource implements PermissionRepository {
   InMemoryPermissionDataSource(this.store);
 
   final InMemoryPermissionStore store;
@@ -150,8 +150,8 @@ class InMemoryPermissionDataSource implements PermissionDataSource {
   }
 }
 
-/// In-memory [RoleDataSource]: roles keyed by id.
-class InMemoryRoleDataSource implements RoleDataSource {
+/// In-memory [RoleRepository]: roles keyed by id.
+class InMemoryRoleDataSource implements RoleRepository {
   InMemoryRoleDataSource(this.store);
 
   final InMemoryPermissionStore store;
@@ -195,9 +195,9 @@ class InMemoryRoleDataSource implements RoleDataSource {
   }
 }
 
-/// In-memory [UserPermissionDataSource]: direct user grants keyed by
+/// In-memory [UserPermissionRepository]: direct user grants keyed by
 /// the (userId, permissionId) pair.
-class InMemoryUserPermissionDataSource implements UserPermissionDataSource {
+class InMemoryUserPermissionDataSource implements UserPermissionRepository {
   InMemoryUserPermissionDataSource(this.store);
 
   final InMemoryPermissionStore store;
@@ -268,9 +268,9 @@ class InMemoryUserPermissionDataSource implements UserPermissionDataSource {
   }
 }
 
-/// In-memory [UserRoleDataSource]: role assignments keyed by the
+/// In-memory [UserRoleRepository]: role assignments keyed by the
 /// (userId, roleId) pair.
-class InMemoryUserRoleDataSource implements UserRoleDataSource {
+class InMemoryUserRoleDataSource implements UserRoleRepository {
   InMemoryUserRoleDataSource(this.store);
 
   final InMemoryPermissionStore store;
@@ -339,9 +339,9 @@ class InMemoryUserRoleDataSource implements UserRoleDataSource {
   }
 }
 
-/// In-memory [RolePermissionDataSource]: role → permission membership
+/// In-memory [RolePermissionRepository]: role → permission membership
 /// keyed by the (roleId, permissionId) pair.
-class InMemoryRolePermissionDataSource implements RolePermissionDataSource {
+class InMemoryRolePermissionDataSource implements RolePermissionRepository {
   InMemoryRolePermissionDataSource(this.store);
 
   final InMemoryPermissionStore store;

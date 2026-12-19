@@ -35,6 +35,17 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
+  # The federated blueprint gate (ZFA019): the manifest contract
+  # (endorsements, family lockstep, kernel-only platform interface, api
+  # goldens, conformance suite) plus the workspace operations across every
+  # package. The caller is SHA-pinned: a tag is mutable, a SHA is not.
+  federated:
+    name: federated plugin gate (zuraffa_ci)
+    # v1.4.0
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@ba8f16f102faf6d387cc3796a2cd63a01570e3f4
+    with:
+      test-concurrency: 2
+
   fleet-parity:
     name: fleet parity (versions + family constraints + README install guide)
     runs-on: ubuntu-latest
@@ -74,13 +85,47 @@ jobs:
         run: dart analyze --fatal-infos
 
       - name: manifest
-        run: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
+        run: dart run zuraffa_ci:zci manifest-check --profile federated-plugin
+
+      # The proof chain is the v8 gate: boundary hygiene per package plus the
+      # federated blueprint (ZFA019) over the workspace.
+      - name: zfa proof check
+        run: |
+          dart pub global activate zuraffa_codegen
+          dart pub global run zuraffa_codegen:zfa proof check
+
+      # TDD evidence on the branch: a PR touching lib/ records its red-green
+      # cycles, or carries an explicit test-after waiver in its body.
+      - name: zfa tdd verify (branch)
+        run: |
+          dart pub global run zuraffa_codegen:zfa tdd verify --branch --base "origin/${{ github.base_ref }}"
 
       - name: API golden
         run: dart run tool/api_summary.dart --check
 
       - name: mutation gate (100%)
         run: dart run zuraffa_mutation_gate:zmutation_gate --run mutation-scope.xml
+
+  # The coverage floor is the ubuntu-latest measurement, recorded per OS in
+  # .github/coverage-floor.txt: Linux (this runner) is 73 from a 73.66%
+  # measurement; a floor is a minimum, never the measured value re-rounded up.
+  coverage:
+    name: coverage floor (app package)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          cache: true
+      - name: pub get (workspace root)
+        run: flutter pub get
+      - name: coverage floor
+        working-directory: packages/zuraffa_permissions
+        run: >
+          dart run zuraffa_ci:zci coverage
+          --sdk dart --test-concurrency 2
+          --floor-file ../../.github/coverage-floor.txt
 
   member:
     name: ${{ matrix.member }} (${{ matrix.tool }})

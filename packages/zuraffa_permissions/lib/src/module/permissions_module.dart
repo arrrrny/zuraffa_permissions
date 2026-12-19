@@ -1,19 +1,7 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../data/datasources/permission/permission_datasource.dart';
-import '../data/datasources/permission_scope/permission_scope_datasource.dart';
 import '../data/datasources/permission_scope/permission_scope_remote_datasource.dart';
 import '../data/datasources/permission_store/in_memory_permission_store.dart';
-import '../data/datasources/role/role_datasource.dart';
-import '../data/datasources/role_permission/role_permission_datasource.dart';
-import '../data/datasources/user_permission/user_permission_datasource.dart';
-import '../data/datasources/user_role/user_role_datasource.dart';
-import '../data/repositories/data_permission_repository.dart';
-import '../data/repositories/data_permission_scope_repository.dart';
-import '../data/repositories/data_role_permission_repository.dart';
-import '../data/repositories/data_role_repository.dart';
-import '../data/repositories/data_user_permission_repository.dart';
-import '../data/repositories/data_user_role_repository.dart';
 import '../domain/entities/permission/permission.dart';
 import '../domain/entities/permission_scope/permission_scope.dart';
 import '../domain/entities/role/role.dart';
@@ -97,27 +85,12 @@ class PermissionsModule extends ZfaModule {
     final store = _store ?? InMemoryPermissionStore();
     _store = store;
 
-    final PermissionDataSource permissionDataSource =
-        InMemoryPermissionDataSource(store);
-    final PermissionScopeDataSource permissionScopeDataSource =
-        PermissionScopeRemoteDataSource();
-    final RoleDataSource roleDataSource = InMemoryRoleDataSource(store);
-    final RolePermissionDataSource rolePermissionDataSource =
-        InMemoryRolePermissionDataSource(store);
-    final UserPermissionDataSource userPermissionDataSource =
-        InMemoryUserPermissionDataSource(store);
-    final UserRoleDataSource userRoleDataSource = InMemoryUserRoleDataSource(
-      store,
-    );
-
-    _permissions = DataPermissionRepository(permissionDataSource);
-    _permissionScopes = DataPermissionScopeRepository(
-      permissionScopeDataSource,
-    );
-    _roles = DataRoleRepository(roleDataSource);
-    _rolePermissions = DataRolePermissionRepository(rolePermissionDataSource);
-    _userPermissions = DataUserPermissionRepository(userPermissionDataSource);
-    _userRoles = DataUserRoleRepository(userRoleDataSource);
+    _permissions = InMemoryPermissionDataSource(store);
+    _permissionScopes = PermissionScopeRemoteDataSource();
+    _roles = InMemoryRoleDataSource(store);
+    _rolePermissions = InMemoryRolePermissionDataSource(store);
+    _userPermissions = InMemoryUserPermissionDataSource(store);
+    _userRoles = InMemoryUserRoleDataSource(store);
 
     _service = PermissionService(port: _port, registry: _registry);
     _started = true;
@@ -169,37 +142,25 @@ class PermissionsModule extends ZfaModule {
 
   PermissionRepository get permissions =>
       _permissions ??
-      DataPermissionRepository(
-        InMemoryPermissionDataSource(_store ??= InMemoryPermissionStore()),
-      );
+      InMemoryPermissionDataSource(_store ??= InMemoryPermissionStore());
 
   PermissionScopeRepository get permissionScopes =>
-      _permissionScopes ??
-      DataPermissionScopeRepository(PermissionScopeRemoteDataSource());
+      _permissionScopes ?? PermissionScopeRemoteDataSource();
 
   RoleRepository get roles =>
-      _roles ??
-      DataRoleRepository(
-        InMemoryRoleDataSource(_store ??= InMemoryPermissionStore()),
-      );
+      _roles ?? InMemoryRoleDataSource(_store ??= InMemoryPermissionStore());
 
   RolePermissionRepository get rolePermissions =>
       _rolePermissions ??
-      DataRolePermissionRepository(
-        InMemoryRolePermissionDataSource(_store ??= InMemoryPermissionStore()),
-      );
+      InMemoryRolePermissionDataSource(_store ??= InMemoryPermissionStore());
 
   UserPermissionRepository get userPermissions =>
       _userPermissions ??
-      DataUserPermissionRepository(
-        InMemoryUserPermissionDataSource(_store ??= InMemoryPermissionStore()),
-      );
+      InMemoryUserPermissionDataSource(_store ??= InMemoryPermissionStore());
 
   UserRoleRepository get userRoles =>
       _userRoles ??
-      DataUserRoleRepository(
-        InMemoryUserRoleDataSource(_store ??= InMemoryPermissionStore()),
-      );
+      InMemoryUserRoleDataSource(_store ??= InMemoryPermissionStore());
 
   CheckPermissionUseCase get checkPermission =>
       CheckPermissionUseCase(userPermissions, userRoles, rolePermissions);

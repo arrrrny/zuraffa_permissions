@@ -1,0 +1,28 @@
+name: Mutation gate
+
+# The one mutation gate, callable from every Zuraffa repo. This caller is
+# SHA-pinned (a tag is mutable, a SHA is not) and runs the diff slice of a PR:
+# only the sources the change touches are swept, discovered automatically
+# across the federated workspace.
+#
+#   mode: diff          the PR slice (changed-only)
+#   auto-scope: true    discover hand-written sources instead of a manifest
+#   auto-workspace:     discover the federated packages under packages/ too
+#
+# The caller's repository declares mutation_test and zuraffa_mutation_gate in
+# its dev_dependencies.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: mutation gate (diff)
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@b7f1d1c9099a55c4a6588b513f94234a301bead7
+    with:
+      mode: diff
+      auto-scope: true
+      auto-workspace: true

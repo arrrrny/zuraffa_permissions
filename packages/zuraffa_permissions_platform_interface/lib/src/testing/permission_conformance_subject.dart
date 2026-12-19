@@ -1,24 +1,31 @@
-import 'package:flutter/services.dart';
 import 'package:zuraffa_core/testing.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_permissions/zuraffa_permissions.dart';
-
-import '../method_channel_permission_adapter.dart';
 
 /// The reusable [ZfaPlatformConformanceSubject] for an OS implementation of
 /// zuraffa_permissions (arrrrny/zuraffa_core#362).
 ///
-/// An `_android` / `_ios` / `_macos` package supplies only its `registerWith`
-/// entrypoint and its name; the rest of the contract (which port the
-/// registration must bind, which errors the taxonomy must classify, what
-/// counts as a live resource) is the family's, so it lives here once:
+/// An `_android` / `_ios` / `_macos` package supplies its `registerWith`
+/// entrypoint, the port it binds, the call under test and its own native
+/// error shapes; the rest of the contract (which context the suite uses,
+/// which module it starts and stops, what counts as a live resource) is the
+/// family's, so it lives here once:
 ///
 /// ```dart
 /// ZfaPlatformConformanceSuite(
 ///   harness: harness,
 ///   subject: PermissionPlatformConformanceSubject(
 ///     name: 'zuraffa_permissions_android',
+///     module: PermissionsModule(),
 ///     register: ZuraffaPermissionsAndroid.registerWith,
+///     boundPort: () => permissionPlatformPorts.port,
+///     invoke: (context) async => (await MethodChannelPermissionAdapter()
+///         .check('camera', context)).map<Object?>((status) => status),
+///     platformErrors: {
+///       PlatformException(code: 'channel-error'): zfaPlatformChannelErrorCode,
+///       MissingPluginException('no implementation'):
+///           zfaPlatformMissingPluginCode,
+///     },
+///     liveResourceCount: () => registeredPlatformPort == null ? 0 : 1,
 ///   ),
 /// ).run();
 /// ```
@@ -26,19 +33,32 @@ class PermissionPlatformConformanceSubject
     implements ZfaPlatformConformanceSubject {
   PermissionPlatformConformanceSubject({
     required this.name,
+    required this.module,
     required void Function() register,
-    ZfaModule? module,
+    required ZfaPlatformPort? Function() boundPort,
+    required Future<Result<Object?, AppFailure>> Function(ZfaContext context)
+    invoke,
+    required this.platformErrors,
+    required int Function() liveResourceCount,
   }) : _register = register,
-       _module = module ?? PermissionsModule();
+       _boundPort = boundPort,
+       _invoke = invoke,
+       _liveResourceCount = liveResourceCount;
 
   @override
   final String name;
 
-  final void Function() _register;
-  final ZfaModule _module;
+  @override
+  final ZfaModule module;
 
   @override
-  ZfaModule get module => _module;
+  final Map<Object, String> platformErrors;
+
+  final void Function() _register;
+  final ZfaPlatformPort? Function() _boundPort;
+  final Future<Result<Object?, AppFailure>> Function(ZfaContext context)
+  _invoke;
+  final int Function() _liveResourceCount;
 
   @override
   ZfaContext liveContext() => ZfaContext.root();
@@ -48,29 +68,15 @@ class PermissionPlatformConformanceSubject
       ZfaContext.root(cancellation: CancellationToken()..cancel('conformance'));
 
   @override
-  Future<Result<Object?, AppFailure>> invoke(ZfaContext context) async {
-    final adapter = MethodChannelPermissionAdapter();
-    return (await adapter.check(
-      'camera',
-      context,
-    )).map<Object?>((status) => status);
-  }
-
-  @override
-  Map<Object, String> get platformErrors => <Object, String>{
-    PlatformException(code: 'channel-error'): zfaPlatformChannelErrorCode,
-    MissingPluginException('no implementation'): zfaPlatformMissingPluginCode,
-  };
+  Future<Result<Object?, AppFailure>> invoke(ZfaContext context) =>
+      _invoke(context);
 
   @override
   ZfaPlatformPort? registerWith() {
     _register();
-    return permissionPlatformPorts.port;
+    return _boundPort();
   }
 
-  /// The registered platform port is the family's one live resource: the
-  /// registry drops it on release (`PermissionsModule.stop()`), and this
-  /// probe reads that state without creating a port.
   @override
-  int get liveResourceCount => registeredPlatformPort == null ? 0 : 1;
+  int get liveResourceCount => _liveResourceCount();
 }

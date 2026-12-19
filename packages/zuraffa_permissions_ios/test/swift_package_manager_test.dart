@@ -36,8 +36,11 @@ void main() {
   });
 
   test('native sources live in the SPM source layout', () {
-    expect(File(pluginSource).existsSync(), isTrue,
-        reason: 'expected $pluginSource to exist');
+    expect(
+      File(pluginSource).existsSync(),
+      isTrue,
+      reason: 'expected $pluginSource to exist',
+    );
   });
 
   test('legacy CocoaPods Classes/ layout is gone', () {

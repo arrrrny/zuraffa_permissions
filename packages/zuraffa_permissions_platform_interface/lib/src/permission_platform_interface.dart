@@ -1,6 +1,6 @@
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
-/// The string statuses exchanged over the MethodChannel (stable wire
+/// The string statuses exchanged over the platform channel (stable wire
 /// vocabulary — the typed enum lives in the app-facing package).
 abstract final class PermissionWireStatus {
   static const granted = 'granted';
@@ -15,17 +15,27 @@ abstract final class PermissionWireStatus {
 /// implements: check/request permissions by scope id, open the OS
 /// settings page.
 ///
-/// The channel protocol (method → arguments → result):
+/// The channel protocol (method → arguments → result), implemented by each
+/// platform package's MethodChannel client:
 /// - `checkPermissions` → `[List<String> scopes]` →
 ///   `Map<Object?, Object?>` scope → wire status string.
 /// - `requestPermissions` → `[List<String> scopes]` →
 ///   `Map<Object?, Object?>` scope → wire status string.
 /// - `openSettings` → none → `bool`.
-abstract class ZuraffaPermissionsPlatform extends PlatformInterface {
+///
+/// The contract itself stays pure Dart (`zuraffa_core` only): the Flutter
+/// MethodChannel half lives in the platform implementation packages, so an
+/// app that never loads one still resolves this interface.
+abstract class ZuraffaPermissionsPlatform implements ZfaPlatformPort {
   /// Constructs a platform interface.
-  ZuraffaPermissionsPlatform() : super(token: _token);
+  ZuraffaPermissionsPlatform() : _token = _familyToken;
 
-  static final Object _token = Object();
+  /// The family token every subclass inherits: assigning [instance] verifies
+  /// the candidate was constructed through this base class, so a lookalike
+  /// object cannot replace the contract.
+  static final Object _familyToken = Object();
+
+  final Object _token;
 
   static ZuraffaPermissionsPlatform _instance =
       DefaultZuraffaPermissionsPlatform();
@@ -36,8 +46,20 @@ abstract class ZuraffaPermissionsPlatform extends PlatformInterface {
 
   /// Platform packages set this to their native implementation.
   static set instance(ZuraffaPermissionsPlatform value) {
-    PlatformInterface.verifyToken(value, _token);
+    verifyToken(value);
     _instance = value;
+  }
+
+  /// Verifies [value] extends this interface through its token-holding base
+  /// constructor; throws an [AssertionError] otherwise.
+  static void verifyToken(Object? value) {
+    if (value is! ZuraffaPermissionsPlatform ||
+        !identical(value._token, _familyToken)) {
+      throw AssertionError(
+        '$value is not a ZuraffaPermissionsPlatform constructed through '
+        'its base class.',
+      );
+    }
   }
 
   /// Returns the current status for every scope (wire status strings,
@@ -54,6 +76,7 @@ abstract class ZuraffaPermissionsPlatform extends PlatformInterface {
 
   /// Releases every native resource this implementation holds (channel
   /// handlers, subscriptions, native handles). Idempotent, never throws.
+  @override
   Future<void> dispose() async {}
 }
 
