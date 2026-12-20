@@ -17,7 +17,7 @@ dependencies:
     version: ^8.0.0-dev.45
   plugin_platform_interface: ^2.1.8
   zuraffa_permissions:
-    version: ^8.0.0-dev.47
+    version: ^8.0.0-dev.51
 
 dev_dependencies:
   flutter_test:
