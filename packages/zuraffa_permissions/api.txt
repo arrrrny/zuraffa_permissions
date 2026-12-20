@@ -97,7 +97,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     request (method: Future<Result<PermissionRequestResult, AppFailure>> Function(String, ZfaContext))
     setPromptOutcome (method: void Function(String, PermissionStatus))
     setStatus (method: void Function(String, PermissionStatus))
-  InMemoryPermissionDataSource (class extends Object implements PermissionDataSource):
+  InMemoryPermissionDataSource (class extends Object implements PermissionRepository):
     new (constructor: InMemoryPermissionDataSource Function(InMemoryPermissionStore))
     store (getter: InMemoryPermissionStore)
     create (method: Future<Result<Permission, AppFailure>> Function(Permission, ZfaContext))
@@ -111,13 +111,13 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     userPermissions (getter: Map<String, UserPermission>)
     userRoles (getter: Map<String, UserRole>)
     clear (method: void Function())
-  InMemoryRoleDataSource (class extends Object implements RoleDataSource):
+  InMemoryRoleDataSource (class extends Object implements RoleRepository):
     new (constructor: InMemoryRoleDataSource Function(InMemoryPermissionStore))
     store (getter: InMemoryPermissionStore)
     create (method: Future<Result<Role, AppFailure>> Function(Role, ZfaContext))
     get (method: Future<Result<Role, AppFailure>> Function(EntityQuery, ZfaContext))
     getList (method: Future<Result<List<Role>, AppFailure>> Function(EntityQuery, ZfaContext))
-  InMemoryRolePermissionDataSource (class extends Object implements RolePermissionDataSource):
+  InMemoryRolePermissionDataSource (class extends Object implements RolePermissionRepository):
     new (constructor: InMemoryRolePermissionDataSource Function(InMemoryPermissionStore))
     store (getter: InMemoryPermissionStore)
     create (method: Future<Result<RolePermission, AppFailure>> Function(RolePermission, ZfaContext))
@@ -132,14 +132,14 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     notFound (static method: AppFailure Function(String))
     require (static method: Result<String, AppFailure> Function(EntityQuery, String))
     new (constructor: InMemoryStoreOps Function())
-  InMemoryUserPermissionDataSource (class extends Object implements UserPermissionDataSource):
+  InMemoryUserPermissionDataSource (class extends Object implements UserPermissionRepository):
     new (constructor: InMemoryUserPermissionDataSource Function(InMemoryPermissionStore))
     store (getter: InMemoryPermissionStore)
     create (method: Future<Result<UserPermission, AppFailure>> Function(UserPermission, ZfaContext))
     delete (method: Future<Result<void, AppFailure>> Function(EntityQuery, ZfaContext))
     get (method: Future<Result<UserPermission, AppFailure>> Function(EntityQuery, ZfaContext))
     getList (method: Future<Result<List<UserPermission>, AppFailure>> Function(EntityQuery, ZfaContext))
-  InMemoryUserRoleDataSource (class extends Object implements UserRoleDataSource):
+  InMemoryUserRoleDataSource (class extends Object implements UserRoleRepository):
     new (constructor: InMemoryUserRoleDataSource Function(InMemoryPermissionStore))
     store (getter: InMemoryPermissionStore)
     create (method: Future<Result<UserRole, AppFailure>> Function(UserRole, ZfaContext))
@@ -152,6 +152,13 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
   ListUserPermissionsUseCase (class extends Object):
     new (constructor: ListUserPermissionsUseCase Function(UserPermissionRepository, UserRoleRepository, RolePermissionRepository, PermissionRepository))
     execute (method: Future<Result<List<Permission>, AppFailure>> Function(ListUserPermissionsParams, ZfaContext))
+  MethodChannelPermissionAdapter (class extends Object implements PermissionPort):
+    new (constructor: MethodChannelPermissionAdapter Function({ZuraffaPermissionsPlatform? platform}))
+    platform (getter: ZuraffaPermissionsPlatform)
+    check (method: Future<Result<PermissionStatus, AppFailure>> Function(String, ZfaContext))
+    dispose (method: Future<void> Function())
+    openSettings (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    request (method: Future<Result<PermissionRequestResult, AppFailure>> Function(String, ZfaContext))
   Permission (class extends Object implements ZorphyEntityBase<String>, ZorphyBoundedWireEncodable, final):
     descriptionPointer (static const getter: String = '/description')
     descriptor (static const getter: ZorphySingleKeyDescriptor<Permission>)
@@ -333,10 +340,10 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     new (constructor: PermissionService Function({PermissionPort? port, PermissionScopeRegistry? registry}))
     port (getter: PermissionPort)
     registry (getter: PermissionScopeRegistry)
-    scopes (getter: Iterable<PermissionScope>)
     check (method: Future<Result<PermissionStatus, AppFailure>> Function(String, ZfaContext))
     openSettings (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
     request (method: Future<Result<PermissionRequestResult, AppFailure>> Function(String, ZfaContext))
+    scopes (method: Result<List<PermissionScope>, AppFailure> Function(ZfaContext))
   PermissionStatus (enum):
     denied (enum constant: PermissionStatus)
     granted (enum constant: PermissionStatus)
@@ -663,16 +670,6 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
   RolePermissionKey (type alias for ({String permissionId, String roleId}))
   UserPermissionKey (type alias for ({String permissionId, String userId}))
   UserRoleKey (type alias for ({String roleId, String userId}))
-package:zuraffa_permissions/src/data/datasources/permission/permission_datasource.dart:
-  PermissionDataSource (non-public)
-package:zuraffa_permissions/src/data/datasources/role/role_datasource.dart:
-  RoleDataSource (non-public)
-package:zuraffa_permissions/src/data/datasources/role_permission/role_permission_datasource.dart:
-  RolePermissionDataSource (non-public)
-package:zuraffa_permissions/src/data/datasources/user_permission/user_permission_datasource.dart:
-  UserPermissionDataSource (non-public)
-package:zuraffa_permissions/src/data/datasources/user_role/user_role_datasource.dart:
-  UserRoleDataSource (non-public)
 package:zuraffa_permissions/src/domain/repositories/permission_scope_repository.dart:
   PermissionScopeRepository (non-public)
 package:zuraffa_permissions/src/domain/usecases/permission_scope/create_permission_scope_usecase.dart:
@@ -727,3 +724,5 @@ package:zuraffa_core/src/runtime/failure/result.dart ({version: ^8.0.0-dev.45}):
 package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart ({version: ^8.0.0-dev.45}):
   ZfaPlatformPort (referenced)
   ZfaPlatformPortRegistry (referenced)
+package:zuraffa_permissions_platform_interface/src/permission_platform_interface.dart ({version: ^8.0.0-dev.51}):
+  ZuraffaPermissionsPlatform (referenced)

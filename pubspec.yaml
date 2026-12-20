@@ -9,6 +9,9 @@ environment:
 
 workspace:
   - packages/zuraffa_permissions
+  # The example consumes the family's public API, so it resolves the
+  # workspace (head) instead of the last published dev version.
+  - packages/zuraffa_permissions/example
   - packages/zuraffa_permissions_platform_interface
   - packages/zuraffa_permissions_android
   - packages/zuraffa_permissions_ios

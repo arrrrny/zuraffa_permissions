@@ -1,5 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_core/testing.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_android/zuraffa_permissions_android.dart';
 import 'package:zuraffa_permissions_platform_interface/testing.dart';
 
@@ -22,7 +25,19 @@ void main() {
     harness: harness,
     subject: PermissionPlatformConformanceSubject(
       name: 'zuraffa_permissions_android',
+      module: PermissionsModule(),
       register: ZuraffaPermissionsAndroid.registerWith,
+      boundPort: () => permissionPlatformPorts.port,
+      invoke: (context) async => (await MethodChannelPermissionAdapter().check(
+        'camera',
+        context,
+      )).map<Object?>((status) => status),
+      platformErrors: <Object, String>{
+        PlatformException(code: 'channel-error'): zfaPlatformChannelErrorCode,
+        MissingPluginException('no implementation'):
+            zfaPlatformMissingPluginCode,
+      },
+      liveResourceCount: () => registeredPlatformPort == null ? 0 : 1,
     ),
   ).run();
 }

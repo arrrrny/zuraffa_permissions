@@ -37,7 +37,8 @@ class _LivePermissionPanelState extends State<LivePermissionPanel> {
 
   Future<void> _checkAll() async {
     final statuses = <String, PermissionStatus>{};
-    for (final scope in _service.scopes) {
+    for (final scope
+        in _service.scopes(_context).valueOrNull ?? const <PermissionScope>[]) {
       final result = await _service.check(scope.id, _context);
       statuses[scope.id] = result.valueOrNull ?? PermissionStatus.undetermined;
     }
@@ -86,7 +87,8 @@ class _LivePermissionPanelState extends State<LivePermissionPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final scopes = _service.scopes.toList();
+    final scopes =
+        _service.scopes(_context).valueOrNull ?? const <PermissionScope>[];
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [

@@ -71,7 +71,7 @@ for pubspec in packages/*/pubspec.yaml; do
         || fail "$pubspec constrains zuraffa_core at '${version:-none}', expected $CORE_VERSION — the family resolves one kernel in lockstep"
 done
 
-for member in zuraffa_permissions_platform_interface zuraffa_permissions_android zuraffa_permissions_ios zuraffa_permissions_macos; do
+for member in zuraffa_permissions_android zuraffa_permissions_ios zuraffa_permissions_macos; do
     check_pub_dev_dep "packages/$member/pubspec.yaml" zuraffa_permissions
 done
 

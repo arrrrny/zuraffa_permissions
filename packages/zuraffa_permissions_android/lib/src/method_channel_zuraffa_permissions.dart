@@ -1,11 +1,9 @@
 import 'package:flutter/services.dart';
-
-import 'permission_platform_interface.dart';
+import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart';
 
 /// The MethodChannel client half: what the native Kotlin/Swift plugins
-/// implement. Platform packages typically re-export this as their
-/// registration target so the channel name and protocol stay identical
-/// across platforms.
+/// implement. Platform packages re-export this as their registration target
+/// so the channel name and protocol stay identical across platforms.
 class MethodChannelZuraffaPermissions extends ZuraffaPermissionsPlatform {
   /// The shared channel — every platform package registers the same
   /// name (`zuraffa_permissions`).

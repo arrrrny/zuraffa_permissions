@@ -1,0 +1,56 @@
+environment:
+  sdk: ^3.11.0
+package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart:
+  DefaultZuraffaPermissionsPlatform (class extends ZuraffaPermissionsPlatform):
+    new (constructor: DefaultZuraffaPermissionsPlatform Function())
+    checkPermissions (method: Future<Map<String, String>> Function(List<String>))
+    openSettings (method: Future<bool> Function())
+    requestPermissions (method: Future<Map<String, String>> Function(List<String>))
+  PermissionWireStatus (class extends Object, abstract, final):
+    denied (static const getter: String = 'denied')
+    granted (static const getter: String = 'granted')
+    limited (static const getter: String = 'limited')
+    permanentlyDenied (static const getter: String = 'permanentlyDenied')
+    restricted (static const getter: String = 'restricted')
+    undetermined (static const getter: String = 'undetermined')
+  ZuraffaPermissionsPlatform (class extends Object implements ZfaPlatformPort, abstract):
+    instance (static getter: ZuraffaPermissionsPlatform)
+    instance= (static setter: ZuraffaPermissionsPlatform)
+    verifyToken (static method: void Function(Object?))
+    new (constructor: ZuraffaPermissionsPlatform Function())
+    checkPermissions (method: Future<Map<String, String>> Function(List<String>))
+    dispose (method: Future<void> Function())
+    openSettings (method: Future<bool> Function())
+    requestPermissions (method: Future<Map<String, String>> Function(List<String>))
+package:zuraffa_permissions_platform_interface/testing.dart:
+  PermissionPlatformConformanceSubject (class extends Object implements ZfaPlatformConformanceSubject):
+    new (constructor: PermissionPlatformConformanceSubject Function({required ZfaPlatformPort? Function() boundPort, required Future<Result<Object?, AppFailure>> Function(ZfaContext) invoke, required int Function() liveResourceCount, required ZfaModule module, required String name, required Map<Object, String> platformErrors, required void Function() register}))
+    liveResourceCount (getter: int)
+    module (getter: ZfaModule)
+    name (getter: String)
+    platformErrors (getter: Map<Object, String>)
+    cancelledContext (method: ZfaContext Function())
+    invoke (method: Future<Result<Object?, AppFailure>> Function(ZfaContext))
+    liveContext (method: ZfaContext Function())
+    registerWith (method: ZfaPlatformPort? Function())
+dart:async:
+  Future (referenced)
+dart:core:
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  String (referenced)
+  bool (referenced)
+  int (referenced)
+package:zuraffa_core/src/durable/module/zfa_module.dart ({version: ^8.0.0-dev.45}):
+  ZfaModule (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart ({version: ^8.0.0-dev.45}):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart ({version: ^8.0.0-dev.45}):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart ({version: ^8.0.0-dev.45}):
+  Result (referenced)
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart ({version: ^8.0.0-dev.45}):
+  ZfaPlatformPort (referenced)
+package:zuraffa_core/src/testing/platform_conformance_suite.dart ({version: ^8.0.0-dev.45}):
+  ZfaPlatformConformanceSubject (referenced)

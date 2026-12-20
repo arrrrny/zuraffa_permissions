@@ -16,10 +16,15 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 8.0.0-dev.47
+version: 8.0.0-dev.51
 
 environment:
   sdk: ^3.13.1
+
+# The example is a member of the family workspace (root pubspec.yaml): its
+# zuraffa_permissions_* dependencies resolve the local packages, so it
+# always exercises the head API.
+resolution: workspace
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions

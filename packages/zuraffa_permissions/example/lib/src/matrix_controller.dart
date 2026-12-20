@@ -69,7 +69,8 @@ class MatrixController extends ChangeNotifier {
   final List<FlowEvent> events = [];
 
   /// All registered scopes (built-ins plus customs), in registration order.
-  List<PermissionScope> get scopes => service.scopes.toList();
+  List<PermissionScope> get scopes =>
+      service.scopes(context).valueOrNull ?? const <PermissionScope>[];
 
   /// The current status of [scopeId]; `undetermined` until observed.
   PermissionStatus statusOf(String scopeId) =>

@@ -2,14 +2,14 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/permission_scope/permission_scope.dart';
 import '../../../domain/query/entity_query.dart';
-import 'permission_scope_datasource.dart';
+import '../../../domain/repositories/permission_scope_repository.dart';
 
 /// The remote persistence seam for [PermissionScope] entities.
 ///
 /// This package ships the pure-Dart in-memory store; a host app supplies a
 /// backed implementation of the same contract. Until one is wired, every
 /// operation answers a typed `Err` instead of throwing.
-class PermissionScopeRemoteDataSource implements PermissionScopeDataSource {
+class PermissionScopeRemoteDataSource implements PermissionScopeRepository {
   @override
   Future<Result<PermissionScope, AppFailure>> get(
     EntityQuery query,

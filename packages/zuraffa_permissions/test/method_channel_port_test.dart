@@ -5,14 +5,13 @@
 //
 // Style follows the repo's TDD profile: group names carry the FR tag,
 // plain `expect`/matchers only, hand-rolled in-memory fakes (no mocking
-// library — the channel is mocked through flutter_test's canonical
-// TestDefaultBinaryMessengerBinding seam instead).
+// library and no Flutter import — the adapter is pure Dart, and the kernel
+// taxonomy classifies errors by runtime type name).
 library;
 
 import 'dart:async';
 
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart';
@@ -21,6 +20,26 @@ import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platf
 const kCameraScope = 'camera';
 const kPhotosScope = 'photos';
 const kMicrophoneScope = 'microphone';
+
+/// Error shapes carrying the exact runtime type names the kernel taxonomy
+/// classifies (the mapper matches by type name, so a pure-Dart double of the
+/// Flutter exception is the same input to it).
+class PlatformException {
+  const PlatformException({required this.code, this.message});
+  final String code;
+  final String? message;
+
+  @override
+  String toString() => message ?? 'PlatformException($code)';
+}
+
+class MissingPluginException {
+  const MissingPluginException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 /// Hand-rolled in-memory fake (the repo's only double pattern): a
 /// platform implementation with scripted replies, registered through the
@@ -82,260 +101,12 @@ class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
 }
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   final context = ZfaContext.root();
 
-  tearDown(() async {
+  tearDown(() {
     // Restore the shipped default instance so instance-mutating tests
     // never leak into their siblings.
     ZuraffaPermissionsPlatform.instance = DefaultZuraffaPermissionsPlatform();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          MethodChannelZuraffaPermissions.channel,
-          null,
-        );
-  });
-
-  group('wire vocabulary (FR-001)', () {
-    test(
-      'U1: PermissionWireStatus exposes exactly the six stable wire strings',
-      () {
-        final wires = <String>{
-          PermissionWireStatus.granted,
-          PermissionWireStatus.denied,
-          PermissionWireStatus.permanentlyDenied,
-          PermissionWireStatus.undetermined,
-          PermissionWireStatus.restricted,
-          PermissionWireStatus.limited,
-        };
-        expect(
-          wires,
-          hasLength(6),
-          reason: 'the vocabulary is exactly six strings',
-        );
-        expect(
-          wires,
-          equals(<String>{
-            'granted',
-            'denied',
-            'permanentlyDenied',
-            'undetermined',
-            'restricted',
-            'limited',
-          }),
-          reason: 'every wire string matches the documented channel vocabulary',
-        );
-      },
-    );
-  });
-
-  group('platform instance registry (FR-002)', () {
-    test(
-      'U2: instance defaults to the safe fallback before any registration',
-      () async {
-        // No assignment here: this test reads the shipped default directly
-        // (in the isolated single-test run the static is pristine, so a
-        // default that stops initializing is observed as a read failure).
-        expect(
-          ZuraffaPermissionsPlatform.instance,
-          isA<DefaultZuraffaPermissionsPlatform>(),
-          reason: 'no platform package registered — the safe fallback is live',
-        );
-        expect(
-          await ZuraffaPermissionsPlatform.instance.checkPermissions([
-            kCameraScope,
-          ]),
-          {kCameraScope: 'undetermined'},
-          reason: 'the default answers with the fallback semantics',
-        );
-      },
-    );
-
-    test(
-      'U3: assigning instance registers a custom implementation that reads observe',
-      () {
-        final scripted = _ScriptedPermissionsPlatform(
-          checkReply: {kCameraScope: 'granted'},
-        );
-        ZuraffaPermissionsPlatform.instance = scripted;
-        expect(
-          identical(ZuraffaPermissionsPlatform.instance, scripted),
-          isTrue,
-          reason: 'the registered implementation is the one reads observe',
-        );
-      },
-    );
-  });
-
-  group('default fallback semantics (FR-003)', () {
-    test(
-      'U4: checkPermissions reports every requested scope as undetermined',
-      () async {
-        final fallback = DefaultZuraffaPermissionsPlatform();
-        final statuses = await fallback.checkPermissions([
-          kCameraScope,
-          kPhotosScope,
-          kMicrophoneScope,
-        ]);
-        expect(
-          statuses,
-          {
-            kCameraScope: 'undetermined',
-            kPhotosScope: 'undetermined',
-            kMicrophoneScope: 'undetermined',
-          },
-          reason:
-              'the fallback cannot know real statuses — everything is undetermined',
-        );
-      },
-    );
-
-    test(
-      'U5: requestPermissions reports every requested scope as undetermined',
-      () async {
-        final fallback = DefaultZuraffaPermissionsPlatform();
-        final statuses = await fallback.requestPermissions([kCameraScope]);
-        expect(
-          statuses,
-          {kCameraScope: 'undetermined'},
-          reason: 'the fallback never prompts — requests resolve undetermined',
-        );
-      },
-    );
-
-    test(
-      'U6: openSettings returns false — the fallback cannot launch settings',
-      () async {
-        final fallback = DefaultZuraffaPermissionsPlatform();
-        expect(
-          await fallback.openSettings(),
-          isFalse,
-          reason: 'no platform package loaded — settings cannot be launched',
-        );
-      },
-    );
-  });
-
-  group('method-channel client (FR-004)', () {
-    test(
-      'U7: checkPermissions invokes the shared channel with the scope list and returns the statuses',
-      () async {
-        final invocations = <MethodCall>[];
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
-              call,
-            ) async {
-              invocations.add(call);
-              return {kCameraScope: 'granted'};
-            });
-        final client = MethodChannelZuraffaPermissions();
-
-        final statuses = await client.checkPermissions([
-          kCameraScope,
-          kPhotosScope,
-        ]);
-
-        expect(invocations, hasLength(1), reason: 'exactly one channel call');
-        expect(invocations.single.method, 'checkPermissions');
-        expect(invocations.single.arguments, [kCameraScope, kPhotosScope]);
-        expect(statuses, {kCameraScope: 'granted'});
-      },
-    );
-
-    test(
-      'U8: requestPermissions invokes method requestPermissions and returns the statuses',
-      () async {
-        final invocations = <MethodCall>[];
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
-              call,
-            ) async {
-              invocations.add(call);
-              return {kCameraScope: 'denied'};
-            });
-        final client = MethodChannelZuraffaPermissions();
-
-        final statuses = await client.requestPermissions([kCameraScope]);
-
-        expect(invocations, hasLength(1), reason: 'exactly one channel call');
-        expect(invocations.single.method, 'requestPermissions');
-        expect(invocations.single.arguments, [kCameraScope]);
-        expect(statuses, {kCameraScope: 'denied'});
-      },
-    );
-
-    test(
-      'U9: a null platform reply normalizes to an empty map — no crash',
-      () async {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(
-              MethodChannelZuraffaPermissions.channel,
-              (call) async => null,
-            );
-        final client = MethodChannelZuraffaPermissions();
-
-        final statuses = await client.checkPermissions([kCameraScope]);
-
-        expect(
-          statuses,
-          isEmpty,
-          reason:
-              'a null reply means no scopes reported — degrade, never throw',
-        );
-      },
-    );
-
-    test(
-      'U10: non-string keys and values are stringified onto Map<String, String>',
-      () async {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
-              call,
-            ) async {
-              return <Object?, Object?>{1: true};
-            });
-        final client = MethodChannelZuraffaPermissions();
-
-        final statuses = await client.checkPermissions([kCameraScope]);
-
-        expect(
-          statuses,
-          {'1': 'true'},
-          reason:
-              'the standard codec reply is Map<Object?, Object?> — normalization stringifies',
-        );
-        expect(
-          statuses[kCameraScope],
-          isNull,
-          reason: 'int key 1 is not the camera scope',
-        );
-      },
-    );
-
-    test(
-      'U11: openSettings returns the channel bool; null degrades to false',
-      () async {
-        final client = MethodChannelZuraffaPermissions();
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(
-              MethodChannelZuraffaPermissions.channel,
-              (call) async => call.method == 'openSettings',
-            );
-        expect(await client.openSettings(), isTrue);
-
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(
-              MethodChannelZuraffaPermissions.channel,
-              (call) async => null,
-            );
-        expect(
-          await client.openSettings(),
-          isFalse,
-          reason: 'a null verdict means settings were not launched',
-        );
-      },
-    );
   });
 
   group('adapter wire-to-enum bridge (FR-005, FR-006, FR-007)', () {
@@ -434,8 +205,6 @@ void main() {
     test(
       'U16: a constructor-supplied platform overrides the registered instance',
       () async {
-        // The registered instance would answer undetermined; the injected
-        // one answers granted — the injected seam must win.
         final adapter = MethodChannelPermissionAdapter(
           platform: _ScriptedPermissionsPlatform(
             checkReply: {kCameraScope: 'granted'},
@@ -468,11 +237,11 @@ void main() {
 
   group('adapter failure mapping (platform boundary)', () {
     test(
-      'U18: a PlatformException becomes a typed Err carrying the native code',
+      'U18: a channel error becomes a typed Err carrying the taxonomy code',
       () async {
         final adapter = MethodChannelPermissionAdapter(
           platform: _ScriptedPermissionsPlatform(
-            checkError: PlatformException(
+            checkError: const PlatformException(
               code: 'timeout',
               message: 'the dialog timed out',
             ),
@@ -481,42 +250,39 @@ void main() {
 
         final result = await adapter.check(kCameraScope, context);
 
-        expect(result.errorOrNull?.kind, 'timeout');
-        expect(result.errorOrNull?.code, 'timeout');
+        expect(result.errorOrNull?.kind, 'unexpected');
+        expect(result.errorOrNull?.code, zfaPlatformChannelErrorCode);
         expect(result.errorOrNull?.message, 'the dialog timed out');
       },
     );
 
-    test(
-      'U19: an unknown PlatformException code degrades to unexpected',
-      () async {
-        final adapter = MethodChannelPermissionAdapter(
-          platform: _ScriptedPermissionsPlatform(
-            requestError: PlatformException(
-              code: 'brandNewNativeCode',
-              message: 'not in the vocabulary',
-            ),
-          ),
-        );
-
-        final result = await adapter.request(kCameraScope, context);
-
-        expect(result.errorOrNull?.kind, 'unexpected');
-        expect(result.errorOrNull?.code, 'brandNewNativeCode');
-      },
-    );
-
-    test('U20: a MissingPluginException is mapped, never thrown raw', () async {
+    test('U19: any channel error code classifies the same way', () async {
       final adapter = MethodChannelPermissionAdapter(
         platform: _ScriptedPermissionsPlatform(
-          settingsError: MissingPluginException('no handler registered'),
+          requestError: const PlatformException(
+            code: 'brandNewNativeCode',
+            message: 'not in the vocabulary',
+          ),
+        ),
+      );
+
+      final result = await adapter.request(kCameraScope, context);
+
+      expect(result.errorOrNull?.kind, 'unexpected');
+      expect(result.errorOrNull?.code, zfaPlatformChannelErrorCode);
+    });
+
+    test('U20: a missing plugin is mapped, never thrown raw', () async {
+      final adapter = MethodChannelPermissionAdapter(
+        platform: _ScriptedPermissionsPlatform(
+          settingsError: const MissingPluginException('no handler registered'),
         ),
       );
 
       final result = await adapter.openSettings(context);
 
-      expect(result.errorOrNull?.kind, 'unexpected');
-      expect(result.errorOrNull?.code, 'missing_plugin');
+      expect(result.errorOrNull?.kind, 'not_found');
+      expect(result.errorOrNull?.code, zfaPlatformMissingPluginCode);
       expect(result.errorOrNull?.message, 'no handler registered');
     });
 
@@ -566,11 +332,7 @@ void main() {
 
       expect(result.errorOrNull, isA<CancelledFailure>());
       expect(result.errorOrNull?.message, 'caller cancelled');
-      expect(
-        platform.invocations,
-        0,
-        reason: 'a cancelled call never reaches the platform',
-      );
+      expect(platform.invocations, 0);
     });
 
     test(
@@ -583,11 +345,7 @@ void main() {
 
         expect(result.errorOrNull, isA<CancelledFailure>());
         expect(result.errorOrNull?.message, 'caller cancelled');
-        expect(
-          platform.invocations,
-          0,
-          reason: 'a cancelled call never reaches the platform',
-        );
+        expect(platform.invocations, 0);
       },
     );
 
@@ -605,8 +363,7 @@ void main() {
       final result = await pending;
 
       // Post-flight: the platform DID answer, but after the cancel, so the
-      // abort failure wins over the late value (the pre-flight-only probe
-      // this replaces answered Ok(undetermined)).
+      // abort failure wins over the late value.
       expect(platform.invocations, 1);
       expect(result.errorOrNull, isA<CancelledFailure>());
       expect(result.errorOrNull?.message, 'cancelled mid-flight');

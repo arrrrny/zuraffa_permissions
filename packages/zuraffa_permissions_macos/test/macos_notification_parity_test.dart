@@ -19,7 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///   surface, and anything unknown — report denied WITHOUT prompting:
 ///   no OS dialog may ever appear for them.
 void main() {
-  const pluginPath = 'macos/zuraffa_permissions_macos/Sources/'
+  const pluginPath =
+      'macos/zuraffa_permissions_macos/Sources/'
       'zuraffa_permissions_macos/SwiftZuraffaPermissionsPlugin.swift';
 
   /// The source of one `private func <name>` body, sliced from its
@@ -36,8 +37,11 @@ void main() {
   }
 
   test('plugin source exists in the SPM layout', () {
-    expect(File(pluginPath).existsSync(), isTrue,
-        reason: 'expected $pluginPath to exist');
+    expect(
+      File(pluginPath).existsSync(),
+      isTrue,
+      reason: 'expected $pluginPath to exist',
+    );
   });
 
   group('notification scope (UNUserNotificationCenter)', () {
@@ -99,9 +103,7 @@ void main() {
       final source = File(pluginPath).readAsStringSync();
       expect(
         source,
-        contains(
-          'UNUserNotificationCenter.current().requestAuthorization(',
-        ),
+        contains('UNUserNotificationCenter.current().requestAuthorization('),
         reason: 'notification request goes through requestAuthorization',
       );
       final body = bodyOf(source, 'requestNotifications');
@@ -118,9 +120,7 @@ void main() {
       final source = File(pluginPath).readAsStringSync();
       expect(
         source,
-        contains(
-          'x-apple.systempreferences:com.apple.Notifications-Settings',
-        ),
+        contains('x-apple.systempreferences:com.apple.Notifications-Settings'),
         reason:
             'the app retires its channel with zero behavior change — its '
             'settings routing deep-links exactly this pane',
@@ -211,8 +211,11 @@ void main() {
       for (final name in ['checkScope', 'requestScope']) {
         final body = bodyOf(source, name);
         final defaultArm = body.indexOf('default:');
-        expect(defaultArm, isNonNegative,
-            reason: '$name must keep a default arm');
+        expect(
+          defaultArm,
+          isNonNegative,
+          reason: '$name must keep a default arm',
+        );
         final armTail = body.substring(defaultArm);
         expect(
           armTail,

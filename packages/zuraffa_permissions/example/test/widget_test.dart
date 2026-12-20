@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 
 import 'package:example/main.dart';
@@ -11,6 +12,6 @@ void main() {
     // The app bar title and all eleven built-in scopes should render.
     expect(find.text('zuraffa_permissions'), findsOneWidget);
     final service = PermissionService();
-    expect(service.scopes, hasLength(11));
+    expect(service.scopes(ZfaContext.root()).valueOrNull, hasLength(11));
   });
 }
