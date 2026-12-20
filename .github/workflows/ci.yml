@@ -60,6 +60,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Full history: `zfa tdd verify --branch` diffs against
+          # origin/<base>, and a depth-1 PR checkout only has the merge ref.
+          fetch-depth: 0
 
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
@@ -91,12 +95,17 @@ jobs:
       # federated blueprint (ZFA019) over the workspace.
       - name: zfa proof check
         run: |
-          dart pub global activate zuraffa_codegen
+          # Pinned: an unpinned CLI lets a new codegen release flip the gate
+          # with no repo change.
+          dart pub global activate zuraffa_codegen 8.0.0-dev.51
           dart pub global run zuraffa_codegen:zfa proof check
 
       # TDD evidence on the branch: a PR touching lib/ records its red-green
-      # cycles, or carries an explicit test-after waiver in its body.
+      # cycles, or carries an explicit test-after waiver in its body. A push
+      # has no base ref (`github.base_ref` is empty), so this is PR-only; the
+      # checkout above keeps full history so origin/<base> resolves.
       - name: zfa tdd verify (branch)
+        if: github.event_name == 'pull_request'
         run: |
           dart pub global run zuraffa_codegen:zfa tdd verify --branch --base "origin/${{ github.base_ref }}"
 

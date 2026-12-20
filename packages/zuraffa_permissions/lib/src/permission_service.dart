@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'data/permission/in_memory_permission_adapter.dart';
+import 'data/scopes/built_in_permission_scopes.dart';
 import 'domain/entities/enums/permission_status.dart';
 import 'domain/entities/permission_request_result/permission_request_result.dart';
 import 'domain/entities/permission_scope/permission_scope.dart';
-import 'data/scopes/built_in_permission_scopes.dart';
 import 'domain/permission/permission_port.dart';
 
 export 'domain/permission/permission_port.dart';

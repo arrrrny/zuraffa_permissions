@@ -1,3 +1,14 @@
+## Unreleased
+
+- `MethodChannelPermissionAdapter` moved into this package and now classifies
+  every boundary error with the v8 kernel taxonomy: a native
+  `PlatformException` answers `unexpected` / `platform_channel_error` (it no
+  longer maps `permission_denied` / `permanently_denied` to `policyDenied`, or
+  `timeout` to `timeout`), and a missing native registration answers
+  `not_found` / `platform_missing_plugin` (was `unexpected` /
+  `missing_plugin`). Consumers that branched on the old `kind` / `code` pairs
+  should match the taxonomy constants instead.
+
 ## 8.0.0-dev.47 - 2026-12-17
 
 8.0.0-dev.47: zorphy 3.9.6 line alignment

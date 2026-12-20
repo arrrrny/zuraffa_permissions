@@ -21,6 +21,15 @@ import '../../domain/permission/permission_port.dart';
 /// missing native registration or any other thrown error is classified by
 /// the kernel taxonomy into a typed [AppFailure] (never a raw exception),
 /// and a cancelled context answers its typed failure.
+///
+/// A native `PlatformException` therefore answers one canonical shape
+/// (`unexpected` / [zfaPlatformChannelErrorCode]) regardless of its code, and
+/// a missing registration answers `not_found` /
+/// [zfaPlatformMissingPluginCode]. The permission-specific codes the
+/// pre-move adapter used to map (`permission_denied` → `policyDenied`,
+/// `timeout` → `timeout`) no longer reshape the failure: this package is
+/// pure Dart, so it cannot catch Flutter's exception type to read the code.
+/// The move's changelog entry records the change for consumers.
 class MethodChannelPermissionAdapter implements PermissionPort {
   /// The platform instance backing this adapter (defaults to
   /// [ZuraffaPermissionsPlatform.instance]).

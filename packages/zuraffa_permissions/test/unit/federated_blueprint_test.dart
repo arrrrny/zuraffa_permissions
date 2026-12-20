@@ -10,8 +10,30 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
-/// The repository root: tests run with the app package as the cwd.
-final Directory _root = Directory.current.parent.parent;
+/// The repository root: the nearest ancestor of the cwd whose pubspec
+/// declares the Dart workspace. The suite runs either inside the app package
+/// or from the workspace root, so a fixed parent count is wrong.
+final Directory _root = _findRoot();
+
+Directory _findRoot() {
+  var dir = Directory.current.absolute;
+  while (true) {
+    final pubspec = File('${dir.path}/pubspec.yaml');
+    if (pubspec.existsSync() &&
+        pubspec.readAsStringSync().contains(
+          RegExp(r'^workspace:', multiLine: true),
+        )) {
+      return dir;
+    }
+    final parent = dir.parent;
+    if (parent.path == dir.path) {
+      throw StateError(
+        'no workspace pubspec.yaml above ${Directory.current.path}',
+      );
+    }
+    dir = parent;
+  }
+}
 
 String _read(String relative) =>
     File('${_root.path}/$relative').readAsStringSync();
@@ -123,6 +145,28 @@ void main() {
       );
 
       expect(File('${_root.path}/scripts/local_ci.sh').existsSync(), isTrue);
+    });
+
+    test('the three platform MethodChannel clients stay byte-identical', () {
+      // The blueprint pins five members (no shared package), so each platform
+      // ships its own copy of the client. Only Android's copy has a behavioral
+      // suite; byte-parity is what makes that one suite cover all three.
+      const copies = [
+        'packages/zuraffa_permissions_android/lib/src/'
+            'method_channel_zuraffa_permissions.dart',
+        'packages/zuraffa_permissions_ios/lib/src/'
+            'method_channel_zuraffa_permissions.dart',
+        'packages/zuraffa_permissions_macos/lib/src/'
+            'method_channel_zuraffa_permissions.dart',
+      ];
+      final canonical = _read(copies.first);
+      for (final copy in copies.skip(1)) {
+        expect(
+          _read(copy),
+          canonical,
+          reason: '$copy must stay byte-identical to ${copies.first}',
+        );
+      }
     });
 
     test('both barrels carry their api.txt golden', () {
