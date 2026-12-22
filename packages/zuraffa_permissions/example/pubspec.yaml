@@ -41,19 +41,19 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   zuraffa_core:
-    version: ^8.0.0-dev.41
+    version: ^8.0.0-dev.45
 
   # The federated plugin under test (app-facing + platform siblings).
   zuraffa_permissions:
-    version: ^8.0.0-dev.34
+    version: ^8.0.0-dev.58
   zuraffa_permissions_platform_interface:
-    version: ^8.0.0-dev.34
+    version: ^8.0.0-dev.58
   zuraffa_permissions_android:
-    version: ^8.0.0-dev.34
+    version: ^8.0.0-dev.58
   zuraffa_permissions_ios:
-    version: ^8.0.0-dev.34
+    version: ^8.0.0-dev.58
   zuraffa_permissions_macos:
-    version: ^8.0.0-dev.34
+    version: ^8.0.0-dev.58
 
   material_ui: any
 
@@ -110,9 +110,5 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-# dependency_overrides live once at the workspace root.
-
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
-# dependency_overrides are stripped on publish.
-# dependency_overrides live once at the workspace root.
+# No committed dependency_overrides: the federated manifest gate rejects
+# them (the workspace resolves every package from its pub.dev constraints).
