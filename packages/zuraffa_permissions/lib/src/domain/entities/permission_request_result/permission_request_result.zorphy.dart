@@ -19,6 +19,9 @@ final class PermissionRequestResult
   static const PermissionRequestResultLenses lenses =
       PermissionRequestResultLenses();
 
+  static const ZorphyValueDescriptor<PermissionRequestResult> descriptor =
+      _PermissionRequestResultDescriptor._();
+
   static const String scopePointer = '/scope';
 
   static const String statusPointer = '/status';
@@ -385,4 +388,55 @@ abstract final class PermissionRequestResultFields {
     PermissionRequestResult root,
     int value,
   ) => root.copyWith(requestedAt: value);
+}
+
+/// The reflection-free value descriptor for [PermissionRequestResult] (arrrrny/zorphy#1167).
+final class _PermissionRequestResultDescriptor
+    implements ZorphyValueDescriptor<PermissionRequestResult> {
+  const _PermissionRequestResultDescriptor._();
+
+  String get typeName {
+    return 'PermissionRequestResult';
+  }
+
+  List<Field<PermissionRequestResult, Object?>> get fields {
+    return [
+      Field<PermissionRequestResult, Object?>(
+        'scope',
+        (entity) => entity.scope,
+        (entity, value) => entity.copyWith(scope: value as String),
+      ),
+      Field<PermissionRequestResult, Object?>(
+        'status',
+        (entity) => entity.status,
+        (entity, value) => entity.copyWith(status: value as PermissionStatus),
+      ),
+      Field<PermissionRequestResult, Object?>(
+        'requestedAt',
+        (entity) => entity.requestedAt,
+        (entity, value) => entity.copyWith(requestedAt: value as int),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(PermissionRequestResult entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<PermissionRequestResult> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return PermissionRequestResult.fromWire(raw, mode: mode);
+  }
+
+  Field<PermissionRequestResult, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }
