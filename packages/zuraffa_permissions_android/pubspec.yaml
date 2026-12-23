@@ -2,7 +2,7 @@ name: zuraffa_permissions_android
 description: >-
   The Android implementation of zuraffa_permissions (ActivityCompat-based)
   covering camera, microphone, location, contacts, notifications, and more.
-version: 8.0.0-dev.60
+version: 8.0.0-dev.61
 homepage: https://zuraffa.com
 
 environment:
