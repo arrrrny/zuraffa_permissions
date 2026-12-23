@@ -1,5 +1,5 @@
 name: zuraffa_permissions_workspace
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 description: Dart workspace for the federated zuraffa_permissions plugin family.
 publish_to: none
 homepage: https://zuraffa.com
@@ -27,3 +27,9 @@ dev_dependencies:
 
 # No committed dependency_overrides: the federated manifest gate rejects
 # them (a workspace plugin resolves everything from pub.dev constraints).
+
+# Fleet dev policy: xml pinned to the latest release; sibling fleet
+# checkouts resolve not-yet-published constraints locally.
+# dependency_overrides are stripped on publish.
+dependency_overrides:
+  xml: 7.2.0
