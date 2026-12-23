@@ -1,6 +1,6 @@
 name: zuraffa_permissions
 description: Typed permission requests for the Zuraffa ecosystem.
-version: 8.0.0-dev.58
+version: 8.0.0-dev.60
 homepage: https://zuraffa.com
 
 environment:
@@ -8,7 +8,7 @@ environment:
   flutter: ">=3.41.0"
 
 dependencies:
-  zorphy_annotation: ^3.9.6
+  zorphy_annotation: ^3.11.0
   zuraffa_core:
     version: ^8.0.0-dev.45
   zuraffa_permissions_platform_interface:
@@ -24,7 +24,7 @@ dev_dependencies:
   # allows it (`test_core` follows test). Latest-only transitive hold: no
   # constraint edit in this repo can move it. Revisit when the SDK pin moves.
   test: ^1.24.0
-  zorphy: ^3.9.6
+  zorphy: ^3.11.0
 
 repository: https://github.com/arrrrny/zuraffa_permissions
 issue_tracker: https://github.com/arrrrny/zuraffa_permissions/issues
