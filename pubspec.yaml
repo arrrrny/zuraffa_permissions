@@ -21,9 +21,9 @@ workspace:
 # and its 100% grader, and the ecosystem-wide zci gates the CI workflow runs.
 dev_dependencies:
   api_summary: ^1.3.1
-  zuraffa_mutation_test: ^2.0.4
-  zuraffa_ci: ^1.5.5
-  zuraffa_mutation_gate: ^0.18.6
+  zuraffa_mutation_test: ^2.0.5
+  zuraffa_ci: ^1.5.7
+  zuraffa_mutation_gate: ^0.18.7
 
 # No committed dependency_overrides: the federated manifest gate rejects
 # them (a workspace plugin resolves everything from pub.dev constraints).
