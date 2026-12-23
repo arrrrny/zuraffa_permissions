@@ -690,7 +690,11 @@ final class UserPermissionKeyField {
 
 /// The reflection-free descriptor for [UserPermission] (issue #251).
 final class _UserPermissionDescriptor
-    implements ZorphyCompositeKeyDescriptor<UserPermission, UserPermissionKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<UserPermission, UserPermissionKey>,
+        ZorphyPatchWireDecodable<UserPermission>,
+        ZorphyKeyMapDigestible<UserPermission>,
+        ZorphyCompositeKeyDigestible<UserPermission, UserPermissionKey> {
   const _UserPermissionDescriptor._();
 
   String get typeName {
@@ -746,6 +750,11 @@ final class _UserPermissionDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(UserPermissionKey key) {
+    return _keySegment('userId', key.userId) +
+        _keySegment('permissionId', key.permissionId);
   }
 
   Object? keyComponent(UserPermission entity, String field) {
@@ -838,6 +847,34 @@ final class _UserPermissionDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return UserPermission.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<UserPermission>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return UserPermissionPatch.fromWire(
+      raw,
+    ).fold<ZorphyBoundaryResult<ZorphyPatch<UserPermission>>>(
+      (value) => BoundaryOk<ZorphyPatch<UserPermission>>(value),
+      (error) => BoundaryErr<ZorphyPatch<UserPermission>>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('userId', value.userId) +
+            _keySegment('permissionId', value.permissionId),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<UserPermission, Object?>? fieldByPath(String jsonPointer) {

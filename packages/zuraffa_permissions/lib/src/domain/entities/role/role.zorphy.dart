@@ -589,7 +589,12 @@ abstract final class RoleFields {
 }
 
 /// The reflection-free descriptor for [Role] (issue #251).
-final class _RoleDescriptor implements ZorphySingleKeyDescriptor<Role> {
+final class _RoleDescriptor
+    implements
+        ZorphySingleKeyDescriptor<Role>,
+        ZorphyPatchWireDecodable<Role>,
+        ZorphyKeyMapDigestible<Role>,
+        ZorphySingleKeyDigestible<Role> {
   const _RoleDescriptor._();
 
   String get typeName {
@@ -640,6 +645,13 @@ final class _RoleDescriptor implements ZorphySingleKeyDescriptor<Role> {
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'id', 'expected String');
+    }
+    return _keySegment('id', key);
   }
 
   Object? keyComponent(Role entity, String field) {
@@ -713,6 +725,31 @@ final class _RoleDescriptor implements ZorphySingleKeyDescriptor<Role> {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return Role.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<Role>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return RolePatch.fromWire(
+      raw,
+    ).fold<ZorphyBoundaryResult<ZorphyPatch<Role>>>(
+      (value) => BoundaryOk<ZorphyPatch<Role>>(value),
+      (error) => BoundaryErr<ZorphyPatch<Role>>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('id', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(Role entity) {

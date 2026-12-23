@@ -732,7 +732,11 @@ abstract final class PermissionFields {
 
 /// The reflection-free descriptor for [Permission] (issue #251).
 final class _PermissionDescriptor
-    implements ZorphySingleKeyDescriptor<Permission> {
+    implements
+        ZorphySingleKeyDescriptor<Permission>,
+        ZorphyPatchWireDecodable<Permission>,
+        ZorphyKeyMapDigestible<Permission>,
+        ZorphySingleKeyDigestible<Permission> {
   const _PermissionDescriptor._();
 
   String get typeName {
@@ -783,6 +787,13 @@ final class _PermissionDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'id', 'expected String');
+    }
+    return _keySegment('id', key);
   }
 
   Object? keyComponent(Permission entity, String field) {
@@ -861,6 +872,31 @@ final class _PermissionDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return Permission.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<Permission>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return PermissionPatch.fromWire(
+      raw,
+    ).fold<ZorphyBoundaryResult<ZorphyPatch<Permission>>>(
+      (value) => BoundaryOk<ZorphyPatch<Permission>>(value),
+      (error) => BoundaryErr<ZorphyPatch<Permission>>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('id', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(Permission entity) {

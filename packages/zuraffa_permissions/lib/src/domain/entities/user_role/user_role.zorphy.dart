@@ -664,7 +664,11 @@ final class UserRoleKeyField {
 
 /// The reflection-free descriptor for [UserRole] (issue #251).
 final class _UserRoleDescriptor
-    implements ZorphyCompositeKeyDescriptor<UserRole, UserRoleKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<UserRole, UserRoleKey>,
+        ZorphyPatchWireDecodable<UserRole>,
+        ZorphyKeyMapDigestible<UserRole>,
+        ZorphyCompositeKeyDigestible<UserRole, UserRoleKey> {
   const _UserRoleDescriptor._();
 
   String get typeName {
@@ -717,6 +721,11 @@ final class _UserRoleDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(UserRoleKey key) {
+    return _keySegment('userId', key.userId) +
+        _keySegment('roleId', key.roleId);
   }
 
   Object? keyComponent(UserRole entity, String field) {
@@ -803,6 +812,34 @@ final class _UserRoleDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return UserRole.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<UserRole>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return UserRolePatch.fromWire(
+      raw,
+    ).fold<ZorphyBoundaryResult<ZorphyPatch<UserRole>>>(
+      (value) => BoundaryOk<ZorphyPatch<UserRole>>(value),
+      (error) => BoundaryErr<ZorphyPatch<UserRole>>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('userId', value.userId) +
+            _keySegment('roleId', value.roleId),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<UserRole, Object?>? fieldByPath(String jsonPointer) {
