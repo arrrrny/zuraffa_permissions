@@ -45,15 +45,15 @@ dependencies:
 
   # The federated plugin under test (app-facing + platform siblings).
   zuraffa_permissions:
-    version: ^8.0.0-dev.58
+    version: ^8.0.0-dev.60
   zuraffa_permissions_platform_interface:
-    version: ^8.0.0-dev.58
+    version: ^8.0.0-dev.60
   zuraffa_permissions_android:
-    version: ^8.0.0-dev.58
+    version: ^8.0.0-dev.60
   zuraffa_permissions_ios:
-    version: ^8.0.0-dev.58
+    version: ^8.0.0-dev.60
   zuraffa_permissions_macos:
-    version: ^8.0.0-dev.58
+    version: ^8.0.0-dev.60
 
   material_ui: any
 

@@ -21,9 +21,15 @@ List<String> _workspaceMembers(String pubspec) {
   for (final line in lines.skip(start + 1)) {
     final trimmed = line.trim();
     if (trimmed.isEmpty || trimmed.startsWith('#')) continue;
-    final entry = RegExp(r'^-\s+(\S+)$').firstMatch(trimmed);
-    if (entry == null) break; // the next top-level key
-    members.add(entry.group(1)!);
+    final entry = RegExp(r'^-\s+(\S+)').firstMatch(trimmed);
+    if (entry != null) {
+      members.add(entry.group(1)!);
+      continue;
+    }
+    if (!line.startsWith(' ')) break; // the next top-level key
+    // an unexpected indented line inside workspace: fail loudly instead
+    // of silently dropping the remaining members
+    fail('unexpected line inside workspace: $line');
   }
   return members;
 }

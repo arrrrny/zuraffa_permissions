@@ -24,9 +24,9 @@ dependencies:
   zuraffa_core:
     version: ^8.0.0-dev.45
   zuraffa_permissions:
-    version: ^8.0.0-dev.58
+    version: ^8.0.0-dev.60
   zuraffa_permissions_platform_interface:
-    version: ^8.0.0-dev.58
+    version: ^8.0.0-dev.60
 
 dev_dependencies:
   flutter_test:
