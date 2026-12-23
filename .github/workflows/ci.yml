@@ -41,8 +41,8 @@ jobs:
   # package. The caller is SHA-pinned: a tag is mutable, a SHA is not.
   federated:
     name: federated plugin gate (zuraffa_ci)
-    # v1.4.0
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@ba8f16f102faf6d387cc3796a2cd63a01570e3f4
+    # v1.5.4
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@4fa1670f340e0c0e6f7ea6e1ba462a1be6206aa7
     with:
       test-concurrency: 2
 
