@@ -37,7 +37,7 @@ The family is published to the default pub repository, `https://pub.dev`:
 
 ```yaml
 dependencies:
-  zuraffa_permissions: ^8.0.0-dev.60
+  zuraffa_permissions: ^8.0.0-dev.63
 ```
 
 That is the base dependency an app adds. The package endorses its default
@@ -47,8 +47,8 @@ you need explicitly (the platform interface comes along transitively):
 
 ```yaml
 dependencies:
-  zuraffa_permissions: ^8.0.0-dev.60
-  zuraffa_permissions_android: ^8.0.0-dev.60 # plus _ios / _macos as needed
+  zuraffa_permissions: ^8.0.0-dev.63
+  zuraffa_permissions_android: ^8.0.0-dev.63 # plus _ios / _macos as needed
 ```
 
 ## Platform support
