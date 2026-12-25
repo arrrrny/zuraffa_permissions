@@ -12,7 +12,7 @@ dependencies:
   zuraffa_core:
     version: ^8.0.0-dev.45
   zuraffa_permissions_platform_interface:
-    version: ^8.0.0-dev.63
+    version: ^8.0.0-dev.66
 
 dev_dependencies:
   build_runner: ^2.16.0
