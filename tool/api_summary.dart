@@ -22,6 +22,9 @@ const _packages = [
     path: 'packages/zuraffa_permissions_platform_interface',
     allowNonPublicTypes: false,
   ),
+  (path: 'packages/zuraffa_permissions_android', allowNonPublicTypes: true),
+  (path: 'packages/zuraffa_permissions_ios', allowNonPublicTypes: true),
+  (path: 'packages/zuraffa_permissions_macos', allowNonPublicTypes: true),
 ];
 
 Future<void> main(List<String> args) async {

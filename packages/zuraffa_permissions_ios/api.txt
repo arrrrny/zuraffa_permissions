@@ -1,0 +1,9 @@
+environment:
+  flutter: >=3.41.0
+  sdk: ^3.11.0
+package:zuraffa_permissions_ios/zuraffa_permissions_ios.dart:
+  ZuraffaPermissionsIOS (class extends Object):
+    registerWith (static method: void Function())
+    new (constructor: ZuraffaPermissionsIOS Function())
+dart:core:
+  Object (referenced)
