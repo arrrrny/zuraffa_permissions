@@ -66,7 +66,7 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
   # The spec-007 TDD mutation gate runs from the example directory.
-  zuraffa_mutation_test: ^2.0.6
+  zuraffa_mutation_test: ^2.0.7
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
