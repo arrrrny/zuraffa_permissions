@@ -4,11 +4,11 @@ include: package:lints/recommended.yaml
 # (zuraffa_permissions_android/ios/macos, *_platform_interface) are
 # Flutter plugins analyzed by their own toolchains (flutter analyze).
 #
-# Ecosystem A+ analyzer baseline (issue #42): strict casts/inference/raw-types.
-# document_ignores is intentionally NOT set: the resolved analyzer 14.x removed
-# that option, and setting it fails `dart analyze --fatal-infos` with
-# unsupported_option — tracked in #42. Generated files are excluded below and
-# are never hand-edited.
+# Ecosystem A+ analyzer baseline (issue #42): strict casts/inference/raw-types,
+# and document_ignores (enabled as the `document_ignores` lint rule below — this
+# analyzer has no `document_ignores` option key; the issue's "document_ignores:
+# true" is the lint being enabled, with no `document_ignores: false` present).
+# Generated files are excluded below and are never hand-edited.
 analyzer:
   language:
     strict-casts: true
@@ -33,3 +33,11 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+
+linter:
+  rules:
+    # Require a rationale comment on every non-generated ignore directive
+    # (issue #42, ecosystem A+ baseline). Enabled as the lint rule — verified
+    # working on the installed Dart SDK 3.14.0 (an `analyzer:` entry for
+    # `document_ignores` is an unsupported_option error).
+    document_ignores: true
