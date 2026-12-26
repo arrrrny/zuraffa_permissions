@@ -67,6 +67,14 @@ elif [ -d "$here/../.github/workflows" ]; then
 else
   root="$here"
 fi
+
+# Standardize the zuraffa_ci engine (issue #44): source the canonical
+# activation contract and enforce its pin before any gate step runs.
+# ZURAFFA_CI_VERSION defaults to ^1.5.7; override via the environment.
+export ZURAFFA_CI_VERSION="${ZURAFFA_CI_VERSION:-^1.5.7}"
+. "$here/zci_engine.sh"
+zci_engine_guard || exit 2
+
 LOCAL_CI_ROOT="$root" exec python3 - "$@" <<'LOCAL_CI_PY'
 """Run a GitHub Actions workflow locally, faithfully, and say what it cannot do.
 
