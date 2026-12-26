@@ -232,12 +232,17 @@ jobs:
         working-directory: packages/zuraffa_permissions/example
 
       # Simulator target: compiles the iOS plugin Swift sources without a
-      # signing identity.
+      # signing identity. Gated to macOS runners: the iOS/macOS builds
+      # require the Xcode toolchain and cannot run on a Linux runner (e.g.
+      # the local Linux CI gate, where flutter build ios/macos is
+      # unavailable), while hosted macOS CI builds them and stays green.
       - name: flutter build ios (simulator, debug)
+        if: runner.os == 'macOS'
         run: flutter build ios --simulator --debug
         working-directory: packages/zuraffa_permissions/example
 
       - name: flutter build macos (debug)
+        if: runner.os == 'macOS'
         run: flutter build macos --debug
         working-directory: packages/zuraffa_permissions/example
 
