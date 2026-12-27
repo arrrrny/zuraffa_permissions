@@ -1,6 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../../query/entity_query.dart';
 import '../../repositories/user_role_repository.dart';
 
 /// Role assignment query (FR-003): which user + role assignment to

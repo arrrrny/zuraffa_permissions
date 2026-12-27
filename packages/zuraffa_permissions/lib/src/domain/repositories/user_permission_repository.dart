@@ -1,7 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../entities/user_permission/user_permission.dart';
-import '../query/entity_query.dart';
 
 /// The application-facing persistence contract for [UserPermission] entities.
 abstract class UserPermissionRepository {

@@ -5,7 +5,6 @@ import '../../../domain/entities/role/role.dart';
 import '../../../domain/entities/role_permission/role_permission.dart';
 import '../../../domain/entities/user_permission/user_permission.dart';
 import '../../../domain/entities/user_role/user_role.dart';
-import '../../../domain/query/entity_query.dart';
 import '../../../domain/repositories/permission_repository.dart';
 import '../../../domain/repositories/role_permission_repository.dart';
 import '../../../domain/repositories/role_repository.dart';

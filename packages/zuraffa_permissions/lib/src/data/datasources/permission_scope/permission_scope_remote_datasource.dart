@@ -1,7 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/permission_scope/permission_scope.dart';
-import '../../../domain/query/entity_query.dart';
 import '../../../domain/repositories/permission_scope_repository.dart';
 
 /// The remote persistence seam for [PermissionScope] entities.

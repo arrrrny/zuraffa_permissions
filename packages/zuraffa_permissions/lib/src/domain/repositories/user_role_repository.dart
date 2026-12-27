@@ -1,7 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../entities/user_role/user_role.dart';
-import '../query/entity_query.dart';
 
 /// The application-facing persistence contract for [UserRole] entities.
 abstract class UserRoleRepository {

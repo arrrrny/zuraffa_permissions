@@ -1,7 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../entities/permission_scope/permission_scope.dart';
-import '../../query/entity_query.dart';
 import '../../repositories/permission_scope_repository.dart';
 
 /// Lists [PermissionScope] aggregates matching the [EntityQuery].

@@ -1,7 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../entities/permission/permission.dart';
-import '../../query/entity_query.dart';
 import '../../repositories/permission_repository.dart';
 import '../../repositories/role_permission_repository.dart';
 import '../../repositories/user_permission_repository.dart';

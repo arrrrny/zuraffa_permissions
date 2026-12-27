@@ -1,6 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../../query/entity_query.dart';
 import '../../repositories/user_permission_repository.dart';
 
 /// Access control query (FR-003): which user + permission grant to
