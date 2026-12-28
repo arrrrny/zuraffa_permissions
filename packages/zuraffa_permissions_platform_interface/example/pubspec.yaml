@@ -1,0 +1,14 @@
+name: zuraffa_permissions_platform_interface_example
+description: Pure-Dart verification example for zuraffa_permissions_platform_interface.
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  zuraffa_core: ^8.0.0-dev.45
+  zuraffa_permissions_platform_interface:
+    path: ../
+
+dev_dependencies:
+  lints: ^6.0.0

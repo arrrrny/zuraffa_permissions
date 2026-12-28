@@ -14,8 +14,11 @@ workspace:
   - packages/zuraffa_permissions/example
   - packages/zuraffa_permissions_platform_interface
   - packages/zuraffa_permissions_android
+  - packages/zuraffa_permissions_android/example
   - packages/zuraffa_permissions_ios
+  - packages/zuraffa_permissions_ios/example
   - packages/zuraffa_permissions_macos
+  - packages/zuraffa_permissions_macos/example
 
 # The launch gate's tooling (issue #25): the API golden, the mutation sweep
 # and its 100% grader, and the ecosystem-wide zci gates the CI workflow runs.

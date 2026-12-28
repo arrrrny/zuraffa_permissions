@@ -1,6 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../../query/entity_query.dart';
+import '../../query/entity_query.dart' as domain_query;
 import '../../repositories/user_permission_repository.dart';
 
 /// Access control query (FR-003): which user + permission grant to
@@ -27,7 +27,7 @@ class RevokePermissionFromUserUseCase {
     RevokePermissionParams params,
     ZfaContext context,
   ) => _repository.delete(
-    EntityQuery(
+    domain_query.EntityQuery(
       params: {'userId': params.userId, 'permissionId': params.permissionId},
     ),
     context,

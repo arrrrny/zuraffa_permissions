@@ -1,13 +1,21 @@
-# zuraffa_permissions_platform_interface
+# zuraffa_permissions_platform_interface example
 
-The platform interface contract for zuraffa_permissions: the MethodChannel protocol and the PermissionPort bridge platform implementations conform to.
+Pure-Dart verification runner exercising `PermissionWireStatus`,
+`ZuraffaPermissionsPlatform`, `DefaultZuraffaPermissionsPlatform`, and
+`PermissionPlatformConformanceSubject` without any Flutter dependency.
 
-## Usage
+## Run
 
-```dart
-import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart';
-
-void main() {
-  // zuraffa_permissions_platform_interface entrypoint
-}
+```bash
+dart pub get
+dart format --output=none --set-exit-if-changed .
+dart analyze --fatal-infos
+dart run bin/zuraffa_permissions_platform_interface_example.dart
 ```
+
+## Requirements Covered
+
+| ID | Feature Area | Public Surface | Assertions |
+| -- | ------------ | -------------- | ---------- |
+| REQ-04 | Wire status & default fallback | `PermissionWireStatus`, `ZuraffaPermissionsPlatform`, `DefaultZuraffaPermissionsPlatform` | All 6 wire statuses distinct, default returns `undetermined`/`false`, `verifyToken` rejects foreign objects, instance swap & restore |
+| REQ-05 | Conformance subject | `PermissionPlatformConformanceSubject` | Default and fake subjects register, return live results, reject cancelled context, report resource count |
