@@ -1,6 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../../query/entity_query.dart' as domain_query;
 import '../../repositories/user_role_repository.dart';
 
 /// Role assignment query (FR-003): which user + role assignment to
@@ -23,7 +22,7 @@ class RemoveRoleFromUserUseCase {
     RemoveRoleParams params,
     ZfaContext context,
   ) => _repository.delete(
-    domain_query.EntityQuery(params: {'userId': params.userId, 'roleId': params.roleId}),
+    EntityQuery(params: {'userId': params.userId, 'roleId': params.roleId}),
     context,
   );
 }

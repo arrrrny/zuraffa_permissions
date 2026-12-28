@@ -5,7 +5,6 @@ import '../../../domain/entities/role/role.dart';
 import '../../../domain/entities/role_permission/role_permission.dart';
 import '../../../domain/entities/user_permission/user_permission.dart';
 import '../../../domain/entities/user_role/user_role.dart';
-import '../../../domain/query/entity_query.dart' as domain_query;
 import '../../../domain/repositories/permission_repository.dart';
 import '../../../domain/repositories/role_permission_repository.dart';
 import '../../../domain/repositories/role_repository.dart';
@@ -55,14 +54,14 @@ class InMemoryStoreOps {
     code: 'invalid_query',
   );
 
-  static Result<String, AppFailure> require(domain_query.EntityQuery query, String key) {
+  static Result<String, AppFailure> require(EntityQuery query, String key) {
     final value = query.params[key];
     if (value is String && value.isNotEmpty) return Ok(value);
     return Err(invalidQuery(key));
   }
 
   static Result<String, AppFailure> keyOf(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     List<String> keys,
   ) {
     final parts = <String>[];
@@ -80,7 +79,7 @@ class InMemoryStoreOps {
   /// [fields], then applies limit/offset.
   static List<T> filter<T>(
     Iterable<T> source,
-    domain_query.EntityQuery query,
+    EntityQuery query,
     Map<String, Object?> Function(T) fields,
   ) {
     var result = source.where((item) {
@@ -110,7 +109,7 @@ class InMemoryPermissionDataSource implements PermissionRepository {
 
   @override
   Future<Result<Permission, AppFailure>> get(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -123,7 +122,7 @@ class InMemoryPermissionDataSource implements PermissionRepository {
 
   @override
   Future<Result<List<Permission>, AppFailure>> getList(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -158,7 +157,7 @@ class InMemoryRoleDataSource implements RoleRepository {
 
   @override
   Future<Result<Role, AppFailure>> get(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -171,7 +170,7 @@ class InMemoryRoleDataSource implements RoleRepository {
 
   @override
   Future<Result<List<Role>, AppFailure>> getList(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -204,7 +203,7 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
 
   @override
   Future<Result<UserPermission, AppFailure>> get(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -219,7 +218,7 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
 
   @override
   Future<Result<List<UserPermission>, AppFailure>> getList(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -255,7 +254,7 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
 
   @override
   Future<Result<void, AppFailure>> delete(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -277,7 +276,7 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
 
   @override
   Future<Result<UserRole, AppFailure>> get(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -290,7 +289,7 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
 
   @override
   Future<Result<List<UserRole>, AppFailure>> getList(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -326,7 +325,7 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
 
   @override
   Future<Result<void, AppFailure>> delete(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -348,7 +347,7 @@ class InMemoryRolePermissionDataSource implements RolePermissionRepository {
 
   @override
   Future<Result<RolePermission, AppFailure>> get(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -363,7 +362,7 @@ class InMemoryRolePermissionDataSource implements RolePermissionRepository {
 
   @override
   Future<Result<List<RolePermission>, AppFailure>> getList(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();
@@ -399,7 +398,7 @@ class InMemoryRolePermissionDataSource implements RolePermissionRepository {
 
   @override
   Future<Result<void, AppFailure>> delete(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async {
     context.throwIfCancelled();

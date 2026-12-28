@@ -1,7 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/permission_scope/permission_scope.dart';
-import '../../../domain/query/entity_query.dart' as domain_query;
 import '../../../domain/repositories/permission_scope_repository.dart';
 
 /// The remote persistence seam for [PermissionScope] entities.
@@ -12,13 +11,13 @@ import '../../../domain/repositories/permission_scope_repository.dart';
 class PermissionScopeRemoteDataSource implements PermissionScopeRepository {
   @override
   Future<Result<PermissionScope, AppFailure>> get(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async => Err(_unimplemented('get'));
 
   @override
   Future<Result<List<PermissionScope>, AppFailure>> getList(
-    domain_query.EntityQuery query,
+    EntityQuery query,
     ZfaContext context,
   ) async => Err(_unimplemented('getList'));
 

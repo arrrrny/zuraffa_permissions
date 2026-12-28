@@ -1,6 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../../query/entity_query.dart' as domain_query;
 import '../../repositories/role_permission_repository.dart';
 import '../../repositories/user_permission_repository.dart';
 import '../../repositories/user_role_repository.dart';
@@ -38,7 +37,7 @@ class CheckPermissionUseCase {
     context.throwIfCancelled();
 
     final directGrants = await _userPermissions.getList(
-      domain_query.EntityQuery(
+      EntityQuery(
         params: {'userId': params.userId, 'permissionId': params.permissionId},
       ),
       context,
@@ -47,7 +46,7 @@ class CheckPermissionUseCase {
     if (directGrants.valueOrNull!.isNotEmpty) return const Ok(true);
 
     final assignments = await _userRoles.getList(
-      domain_query.EntityQuery(params: {'userId': params.userId}),
+      EntityQuery(params: {'userId': params.userId}),
       context,
     );
     if (assignments.isErr) return Err(assignments.errorOrNull!);
@@ -56,7 +55,7 @@ class CheckPermissionUseCase {
     // batch of role ids would age better if this ever becomes hot.
     for (final assignment in assignments.valueOrNull!) {
       final memberships = await _rolePermissions.getList(
-        domain_query.EntityQuery(
+        EntityQuery(
           params: {
             'roleId': assignment.roleId,
             'permissionId': params.permissionId,
