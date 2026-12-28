@@ -1,7 +1,7 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../entities/permission/permission.dart';
-import '../../query/entity_query.dart';
+import '../../query/entity_query.dart' as domain_query;
 import '../../repositories/permission_repository.dart';
 import '../../repositories/role_permission_repository.dart';
 import '../../repositories/user_permission_repository.dart';
@@ -40,20 +40,20 @@ class ListUserPermissionsUseCase {
     final permissionIds = <String>{};
 
     final directGrants = await _userPermissions.getList(
-      EntityQuery(params: {'userId': params.userId}),
+      domain_query.EntityQuery(params: {'userId': params.userId}),
       context,
     );
     if (directGrants.isErr) return Err(directGrants.errorOrNull!);
     permissionIds.addAll(directGrants.valueOrNull!.map((g) => g.permissionId));
 
     final assignments = await _userRoles.getList(
-      EntityQuery(params: {'userId': params.userId}),
+      domain_query.EntityQuery(params: {'userId': params.userId}),
       context,
     );
     if (assignments.isErr) return Err(assignments.errorOrNull!);
     for (final assignment in assignments.valueOrNull!) {
       final memberships = await _rolePermissions.getList(
-        EntityQuery(params: {'roleId': assignment.roleId}),
+        domain_query.EntityQuery(params: {'roleId': assignment.roleId}),
         context,
       );
       if (memberships.isErr) return Err(memberships.errorOrNull!);
@@ -63,7 +63,7 @@ class ListUserPermissionsUseCase {
     final resolved = <Permission>[];
     for (final id in permissionIds) {
       final permission = await _permissions.get(
-        EntityQuery(params: {'id': id}),
+        domain_query.EntityQuery(params: {'id': id}),
         context,
       );
       if (permission.isErr) return Err(permission.errorOrNull!);

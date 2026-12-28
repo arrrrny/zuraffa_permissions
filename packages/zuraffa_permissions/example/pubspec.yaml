@@ -19,6 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 8.0.0-dev.66
 
 environment:
+  # SDK floor lowered ^3.13.1 -> ^3.11.0 in this PR (safe superset; no cause recorded; kept).
   sdk: ^3.11.0
 
 # The example is a member of the family workspace (root pubspec.yaml): its

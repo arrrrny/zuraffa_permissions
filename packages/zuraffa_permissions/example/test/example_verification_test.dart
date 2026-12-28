@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_core/zuraffa_core.dart' as core;
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart';
 
@@ -12,16 +12,16 @@ final class _FakePermissionPort implements PermissionPort {
   int disposeCount = 0;
 
   @override
-  Future<Result<PermissionStatus, AppFailure>> check(
+  Future<core.Result<PermissionStatus, core.AppFailure>> check(
     String scope,
-    ZfaContext context,
-  ) async => const Ok(PermissionStatus.granted);
+    core.ZfaContext context,
+  ) async => const core.Ok(PermissionStatus.granted);
 
   @override
-  Future<Result<PermissionRequestResult, AppFailure>> request(
+  Future<core.Result<PermissionRequestResult, core.AppFailure>> request(
     String scope,
-    ZfaContext context,
-  ) async => Ok(
+    core.ZfaContext context,
+  ) async => core.Ok(
     PermissionRequestResult.fromTrusted(
       scope: scope,
       status: PermissionStatus.granted,
@@ -30,8 +30,8 @@ final class _FakePermissionPort implements PermissionPort {
   );
 
   @override
-  Future<Result<bool, AppFailure>> openSettings(ZfaContext context) async =>
-      const Ok(true);
+  Future<core.Result<bool, core.AppFailure>> openSettings(core.ZfaContext context) async =>
+      const core.Ok(true);
 
   @override
   Future<void> dispose() async {
@@ -76,7 +76,7 @@ final class _ScriptedPermissionsPlatform extends ZuraffaPermissionsPlatform {
 }
 
 void main() {
-  final ctx = ZfaContext.root();
+  final ctx = core.ZfaContext.root();
 
   tearDown(() async {
     await clearPlatformPermissionPort();
@@ -142,8 +142,8 @@ void main() {
         final unavailable = await service.openSettings(ctx);
         expect(unavailable.valueOrNull, isFalse);
 
-        final cancelled = ZfaContext.root(
-          cancellation: CancellationToken()..cancel('cancelled'),
+        final cancelled = core.ZfaContext.root(
+          cancellation: core.CancellationToken()..cancel('cancelled'),
         );
         expect(service.scopes(cancelled).isErr, isTrue);
 
@@ -172,7 +172,7 @@ void main() {
         expect(
           () => registry.register(custom),
           throwsA(
-            isA<AppFailure>().having((f) => f.code, 'code', 'duplicate_scope'),
+            isA<core.AppFailure>().having((f) => f.code, 'code', 'duplicate_scope'),
           ),
         );
 
@@ -300,17 +300,17 @@ void main() {
         platform.nextError = PlatformException(code: 'boom', message: 'failed');
         final platformErr = await adapter.check('camera', ctx);
         expect(platformErr.isErr, isTrue);
-        expect(platformErr.errorOrNull?.code, zfaPlatformChannelErrorCode);
+        expect(platformErr.errorOrNull?.code, core.zfaPlatformChannelErrorCode);
 
         // MissingPluginException maps to canonical missing plugin code.
         platform.nextError = MissingPluginException('not registered');
         final missingErr = await adapter.request('camera', ctx);
         expect(missingErr.isErr, isTrue);
-        expect(missingErr.errorOrNull?.code, zfaPlatformMissingPluginCode);
+        expect(missingErr.errorOrNull?.code, core.zfaPlatformMissingPluginCode);
 
         platform.nextError = null;
-        final cancelled = ZfaContext.root(
-          cancellation: CancellationToken()..cancel('stop'),
+        final cancelled = core.ZfaContext.root(
+          cancellation: core.CancellationToken()..cancel('stop'),
         );
         final cancelledRes = await adapter.openSettings(cancelled);
         expect(cancelledRes.isErr, isTrue);
@@ -755,7 +755,7 @@ void main() {
         expect(module.dependsOn, isEmpty);
         expect(module.isStarted, isFalse);
 
-        final registry = ZfaTypeRegistry();
+        final registry = core.ZfaTypeRegistry();
         module.registerDescriptors(registry);
         expect((await module.start(ctx)).isOk, isTrue);
         expect(module.isStarted, isTrue);
