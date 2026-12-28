@@ -209,8 +209,10 @@ class _LiveStatusBadge extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             status.name,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: color, fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),

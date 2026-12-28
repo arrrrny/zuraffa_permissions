@@ -1,13 +1,19 @@
-# zuraffa_permissions_ios
+# zuraffa_permissions_ios example
 
-The iOS implementation of zuraffa_permissions (AVFoundation, Photos, CoreLocation, UNUserNotificationCenter) across the eleven built-in scopes.
+Headless offline verification suite for `ZuraffaPermissionsIOS` using
+`TestDefaultBinaryMessengerBinding` on `MethodChannel('zuraffa_permissions')`.
 
-## Usage
+## Run
 
-```dart
-import 'package:zuraffa_permissions_ios/zuraffa_permissions_ios.dart';
-
-void main() {
-  // zuraffa_permissions_ios entrypoint
-}
+```bash
+flutter pub get
+dart format --output=none --set-exit-if-changed .
+flutter analyze --fatal-infos
+flutter test --concurrency=2 test/example_verification_test.dart
 ```
+
+## Requirements Covered
+
+| ID | Feature Area | Public Surface | Assertions |
+| -- | ------------ | -------------- | ---------- |
+| REQ-06 | iOS adapter registration | `ZuraffaPermissionsIOS` | `registerWith()` binds `MethodChannel('zuraffa_permissions')`, forwards `checkPermissions`/`requestPermissions`/`openSettings`, normalizes nulls, maps `MissingPluginException`, supports re-registration after reset |
