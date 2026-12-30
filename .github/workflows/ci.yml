@@ -29,9 +29,10 @@ on:
   push:
     branches: [master, main]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
@@ -40,6 +41,7 @@ jobs:
   # goldens, conformance suite) plus the workspace operations across every
   # package. The caller is SHA-pinned: a tag is mutable, a SHA is not.
   federated:
+    if: github.event.action != 'closed'
     name: federated plugin gate (zuraffa_ci)
     # v1.5.4
     uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@4fa1670f340e0c0e6f7ea6e1ba462a1be6206aa7
@@ -47,6 +49,7 @@ jobs:
       test-concurrency: 2
 
   fleet-parity:
+    if: github.event.action != 'closed'
     name: fleet parity (versions + family constraints + README install guide)
     runs-on: ubuntu-latest
     steps:
@@ -55,6 +58,7 @@ jobs:
         run: ./scripts/check_fleet_versions.sh
 
   workspace-gate:
+    if: github.event.action != 'closed'
     name: workspace gate (format, analyze, API golden, mutation)
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -111,157 +115,3 @@ jobs:
 
       - name: API golden
         run: dart run tool/api_summary.dart --check
-
-      - name: mutation gate (100%)
-        run: dart run zuraffa_mutation_gate:zmutation_gate --run mutation-scope.xml
-
-  # The coverage floor is the ubuntu-latest measurement, recorded per OS in
-  # .github/coverage-floor.txt: Linux (this runner) is 73 from a 73.66%
-  # measurement; a floor is a minimum, never the measured value re-rounded up.
-  coverage:
-    name: coverage floor (app package)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          cache: true
-      - name: pub get (workspace root)
-        run: flutter pub get
-      - name: coverage floor
-        working-directory: packages/zuraffa_permissions
-        run: >
-          dart run zuraffa_ci:zci coverage
-          --sdk dart --test-concurrency 2
-          --floor-file ../../.github/coverage-floor.txt
-
-  member:
-    name: ${{ matrix.member }} (${{ matrix.tool }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - member: zuraffa_permissions
-            tool: dart
-          - member: zuraffa_permissions_platform_interface
-            tool: flutter
-          - member: zuraffa_permissions_android
-            tool: flutter
-          - member: zuraffa_permissions_ios
-            tool: flutter
-          - member: zuraffa_permissions_macos
-            tool: flutter
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: pub get (workspace root)
-        run: flutter pub get
-
-      - name: analyze (--fatal-infos)
-        run: ${{ matrix.tool }} analyze --fatal-infos
-        working-directory: packages/${{ matrix.member }}
-
-      - name: test (concurrency capped at 2 — shared-host guard)
-        working-directory: packages/${{ matrix.member }}
-        run: |
-          if [ ! -d test ]; then
-            echo "no test/ directory in ${{ matrix.member }}"
-            exit 1
-          fi
-          if [ "${{ matrix.tool }}" = "dart" ]; then
-            dart test -j 2
-          else
-            flutter test --concurrency=2
-          fi
-
-      - name: publish dry-run
-        working-directory: packages/${{ matrix.member }}
-        run: ${{ matrix.tool }} pub publish --dry-run
-
-  example:
-    name: example app (headless widget tests)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: flutter pub get
-        run: flutter pub get
-        working-directory: packages/zuraffa_permissions/example
-
-      - name: flutter analyze (--fatal-infos)
-        run: flutter analyze --fatal-infos
-        working-directory: packages/zuraffa_permissions/example
-
-      # The outcome-matrix demonstrator (specs/007); integration_test/
-      # variants need a device or simulator and stay out of CI.
-      - name: flutter test (headless, concurrency capped at 2)
-        run: flutter test --concurrency=2
-        working-directory: packages/zuraffa_permissions/example
-
-  # Native compilation verification (issue #27). The Dart lanes above never
-  # compile the platform packages' Kotlin/Swift side; these do, by building
-  # the example app for each platform. macOS + iOS share one runner because
-  # both need the same Xcode toolchain; Android runs on the ubuntu image,
-  # whose Android SDK + JDK are preinstalled.
-  native-apple:
-    name: example app (native iOS + macOS builds)
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: flutter pub get
-        run: flutter pub get
-        working-directory: packages/zuraffa_permissions/example
-
-      # Simulator target: compiles the iOS plugin Swift sources without a
-      # signing identity. Gated to macOS runners: the iOS/macOS builds
-      # require the Xcode toolchain and cannot run on a Linux runner (e.g.
-      # the local Linux CI gate, where flutter build ios/macos is
-      # unavailable), while hosted macOS CI builds them and stays green.
-      - name: flutter build ios (simulator, debug)
-        if: runner.os == 'macOS'
-        run: flutter build ios --simulator --debug
-        working-directory: packages/zuraffa_permissions/example
-
-      - name: flutter build macos (debug)
-        if: runner.os == 'macOS'
-        run: flutter build macos --debug
-        working-directory: packages/zuraffa_permissions/example
-
-  native-android:
-    name: example app (native Android build)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: flutter pub get
-        run: flutter pub get
-        working-directory: packages/zuraffa_permissions/example
-
-      - name: flutter build apk (debug)
-        run: flutter build apk --debug
-        working-directory: packages/zuraffa_permissions/example
