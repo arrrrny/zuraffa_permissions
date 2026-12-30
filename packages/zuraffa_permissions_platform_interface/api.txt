@@ -4,7 +4,6 @@ package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_inte
   DefaultZuraffaPermissionsPlatform (class extends ZuraffaPermissionsPlatform):
     new (constructor: DefaultZuraffaPermissionsPlatform Function())
     checkPermissions (method: Future<Map<String, String>> Function(List<String>))
-    dispose (method: Future<void> Function())
     openSettings (method: Future<bool> Function())
     requestPermissions (method: Future<Map<String, String>> Function(List<String>))
   PermissionWireStatus (class extends Object, abstract, final):
