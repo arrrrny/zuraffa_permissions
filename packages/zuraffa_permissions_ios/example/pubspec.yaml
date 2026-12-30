@@ -1,7 +1,7 @@
 name: zuraffa_permissions_ios_example
 description: Offline verification example for zuraffa_permissions_ios.
 publish_to: none
-version: 8.0.0-dev.66
+version: 8.0.0-dev.72
 
 environment:
   sdk: ^3.11.0
@@ -13,9 +13,9 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core: ^8.0.0-dev.45
-  zuraffa_permissions: ^8.0.0-dev.66
-  zuraffa_permissions_platform_interface: ^8.0.0-dev.66
-  zuraffa_permissions_ios: ^8.0.0-dev.66
+  zuraffa_permissions: ^8.0.0-dev.72
+  zuraffa_permissions_platform_interface: ^8.0.0-dev.72
+  zuraffa_permissions_ios: ^8.0.0-dev.72
 
 dev_dependencies:
   flutter_test:
