@@ -41,6 +41,8 @@ class ZuraffaPermissionsPlugin :
     companion object {
         private const val CHANNEL_NAME = "zuraffa_permissions"
         private const val REQUEST_CODE = 40771
+        private const val PREFS_NAME = "zuraffa_permissions"
+        private const val KEY_REQUESTED_SCOPES = "requested_scopes"
 
         // Wire statuses (mirror of the Dart PermissionWireStatus).
         private const val GRANTED = "granted"
@@ -67,6 +69,14 @@ class ZuraffaPermissionsPlugin :
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = binding.applicationContext
+        // Restore the requested-scope set so PERMANENTLY_DENIED survives a
+        // process restart: the plugin is recreated on every cold start and
+        // must remember what the OS already denied.
+        hasEverRequested = binding.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getStringSet(KEY_REQUESTED_SCOPES, emptySet())
+            ?.toMutableSet()
+            ?: mutableSetOf()
         channel = MethodChannel(binding.binaryMessenger, CHANNEL_NAME).also {
             it.setMethodCallHandler(this)
         }
@@ -160,7 +170,7 @@ class ZuraffaPermissionsPlugin :
 
         val statuses = mutableMapOf<String, String>()
         for ((scope, androidPermissions) in pending) {
-            hasEverRequested.add(scope)
+            markRequested(scope)
             statuses[scope] = when {
                 androidPermissions.isEmpty() ->
                     // Unknown scope on Android: nothing to request.
@@ -189,6 +199,22 @@ class ZuraffaPermissionsPlugin :
     // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
+
+    /**
+     * Records that [scope] was requested and persists the set when it grows,
+     * so `checkScope` reports PERMANENTLY_DENIED after a process restart.
+     * The in-memory set still backs the same-process path; the write is
+     * skipped when the scope was already recorded.
+     */
+    private fun markRequested(scope: String) {
+        if (hasEverRequested.add(scope)) {
+            applicationContext
+                ?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.edit()
+                ?.putStringSet(KEY_REQUESTED_SCOPES, HashSet(hasEverRequested))
+                ?.apply()
+        }
+    }
 
     /** The Android permissions a scope maps to (empty = unsupported here). */
     private fun androidPermissionsFor(scope: String): List<String> {
