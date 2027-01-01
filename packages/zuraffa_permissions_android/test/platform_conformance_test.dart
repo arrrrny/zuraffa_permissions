@@ -5,7 +5,6 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_android/src/method_channel_zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_android/zuraffa_permissions_android.dart';
-import 'package:zuraffa_permissions_android/src/method_channel_zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_platform_interface/testing.dart';
 
 /// The Android implementation runs the family's canonical platform
@@ -15,7 +14,7 @@ import 'package:zuraffa_permissions_platform_interface/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-// The conformance suite's live-context invoke check requires the platform
+  // The conformance suite's live-context invoke check requires the platform
   // channel to answer Ok; mock it at Flutter's canonical test seam. setUp
   // re-registers before every suite test (tearDown alone would clear it
   // after the first test).
@@ -37,7 +36,10 @@ void main() {
   });
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, null);
+        .setMockMethodCallHandler(
+          MethodChannelZuraffaPermissions.channel,
+          null,
+        );
   });
 
   const harness = ZfaConformanceHarness(
