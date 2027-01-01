@@ -13,7 +13,7 @@ import 'package:zuraffa_permissions_platform_interface/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-// The conformance suite's live-context invoke check requires the platform
+  // The conformance suite's live-context invoke check requires the platform
   // channel to answer; mock it at Flutter's canonical test seam. The handler
   // covers the full channel protocol (checkPermissions, requestPermissions,
   // openSettings) so the live invoke never falls through to MissingPlugin.
