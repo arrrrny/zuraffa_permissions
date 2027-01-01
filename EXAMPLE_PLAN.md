@@ -2,8 +2,8 @@
 schema_version: 1
 repo: arrrrny/zuraffa_permissions
 layout: federated-plugin
-primary_package: zuraffa_permissions@8.0.0-dev.66
-generated_from_commit: 11efa3a
+primary_package: zuraffa_permissions@8.0.0-dev.72
+generated_from_commit: e7c0ae4
 existing_example_status: partial
 packages:
   - name: zuraffa_permissions

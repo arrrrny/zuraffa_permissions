@@ -1,16 +1,3 @@
-<!-- ZURAFFA-LAUNCH-PROMO (valid until Dec 1, 2026) -->
-## 🦒 [Zuraffa Browser](https://zuraffa.com) — now live
-
-<div align="center">
-  <a href="https://zuraffa.com"><img src="https://zuraffa.com/img/zuraffa-browser-home.jpg" alt="Zuraffa Browser — 10 Browsers. One window." width="800"></a>
-</div>
-
-**[Zuraffa Browser](https://zuraffa.com)** — the multi-tasking browser for AI agents & humans — is live on the [Mac App Store](https://apps.apple.com/app/id6811352058).
-
-🎁 **Launch offer: 6 months free with code `ZURAFFA`** — no credit card, no subscription, no payment. Redeem in-app until **Dec 1, 2026**.
-
----
-
 # zuraffa_permissions — monorepo
 
 Typed permission requests (check / request / openSettings) for the
@@ -102,15 +89,26 @@ enforces all of it in CI; the publish pipeline itself lives in
 
 ## CI
 
-[`.github/workflows/test.yml`](.github/workflows/test.yml) runs, for every
-federated member at the current fleet version: resolve against published
-packages, analyze, tests (concurrency capped at 2) and a
-`pub publish --dry-run` — plus the fleet parity check and the example
-app's headless tests (`packages/zuraffa_permissions/example`, the
-outcome-matrix demonstrator from
-[`specs/007-example-app-outcome-matrix`](specs/007-example-app-outcome-matrix/)).
+The [CI workflow](.github/workflows/ci.yml) runs on every push and pull
+request:
+
+- **member matrix** — the `federated` gate (via the pinned `zuraffa_ci`
+  reusable workflow) resolves each federated member against published
+  packages and runs analyze, tests with concurrency capped at 2, and a
+  `pub publish --dry-run`, plus the example app's headless tests
+  (`packages/zuraffa_permissions/example`, the outcome-matrix demonstrator
+  from [`specs/007-example-app-outcome-matrix`](specs/007-example-app-outcome-matrix/));
+- **fleet parity** — the `fleet-parity` job enforces mono versions, family
+  constraints and the README install guide (`scripts/check_fleet_versions.sh`);
+- **workspace gate** — the `workspace-gate` job runs format,
+  `dart analyze --fatal-infos`, the workspace contract test, the manifest
+  check, the zfa proof check, the API golden and, on pull requests, the TDD
+  branch verification.
+
 The example's `integration_test/` variants need a device or simulator and
 are not part of CI. The top-level `example/` directory holds only platform
-shells and no runnable app.
+shells and no runnable app. Native-compilation lanes (Android on
+ubuntu-latest, iOS + macOS on macos-latest, building the example app) run
+in their own workflow.
 
 See [`specs/`](specs/) for the spec-driven development records.

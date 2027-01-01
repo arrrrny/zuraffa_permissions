@@ -1,3 +1,16 @@
+# Changelog
+
+## Unreleased
+
+- `MethodChannelPermissionAdapter` moved into this package and now classifies
+  every boundary error with the v8 kernel taxonomy: a native
+  `PlatformException` answers `unexpected` / `platform_channel_error` (it no
+  longer maps `permission_denied` / `permanently_denied` to `policyDenied`, or
+  `timeout` to `timeout`), and a missing native registration answers
+  `not_found` / `platform_missing_plugin` (was `unexpected` /
+  `missing_plugin`). Consumers that branched on the old `kind` / `code` pairs
+  should match the taxonomy constants instead.
+
 ## 8.0.0-dev.72 - 2026-12-30
 
 Release 8.0.0-dev.72: core/codegen 8.0.0-dev.72, zorphy 3.11.8, zuraffa_ci 1.5.13, mutation_test 2.0.11, mutation_gate 0.20.2
@@ -29,17 +42,6 @@ dev.59 release: zorphy 3.11.0, zuraffa_ci 1.5.4, mutation_test 2.0.3, mutation_g
 ## 8.0.0-dev.58 - 2026-12-21
 
 - Mono-version fleet alignment to 8.0.0-dev.58; internal dependencies refreshed; xml override 7.1.0.
-
-## Unreleased
-
-- `MethodChannelPermissionAdapter` moved into this package and now classifies
-  every boundary error with the v8 kernel taxonomy: a native
-  `PlatformException` answers `unexpected` / `platform_channel_error` (it no
-  longer maps `permission_denied` / `permanently_denied` to `policyDenied`, or
-  `timeout` to `timeout`), and a missing native registration answers
-  `not_found` / `platform_missing_plugin` (was `unexpected` /
-  `missing_plugin`). Consumers that branched on the old `kind` / `code` pairs
-  should match the taxonomy constants instead.
 
 ## 8.0.0-dev.51 - 2026-12-18
 
@@ -80,8 +82,6 @@ Zuraffa 8.0.0-dev.45: zorphy ^3.9.5, zuraffa_core ^8.0.0-dev.45
 
 Mono-version fleet alignment to 7.3.2: outbound send port lands in zuraffa_intents (shareText/shareFiles behind ShareIntentService); the whole family ships at one version.
 
-# Changelog
-
 ## 7.3.0 - 2026-10-28
 
 - Mono-version fleet alignment: the whole zuraffa family ships at 7.3.0 together with the core.
@@ -103,8 +103,6 @@ Mono-version fleet alignment to 7.3.2: outbound send port lands in zuraffa_inten
 
 - Publish pipeline adopted from the zikzak_inappwebview flow: `scripts/prepare_for_publish.sh`,
   `scripts/publish.sh`, `scripts/push_to_master.sh` and `PUBLISH.md`.
-
-# Changelog
 
 ## 1.0.0
 

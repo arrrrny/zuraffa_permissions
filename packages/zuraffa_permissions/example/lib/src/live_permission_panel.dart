@@ -104,9 +104,10 @@ class _LivePermissionPanelState extends State<LivePermissionPanel> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Runs the stack registerPermissionDependencies wired: the '
-                  'method-channel adapters on Android/iOS/macOS, the pure-Dart '
-                  'in-memory fallback elsewhere. Requests hit the real OS.',
+                  'Runs the stack wired through PermissionsModule and the '
+                  'registered platform port: the method-channel adapters on '
+                  'Android/iOS/macOS, the pure-Dart in-memory fallback '
+                  'elsewhere. Requests hit the real OS.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
