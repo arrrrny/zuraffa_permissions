@@ -22,7 +22,7 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core:
-    version: ^8.0.0-dev.70
+    version: ^8.0.0-dev.72
   zuraffa_permissions:
     version: ^8.0.0-dev.72
   zuraffa_permissions_platform_interface:
