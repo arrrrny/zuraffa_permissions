@@ -45,7 +45,9 @@ void main() {
     final nextCase = body.indexOf('case ', armIndex + arm.length);
     final nextUnknown = body.indexOf('@unknown default', armIndex + arm.length);
     final stops = [nextCase, nextUnknown].where((i) => i != -1);
-    final stop = stops.isEmpty ? body.length : stops.reduce((a, b) => a < b ? a : b);
+    final stop = stops.isEmpty
+        ? body.length
+        : stops.reduce((a, b) => a < b ? a : b);
     return body.substring(armIndex, stop);
   }
 
@@ -119,7 +121,10 @@ void main() {
     test('check reports granted scopes as granted', () {
       final source = File(pluginPath).readAsStringSync();
       final body = bodyOf(source, 'notificationStatus');
-      final grantedArm = armTail(body, 'case .authorized, .provisional, .ephemeral:');
+      final grantedArm = armTail(
+        body,
+        'case .authorized, .provisional, .ephemeral:',
+      );
       expect(
         grantedArm,
         contains('granted'),
