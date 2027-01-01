@@ -106,9 +106,14 @@ jobs:
       - name: zfa proof check
         run: |
           # Pinned: an unpinned CLI lets a new codegen release flip the gate
-          # with no repo change. 8.0.0-dev.8+ has an ambiguous Field import
-          # (code_builder vs zorphy_annotation) — see zuraffa_codegen#2654.
-          dart pub global activate zuraffa_codegen 8.0.0-dev.7
+          # with no repo change. The pin must be a buildable version whose
+          # `zfa` also ships the `tdd` subcommand (the step below calls it):
+          # 8.0.0-dev.7 builds but its zfa has no `tdd`; 8.0.0-dev.58 and
+          # 8.0.0-dev.72+ fail to build zuraffa_codegen:zfa with the ambiguous
+          # `Field` import (code_builder vs zorphy_annotation) — see
+          # zuraffa_codegen#2654. 8.0.0-dev.71 is the newest buildable
+          # version that ships `zfa tdd`.
+          dart pub global activate zuraffa_codegen 8.0.0-dev.71
           dart pub global run zuraffa_codegen:zfa proof check
 
       # TDD evidence on the branch: a PR touching lib/ records its red-green
