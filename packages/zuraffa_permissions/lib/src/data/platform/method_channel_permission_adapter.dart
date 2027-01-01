@@ -71,7 +71,14 @@ class MethodChannelPermissionAdapter implements PermissionPort {
       _guard.run(platform.openSettings, context: context);
 
   @override
-  Future<void> dispose() => platform.dispose();
+  Future<void> dispose() async {
+    try {
+      await platform.dispose();
+    } on Object {
+      // The ZfaPlatformPort contract is idempotent and never throws; a
+      // platform that violates it must not propagate into teardown.
+    }
+  }
 
   static PermissionStatus _toStatus(String? wire) {
     switch (wire) {
