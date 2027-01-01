@@ -39,7 +39,6 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, null);
   });
-  });
 
   const harness = ZfaConformanceHarness(
     group: group,

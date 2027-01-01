@@ -28,5 +28,19 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This example app exercises camera permission handling for the zuraffa_permissions plugin.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This example app exercises microphone permission handling for the zuraffa_permissions plugin.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This example app exercises photo library permission handling for the zuraffa_permissions plugin.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>This example app exercises contacts permission handling for the zuraffa_permissions plugin.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>This example app exercises calendars permission handling for the zuraffa_permissions plugin.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>This example app exercises full calendar access permission handling for the zuraffa_permissions plugin.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>This example app exercises Face ID permission handling for the zuraffa_permissions plugin.</string>
 </dict>
 </plist>
