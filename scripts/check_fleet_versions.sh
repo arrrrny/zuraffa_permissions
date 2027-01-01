@@ -43,6 +43,12 @@ dep_field() { # <pubspec> <dep> <field>
         $0 == "  " dep ":" { inblk = 1; next }
         inblk && /^  [^ ]/ { inblk = 0 }
         inblk && index($0, "    " field ": ") == 1 { print substr($0, length("    " field ": ") + 1); exit }
+        # inline form: "  dep: value" (single-line constraint, as in the
+        # workspace example manifests) — no hosted: block, so never a
+        # non-default registry here
+        $0 ~ "^  " dep ": " && field == "version" {
+            sub(/^  [^:]+:[ ]*/, ""); print $0; exit
+        }
     ' "$1"
 }
 
@@ -77,6 +83,43 @@ done
 
 for member in zuraffa_permissions_android zuraffa_permissions_ios zuraffa_permissions_macos; do
     check_pub_dev_dep "packages/$member/pubspec.yaml" zuraffa_permissions_platform_interface
+done
+
+# The app package's sibling constraint on the interface (issue #58: the script
+# looped the three adapters but never the app package's dependency on the
+# interface, so that constraint could drift undetected).
+check_pub_dev_dep "packages/zuraffa_permissions/pubspec.yaml" zuraffa_permissions_platform_interface
+
+# The four workspace example manifests are workspace members too, so they carry
+# the same mono lockstep (issue #58: their versions moved while their
+# in-family constraints stayed stale). Reuses check_pub_dev_dep; path_version_of
+# is the explicit-path counterpart of version_of (which keeps its <member>
+# signature for the member loops above).
+path_version_of() { # <pubspec path>
+    grep '^version:' "$1" | sed 's/version: //' | tr -d '[:space:]'
+}
+EXAMPLE_MANIFESTS=(
+    packages/zuraffa_permissions/example/pubspec.yaml
+    packages/zuraffa_permissions_android/example/pubspec.yaml
+    packages/zuraffa_permissions_ios/example/pubspec.yaml
+    packages/zuraffa_permissions_macos/example/pubspec.yaml
+)
+for example in "${EXAMPLE_MANIFESTS[@]}"; do
+    example_version="$(path_version_of "$example")"
+    [ "$example_version" = "$VERSION" ] \
+        || fail "$example is at $example_version, fleet is at $VERSION — workspace examples must be in mono lockstep"
+    # every example declares the kernel, the app and the interface; each also
+    # declares its own adapter — the app example declares all three adapters,
+    # each adapter example its own
+    case "$example" in
+        *zuraffa_permissions_android/example*) example_adapters="zuraffa_permissions_android" ;;
+        *zuraffa_permissions_ios/example*) example_adapters="zuraffa_permissions_ios" ;;
+        *zuraffa_permissions_macos/example*) example_adapters="zuraffa_permissions_macos" ;;
+        *) example_adapters="zuraffa_permissions_android zuraffa_permissions_ios zuraffa_permissions_macos" ;;
+    esac
+    for dep in zuraffa_core zuraffa_permissions zuraffa_permissions_platform_interface $example_adapters; do
+        check_pub_dev_dep "$example" "$dep"
+    done
 done
 
 grep -q "hosted: https://pub.zuzu.dev" README.md \
