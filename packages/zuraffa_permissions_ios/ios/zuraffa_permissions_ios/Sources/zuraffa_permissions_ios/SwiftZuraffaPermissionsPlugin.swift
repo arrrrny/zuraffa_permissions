@@ -127,23 +127,33 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
 
   /// Requests one scope, resolving with the post-prompt status.
   private func requestScope(scope: String, completion: @escaping (String) -> Void) {
+    // Capture the repeat BEFORE inserting: a scope requested once and denied
+    // again reports permanentlyDenied on the second request.
+    let isRepeat = requestedScopes.contains(scope)
     requestedScopes.insert(scope)
+
+    // One escalation boundary: every helper result passes through `resolve`,
+    // which maps a repeated denial to permanentlyDenied. biometrics and the
+    // default arm are not prompt results and resolve directly.
+    let resolve: (String) -> Void = { status in
+      completion(self.escalate(status: status, isRepeat: isRepeat))
+    }
 
     switch scope {
     case "camera":
-      requestAV(.video, completion: completion)
+      requestAV(.video, completion: resolve)
     case "microphone":
-      requestAV(.audio, completion: completion)
+      requestAV(.audio, completion: resolve)
     case "photos":
-      requestPhotos(completion: completion)
+      requestPhotos(completion: resolve)
     case "notifications":
-      requestNotifications(completion: completion)
+      requestNotifications(completion: resolve)
     case "locationWhenInUse", "locationAlways":
-      requestLocation(always: scope == "locationAlways", completion: completion)
+      requestLocation(always: scope == "locationAlways", completion: resolve)
     case "contacts":
-      requestContacts(completion: completion)
+      requestContacts(completion: resolve)
     case "calendar":
-      requestCalendar(completion: completion)
+      requestCalendar(completion: resolve)
     case "biometrics":
       // Biometrics (LocalAuthentication) needs no permission prompt —
       // it is always usable once enrolled; the check reports capability.
@@ -171,11 +181,11 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
   ) {
     let status = avStatus(for: mediaType)
     if status != undetermined {
-      completion(escalate(status: status))
+      completion(status)
       return
     }
     AVCaptureDevice.requestAccess(for: mediaType) { grantedAccess in
-      completion(self.escalate(status: grantedAccess ? self.granted : self.denied))
+      completion(grantedAccess ? self.granted : self.denied)
     }
   }
 
@@ -195,7 +205,7 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
   private func requestPhotos(completion: @escaping (String) -> Void) {
     let status = photoStatus()
     if status != undetermined {
-      completion(escalate(status: status))
+      completion(status)
       return
     }
     PHPhotoLibrary.requestAuthorization { newStatus in
@@ -208,7 +218,7 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
       case .notDetermined: mapped = self.undetermined
       @unknown default: mapped = self.undetermined
       }
-      completion(self.escalate(status: mapped))
+      completion(mapped)
     }
   }
 
@@ -232,7 +242,7 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
     UNUserNotificationCenter.current().requestAuthorization(options: [
       .alert, .badge, .sound,
     ]) { grantedAccess, _ in
-      completion(self.escalate(status: grantedAccess ? self.granted : self.denied))
+      completion(grantedAccess ? self.granted : self.denied)
     }
   }
 
@@ -270,7 +280,7 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
     let manager = CLLocationManager()
     let status = locationStatus(always: always)
     if status != undetermined {
-      completion(escalate(status: status))
+      completion(status)
       return
     }
 
@@ -280,7 +290,7 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
         attempts += 1
         let current = self.locationStatus(always: always)
         if current != self.undetermined || attempts >= 200 {
-          completion(self.escalate(status: current))
+          completion(current)
         } else {
           poll()
         }
@@ -312,11 +322,11 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
   private func requestContacts(completion: @escaping (String) -> Void) {
     let status = contactsStatus()
     if status != undetermined {
-      completion(escalate(status: status))
+      completion(status)
       return
     }
     CNContactStore().requestAccess(for: .contacts) { grantedAccess, _ in
-      completion(self.escalate(status: grantedAccess ? self.granted : self.denied))
+      completion(grantedAccess ? self.granted : self.denied)
     }
   }
 
@@ -347,11 +357,11 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
   private func requestCalendar(completion: @escaping (String) -> Void) {
     let status = calendarStatus()
     if status != undetermined {
-      completion(escalate(status: status))
+      completion(status)
       return
     }
     EKEventStore().requestAccess(to: .event) { grantedAccess, _ in
-      completion(self.escalate(status: grantedAccess ? self.granted : self.denied))
+      completion(grantedAccess ? self.granted : self.denied)
     }
   }
 
@@ -391,12 +401,14 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
   // MARK: - Permanent-denial heuristic
 
   /// Escalates a post-request denial to permanentlyDenied when the scope
-  /// has now been denied after an explicit prompt (iOS cannot tell us
-  /// directly; this matches the UX users see: after they tap "Don't
-  /// Allow" the OS will not re-prompt without a settings visit).
-  private func escalate(status: String) -> String {
-    // Deliberately conservative: only denials escalate, and only for
-    // scopes already requested (checked at entry to requestScope).
-    return status
+  /// has now been denied after an explicit prompt and was already requested
+  /// (iOS cannot tell us directly; this matches the UX users see: after they
+  /// tap "Don't Allow" the OS will not re-prompt without a settings visit).
+  /// Only a repeated denial escalates; a first request that is denied stays
+  /// `denied`, and non-denied statuses (granted/limited/restricted/
+  /// undetermined) pass through unchanged.
+  private func escalate(status: String, isRepeat: Bool) -> String {
+    guard status == denied, isRepeat else { return status }
+    return permanentlyDenied
   }
 }
