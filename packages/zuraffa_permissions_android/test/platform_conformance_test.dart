@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_core/testing.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
+import 'package:zuraffa_permissions_android/src/method_channel_zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_android/zuraffa_permissions_android.dart';
 import 'package:zuraffa_permissions_android/src/method_channel_zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_platform_interface/testing.dart';
@@ -14,25 +15,30 @@ import 'package:zuraffa_permissions_platform_interface/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  // The conformance checklist drives the real MethodChannel adapter. In a
-  // unit test the channel is answered at the messenger seam (the same seam
-  // method_channel_client_test.dart uses) so a live invoke can answer Ok;
-  // the stop()/leak assertions below remain genuine.
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  messenger.setMockMethodCallHandler(
-    MethodChannelZuraffaPermissions.channel,
-    (call) async => switch (call.method) {
-      'checkPermissions' || 'requestPermissions' => {'camera': 'granted'},
-      'openSettings' => true,
-      _ => null,
-    },
-  );
-  tearDownAll(() {
-    messenger.setMockMethodCallHandler(
-      MethodChannelZuraffaPermissions.channel,
-      null,
-    );
+// The conformance suite's live-context invoke check requires the platform
+  // channel to answer Ok; mock it at Flutter's canonical test seam. setUp
+  // re-registers before every suite test (tearDown alone would clear it
+  // after the first test).
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
+          call,
+        ) async {
+          switch (call.method) {
+            case 'checkPermissions':
+            case 'requestPermissions':
+              return <String, String>{'camera': 'granted'};
+            case 'openSettings':
+              return true;
+            default:
+              return null;
+          }
+        });
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, null);
+  });
   });
 
   const harness = ZfaConformanceHarness(

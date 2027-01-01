@@ -301,6 +301,78 @@ void main() {
         expect(permissions.valueOrNull, hasLength(ids.length));
       },
     );
+
+    test('a dangling grant is skipped, not fatal (FR-003)', () async {
+      // perm.ghost has no Permission entity: the grant outlives the entity.
+      await grantPermission.execute(
+        UserPermission.fromTrusted(
+          userId: 'user-6',
+          permissionId: 'perm.ghost',
+          grantedAt: 1700000000000,
+        ),
+        context,
+      );
+      await grantPermission.execute(
+        UserPermission.fromTrusted(
+          userId: 'user-6',
+          permissionId: 'perm.camera.read',
+          grantedAt: 1700000000001,
+        ),
+        context,
+      );
+      final permissions = await listUserPermissions.execute(
+        const ListUserPermissionsParams(userId: 'user-6'),
+        context,
+      );
+      expect(
+        permissions.isOk,
+        isTrue,
+        reason: 'one dangling grant must not fail the whole list',
+      );
+      final ids = permissions.valueOrNull!.map((p) => p.id).toSet();
+      expect(ids, {
+        'perm.camera.read',
+      }, reason: 'the dangling grant is skipped, the real permission resolves');
+      expect(permissions.valueOrNull, hasLength(1));
+    });
+
+    test(
+      'a repository-level failure still fails the whole list (FR-003)',
+      () async {
+        final store = InMemoryPermissionStore();
+        final userPermissionRepo = InMemoryUserPermissionDataSource(store);
+        final userRoleRepo = InMemoryUserRoleDataSource(store);
+        final rolePermissionRepo = InMemoryRolePermissionDataSource(store);
+
+        await GrantPermissionToUserUseCase(userPermissionRepo).execute(
+          UserPermission.fromTrusted(
+            userId: 'user-7',
+            permissionId: 'perm.camera.read',
+            grantedAt: 1700000000000,
+          ),
+          context,
+        );
+
+        final useCase = ListUserPermissionsUseCase(
+          userPermissionRepo,
+          userRoleRepo,
+          rolePermissionRepo,
+          _AlwaysFailingPermissionRepository(),
+        );
+        final result = await useCase.execute(
+          const ListUserPermissionsParams(userId: 'user-7'),
+          context,
+        );
+        expect(result.isErr, isTrue);
+        expect(
+          result.errorOrNull!.code,
+          isNot('not_found'),
+          reason:
+              'a repository-level failure must propagate, not be skipped as a '
+              'dangling grant',
+        );
+      },
+    );
   });
 
   group('FR-002/FR-004: the module replaces the service locator', () {
@@ -344,4 +416,29 @@ void main() {
       },
     );
   });
+}
+
+/// Permission repository whose reads always fail with a non-`not_found`
+/// failure — the repository-level failure the fix must propagate instead of
+/// swallowing it as a dangling grant.
+class _AlwaysFailingPermissionRepository implements PermissionRepository {
+  const _AlwaysFailingPermissionRepository();
+
+  @override
+  Future<Result<Permission, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  ) async => Err(AppFailure.unexpected(message: 'repository exploded'));
+
+  @override
+  Future<Result<List<Permission>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  ) async => Err(AppFailure.unexpected(message: 'repository exploded'));
+
+  @override
+  Future<Result<Permission, AppFailure>> create(
+    Permission entity,
+    ZfaContext context,
+  ) async => Err(AppFailure.unexpected(message: 'repository exploded'));
 }
