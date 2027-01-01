@@ -10,7 +10,7 @@ environment:
 
 dependencies:
   zuraffa_core:
-    version: ^8.0.0-dev.72
+    version: ^8.0.0-dev.75
 
 dev_dependencies:
   lints: ^6.0.0

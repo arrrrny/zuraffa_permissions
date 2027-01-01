@@ -132,7 +132,12 @@ class InMemoryPermissionDataSource implements PermissionRepository {
       InMemoryStoreOps.filter<Permission>(
         store.permissions.values,
         query,
-        (p) => {'id': p.id, 'name': p.name, 'scopeId': p.scopeId},
+        (p) => {
+          'id': p.id,
+          'name': p.name,
+          'description': p.description,
+          'scopeId': p.scopeId,
+        },
       ),
     );
   }
@@ -183,7 +188,7 @@ class InMemoryRoleDataSource implements RoleRepository {
       InMemoryStoreOps.filter<Role>(
         store.roles.values,
         query,
-        (r) => {'id': r.id, 'name': r.name},
+        (r) => {'id': r.id, 'name': r.name, 'description': r.description},
       ),
     );
   }
@@ -234,7 +239,11 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
       InMemoryStoreOps.filter<UserPermission>(
         store.userPermissions.values,
         query,
-        (g) => {'userId': g.userId, 'permissionId': g.permissionId},
+        (g) => {
+          'userId': g.userId,
+          'permissionId': g.permissionId,
+          'grantedAt': g.grantedAt,
+        },
       ),
     );
   }
@@ -309,7 +318,11 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
       InMemoryStoreOps.filter<UserRole>(
         store.userRoles.values,
         query,
-        (a) => {'userId': a.userId, 'roleId': a.roleId},
+        (a) => {
+          'userId': a.userId,
+          'roleId': a.roleId,
+          'assignedAt': a.assignedAt,
+        },
       ),
     );
   }
