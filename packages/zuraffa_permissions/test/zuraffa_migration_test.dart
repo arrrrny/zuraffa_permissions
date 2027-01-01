@@ -344,15 +344,6 @@ void main() {
         final userRoleRepo = InMemoryUserRoleDataSource(store);
         final rolePermissionRepo = InMemoryRolePermissionDataSource(store);
 
-        await createPermission.execute(
-          Permission.fromTrusted(
-            id: 'perm.camera.read',
-            name: 'Read camera',
-            description: '',
-            scopeId: 'camera',
-          ),
-          context,
-        );
         await GrantPermissionToUserUseCase(userPermissionRepo).execute(
           UserPermission.fromTrusted(
             userId: 'user-7',
