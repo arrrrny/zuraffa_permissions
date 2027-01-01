@@ -4,6 +4,7 @@ import 'package:zuraffa_core/testing.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_android/zuraffa_permissions_android.dart';
+import 'package:zuraffa_permissions_android/src/method_channel_zuraffa_permissions.dart';
 import 'package:zuraffa_permissions_platform_interface/testing.dart';
 
 /// The Android implementation runs the family's canonical platform
@@ -12,6 +13,28 @@ import 'package:zuraffa_permissions_platform_interface/testing.dart';
 /// map into the taxonomy, and `ZfaModule.stop()` must release everything.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // The suite drives the real MethodChannel adapter, but a host unit test has
+  // no native Android implementation behind the `zuraffa_permissions` channel.
+  // Mock it through flutter_test's canonical
+  // TestDefaultBinaryMessengerBinding seam (the same seam the package's
+  // method_channel_client_test uses) so a live context answers Ok instead of a
+  // MissingPluginException, and let the conformance assertions prove the
+  // adapter + module end to end.
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          MethodChannelZuraffaPermissions.channel,
+          (call) async => {'camera': 'granted'},
+        );
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          MethodChannelZuraffaPermissions.channel,
+          null,
+        );
+  });
 
   const harness = ZfaConformanceHarness(
     group: group,
