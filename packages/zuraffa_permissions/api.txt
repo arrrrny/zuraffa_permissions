@@ -2,7 +2,7 @@ environment:
   flutter: >=3.41.0
   sdk: ^3.11.0
 package:zuraffa_permissions/zuraffa_permissions.dart:
-  permissionPlatformPorts (static getter: ZfaPlatformPortRegistry<PermissionPort>)
+  permissionPlatformPorts (static getter: PermissionPlatformPorts)
   registeredPlatformPort (static getter: PermissionPort?)
   clearPlatformPermissionPort (function: Future<void> Function())
   defaultPermissionPort (function: PermissionPort Function())
@@ -223,6 +223,9 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     withId (method: PermissionPatch Function(String))
     withName (method: PermissionPatch Function(String))
     withScopeId (method: PermissionPatch Function(String))
+  PermissionPlatformPorts (class extends Object, final):
+    new (constructor: PermissionPlatformPorts Function())
+    port (getter: PermissionPort)
   PermissionPort (class extends Object implements ZfaPlatformPort, abstract):
     new (constructor: PermissionPort Function())
     check (method: Future<Result<PermissionStatus, AppFailure>> Function(String, ZfaContext))

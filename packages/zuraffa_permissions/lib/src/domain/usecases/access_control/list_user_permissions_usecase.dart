@@ -17,6 +17,14 @@ class ListUserPermissionsParams {
 /// Access control (FR-003): resolves a user's effective permissions by
 /// merging direct grants with permissions inherited through assigned
 /// roles, deduplicated by permission id.
+///
+/// A grant whose [Permission] entity no longer exists (a dangling grant —
+/// the permission was deleted after the grant, or a backed datasource
+/// wrote a stale row) is skipped instead of failing the whole query:
+/// referential integrity is not this use case's contract, and one dangling
+/// grant must not cost the user their other permissions. A repository-level
+/// failure (anything other than the per-entity `not_found`) still fails the
+/// query unchanged.
 class ListUserPermissionsUseCase {
   ListUserPermissionsUseCase(
     this._userPermissions,
@@ -65,7 +73,13 @@ class ListUserPermissionsUseCase {
         EntityQuery(params: {'id': id}),
         context,
       );
-      if (permission.isErr) return Err(permission.errorOrNull!);
+      if (permission.isErr) {
+        final failure = permission.errorOrNull!;
+        // A dangling grant (the Permission entity is gone) is skipped; every
+        // other repository failure still fails the query unchanged.
+        if (failure.code == 'not_found') continue;
+        return Err(failure);
+      }
       resolved.add(permission.valueOrNull!);
     }
     return Ok(resolved);

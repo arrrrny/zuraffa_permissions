@@ -113,6 +113,24 @@ void main() {
         reason: 'the prompt outcome maps onto granted/denied',
       );
     });
+
+    test('notificationStatus does not block the platform thread', () {
+      final source = File(pluginPath).readAsStringSync();
+      final body = bodyOf(source, 'notificationStatus');
+      expect(
+        body,
+        contains('getNotificationSettings'),
+        reason: 'the check still reads the notification settings',
+      );
+      expect(
+        body,
+        isNot(contains('DispatchSemaphore')),
+        reason:
+            'the check must not wait on a DispatchSemaphore — a synchronous '
+            'wait stalls the platform thread up to 2s and reports '
+            'undetermined for a granted scope when the callback lands late',
+      );
+    });
   });
 
   group('openSettings (Notifications pane parity)', () {
