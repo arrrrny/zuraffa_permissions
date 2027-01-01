@@ -7,6 +7,7 @@
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
+import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart';
 
 /// A platform stand-in that counts the releases the registry performs.
 class _PlatformPort extends InMemoryPermissionAdapter {
@@ -15,6 +16,29 @@ class _PlatformPort extends InMemoryPermissionAdapter {
   @override
   Future<void> dispose() async {
     disposeCalls++;
+  }
+}
+
+/// A platform port whose [dispose] throws, violating the
+/// [ZfaPlatformPort.dispose] contract ("must not throw"). The bug under test:
+/// such a port used to make [PermissionsModule.stop] throw and skip the
+/// registry reset.
+class _ThrowingPlatformPort extends InMemoryPermissionAdapter {
+  @override
+  Future<void> dispose() async {
+    throw Exception('native port dispose failed');
+  }
+}
+
+/// A native platform whose [dispose] throws, violating the
+/// [ZuraffaPermissionsPlatform.dispose] contract.
+class _ThrowingPlatform extends DefaultZuraffaPermissionsPlatform {
+  int disposeCalls = 0;
+
+  @override
+  Future<void> dispose() async {
+    disposeCalls++;
+    throw Exception('native dispose failed');
   }
 }
 
@@ -109,6 +133,39 @@ void main() {
   });
 
   group('PermissionsModule lifecycle', () {
+    test('stop completes and resets when the platform port dispose throws',
+        () async {
+      // The bug: a platform port whose dispose() violates the contract
+      // (ZfaPlatformPort.dispose must not throw) used to make stop() throw
+      // and skip the registry reset, leaving a disposed port cached.
+      registerPlatformPermissionPort(_ThrowingPlatformPort.new);
+      final throwing = permissionPlatformPorts.port;
+      expect(throwing, isA<_ThrowingPlatformPort>());
+
+      final module = PermissionsModule();
+      await module.start(context);
+
+      await expectLater(module.stop(), completes);
+
+      // The reset ran despite the throwing dispose: the probe is cleared and
+      // the registry forgot the throwing port, so the next read rebuilds a
+      // fresh port instead of returning the disposed one.
+      expect(registeredPlatformPort, isNull);
+      final rebuilt = permissionPlatformPorts.port;
+      expect(rebuilt, isNot(same(throwing)));
+      expect(rebuilt, isA<_ThrowingPlatformPort>());
+
+      // Leave the process-wide registry clean: the rebuilt port throws too,
+      // so clear it guardedly (the file tearDown must not see a throwing
+      // cached port).
+      try {
+        await clearPlatformPermissionPort();
+      } on Object {
+        // The rebuilt port's dispose throws by design; the registry is
+        // already reset and forgotten.
+      }
+    });
+
     test('stop releases the platform port and rebuilds it later', () async {
       registerPlatformPermissionPort(_PlatformPort.new);
       final module = PermissionsModule();
@@ -151,5 +208,17 @@ void main() {
     expect(() => registerPlatformPermissionPort(() => port), throwsStateError);
     expect(port.disposeCalls, 1);
     expect(registeredPlatformPort, isNull);
+  });
+
+  test('MethodChannelPermissionAdapter.dispose swallows a throwing '
+      'platform.dispose', () async {
+    // The bug: the adapter propagated any throw from platform.dispose()
+    // instead of honouring the never-throw contract.
+    final platform = _ThrowingPlatform();
+    final adapter = MethodChannelPermissionAdapter(platform: platform);
+
+    await expectLater(adapter.dispose(), completes);
+
+    expect(platform.disposeCalls, 1);
   });
 }
