@@ -25,7 +25,11 @@ void main() {
   /// target code, not prose.
   String bodyOf(String source, String declaration) {
     final start = source.indexOf(declaration);
-    expect(start, isNonNegative, reason: '$declaration must exist in the plugin');
+    expect(
+      start,
+      isNonNegative,
+      reason: '$declaration must exist in the plugin',
+    );
     // The next member starts at exactly 4-space indent (class members); body
     // lines sit at 8+ and cannot match. Slice first — firstMatch takes no
     // offset — then cut at the match.
@@ -65,7 +69,9 @@ void main() {
       final body = bodyOf(source, 'private fun markRequested');
       expect(
         body,
-        contains('putStringSet(KEY_REQUESTED_SCOPES, HashSet(hasEverRequested))'),
+        contains(
+          'putStringSet(KEY_REQUESTED_SCOPES, HashSet(hasEverRequested))',
+        ),
         reason:
             'the requested set must be written back on every newly requested '
             'scope so it survives a process restart',
@@ -77,52 +83,60 @@ void main() {
       );
     });
 
-    test('the request completion routes through markRequested, not a bare add',
-        () {
-      final source = File(pluginPath).readAsStringSync();
-      final body = bodyOf(source, 'override fun onRequestPermissionsResult');
-      expect(
-        body,
-        contains('markRequested(scope)'),
-        reason: 'every completed request must go through the persisting helper',
-      );
-      expect(
-        body,
-        isNot(contains('hasEverRequested.add(scope)')),
-        reason:
-            'the bare in-memory add must be gone — a direct add would drop '
-            'the persistence write and leave the restart bug in place',
-      );
-    });
+    test(
+      'the request completion routes through markRequested, not a bare add',
+      () {
+        final source = File(pluginPath).readAsStringSync();
+        final body = bodyOf(source, 'override fun onRequestPermissionsResult');
+        expect(
+          body,
+          contains('markRequested(scope)'),
+          reason:
+              'every completed request must go through the persisting helper',
+        );
+        expect(
+          body,
+          isNot(contains('hasEverRequested.add(scope)')),
+          reason:
+              'the bare in-memory add must be gone — a direct add would drop '
+              'the persistence write and leave the restart bug in place',
+        );
+      },
+    );
 
-    test('checkScope still returns PERMANENTLY_DENIED when the scope was requested',
-        () {
-      final source = File(pluginPath).readAsStringSync();
-      final body = bodyOf(source, 'private fun checkScope');
-      expect(
-        body,
-        contains('hasEverRequested.contains(scope) -> PERMANENTLY_DENIED'),
-        reason: 'the persisted marker must still map to PERMANENTLY_DENIED',
-      );
-      expect(
-        body,
-        contains('shouldShowRationale -> DENIED'),
-        reason:
-            'a dialog-still-showing denial must stay DENIED — persisting the '
-            'marker must not flip rationale==false denials to permanentlyDenied',
-      );
-    });
+    test(
+      'checkScope still returns PERMANENTLY_DENIED when the scope was requested',
+      () {
+        final source = File(pluginPath).readAsStringSync();
+        final body = bodyOf(source, 'private fun checkScope');
+        expect(
+          body,
+          contains('hasEverRequested.contains(scope) -> PERMANENTLY_DENIED'),
+          reason: 'the persisted marker must still map to PERMANENTLY_DENIED',
+        );
+        expect(
+          body,
+          contains('shouldShowRationale -> DENIED'),
+          reason:
+              'a dialog-still-showing denial must stay DENIED — persisting the '
+              'marker must not flip rationale==false denials to permanentlyDenied',
+        );
+      },
+    );
 
-    test('detach does not clear the persisted set (it must survive restart)',
-        () {
-      final source = File(pluginPath).readAsStringSync();
-      final body = bodyOf(source, 'override fun onDetachedFromEngine');
-      expect(
-        body,
-        isNot(contains('PREFS_NAME')),
-        reason: 'detach must not touch the prefs — the set must survive a '
-            'process restart',
-      );
-    });
+    test(
+      'detach does not clear the persisted set (it must survive restart)',
+      () {
+        final source = File(pluginPath).readAsStringSync();
+        final body = bodyOf(source, 'override fun onDetachedFromEngine');
+        expect(
+          body,
+          isNot(contains('PREFS_NAME')),
+          reason:
+              'detach must not touch the prefs — the set must survive a '
+              'process restart',
+        );
+      },
+    );
   });
 }
