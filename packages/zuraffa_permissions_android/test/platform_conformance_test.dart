@@ -23,10 +23,15 @@ void main() {
         .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
           call,
         ) async {
-          if (call.method == 'checkPermissions') {
-            return <String, String>{'camera': 'granted'};
+          switch (call.method) {
+            case 'checkPermissions':
+            case 'requestPermissions':
+              return <String, String>{'camera': 'granted'};
+            case 'openSettings':
+              return true;
+            default:
+              return null;
           }
-          return null;
         });
   });
   tearDown(() {
