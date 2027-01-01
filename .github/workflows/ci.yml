@@ -110,6 +110,7 @@ jobs:
           # compiles — 51 and 71+ hit a code_builder/zorphy_annotation
           # duplicate-import error in zuraffa_codegen's own sources
           # (zuraffa_codegen#2654).
+          # WORKAROUND(zuraffa_codegen-field-import): https://github.com/arrrrny/zuraffa_codegen/issues/2654 — .workarounds/zuraffa_codegen-field-import/workaround.md
           dart pub global activate zuraffa_codegen 8.0.0-dev.70
           dart pub global run zuraffa_codegen:zfa proof check
 
@@ -123,6 +124,7 @@ jobs:
           # The proof step pins 8.0.0-dev.70, which has no tdd command, and
           # 8.0.0-dev.72-74 do not compile (#2654). 8.0.0-dev.71 is the
           # newest compiling version that ships `zfa tdd verify`.
+          # WORKAROUND(zuraffa_codegen-field-import): https://github.com/arrrrny/zuraffa_codegen/issues/2654 — .workarounds/zuraffa_codegen-field-import/workaround.md
           dart pub global activate zuraffa_codegen 8.0.0-dev.71
           dart pub global run zuraffa_codegen:zfa tdd verify --branch --base "origin/${{ github.base_ref }}"
 
