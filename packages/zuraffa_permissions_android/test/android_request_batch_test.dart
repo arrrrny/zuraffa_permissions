@@ -31,49 +31,96 @@ void main() {
       File(pluginPath).readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
 
   test('plugin source exists in the android module', () {
-    expect(File(pluginPath).existsSync(), isTrue,
-        reason: 'expected $pluginPath to exist');
+    expect(
+      File(pluginPath).existsSync(),
+      isTrue,
+      reason: 'expected $pluginPath to exist',
+    );
   });
 
-  test('a PendingBatch holder carries the immediate scopes and a FIFO queue exists', () {
-    final source = pluginSource();
-    expect(source, contains('data class PendingBatch'),
-        reason: 'the batch must carry scopes/immediate/result as one holder '
-            'so the active request is never dropped');
-    expect(source, contains('val immediate'),
-        reason: 'the batch must store the immediate map so it can be merged '
-            'into the reply when the OS dialog answers');
-    expect(source, contains('pendingQueue'),
-        reason: 'a second request must queue behind the active batch instead '
-            'of overwriting it and orphaning the first Result');
-  });
+  test(
+    'a PendingBatch holder carries the immediate scopes and a FIFO queue exists',
+    () {
+      final source = pluginSource();
+      expect(
+        source,
+        contains('data class PendingBatch'),
+        reason:
+            'the batch must carry scopes/immediate/result as one holder '
+            'so the active request is never dropped',
+      );
+      expect(
+        source,
+        contains('val immediate'),
+        reason:
+            'the batch must store the immediate map so it can be merged '
+            'into the reply when the OS dialog answers',
+      );
+      expect(
+        source,
+        contains('pendingQueue'),
+        reason:
+            'a second request must queue behind the active batch instead '
+            'of overwriting it and orphaning the first Result',
+      );
+    },
+  );
 
   test('onRequestPermissionsResult merges immediate + computed statuses', () {
-    final body = bodyOf(pluginSource(), 'override fun onRequestPermissionsResult');
-    expect(body, contains('immediate +'),
-        reason: 'pre-resolved immediate scopes must be merged into the reply, '
-            'never dropped from a mixed request');
-    expect(body, contains('UNDETERMINED'),
-        reason: 'a null context must still resolve every scope as undetermined '
-            'on top of immediate, not only the OS-answered scopes');
+    final body = bodyOf(
+      pluginSource(),
+      'override fun onRequestPermissionsResult',
+    );
+    expect(
+      body,
+      contains('immediate +'),
+      reason:
+          'pre-resolved immediate scopes must be merged into the reply, '
+          'never dropped from a mixed request',
+    );
+    expect(
+      body,
+      contains('UNDETERMINED'),
+      reason:
+          'a null context must still resolve every scope as undetermined '
+          'on top of immediate, not only the OS-answered scopes',
+    );
   });
 
-  test('onDetachedFromEngine resolves queued batches instead of dropping them', () {
-    final body = bodyOf(pluginSource(), 'override fun onDetachedFromEngine');
-    expect(body, contains('UNDETERMINED'),
-        reason: 'an in-flight batch must resolve with UNDETERMINED on detach '
-            'instead of leaving the Dart future hanging forever');
-    expect(body, contains('pendingQueue'),
-        reason: 'every queued batch must be resolved on detach, not just the '
-            'active one');
-  });
+  test(
+    'onDetachedFromEngine resolves queued batches instead of dropping them',
+    () {
+      final body = bodyOf(pluginSource(), 'override fun onDetachedFromEngine');
+      expect(
+        body,
+        contains('UNDETERMINED'),
+        reason:
+            'an in-flight batch must resolve with UNDETERMINED on detach '
+            'instead of leaving the Dart future hanging forever',
+      );
+      expect(
+        body,
+        contains('pendingQueue'),
+        reason:
+            'every queued batch must be resolved on detach, not just the '
+            'active one',
+      );
+    },
+  );
 
   test('requestAll queues a second batch behind the active one', () {
     final body = bodyOf(pluginSource(), 'private fun requestAll');
-    expect(body, contains('pendingQueue'),
-        reason: 'a request arriving while a batch is active must enqueue, '
-            'not overwrite the pending Result');
-    expect(body, contains('pendingBatch'),
-        reason: 'an active batch must be detected before starting a new one');
+    expect(
+      body,
+      contains('pendingQueue'),
+      reason:
+          'a request arriving while a batch is active must enqueue, '
+          'not overwrite the pending Result',
+    );
+    expect(
+      body,
+      contains('pendingBatch'),
+      reason: 'an active batch must be detected before starting a new one',
+    );
   });
 }
