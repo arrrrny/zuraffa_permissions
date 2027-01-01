@@ -92,6 +92,12 @@ jobs:
       - name: analyze (--fatal-infos)
         run: dart analyze --fatal-infos
 
+      # The root workspace contract test (member lockstep, resolution, no
+      # dependency_overrides) — wired so the example-version drift that
+      # merged unnoticed (issue #58) fails CI instead of only a local run.
+      - name: workspace contract test
+        run: dart test -j 2 test/workspace_contract_test.dart
+
       - name: manifest
         run: dart run zuraffa_ci:zci manifest-check --profile federated-plugin
 
