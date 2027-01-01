@@ -18,6 +18,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 import io.flutter.plugin.common.PluginRegistry
+import kotlin.collections.ArrayDeque
 
 /**
  * The Android implementation of zuraffa_permissions.
@@ -55,10 +56,18 @@ class ZuraffaPermissionsPlugin :
     private var applicationContext: Context? = null
     private var activity: Activity? = null
 
-    // Pending request bookkeeping: scope → the Android permissions it
-    // maps to, and the Result to resolve once the OS dialog answers.
-    private var pendingRequestScopes: Map<String, List<String>> = emptyMap()
-    private var pendingRequestResult: Result? = null
+    // Pending request bookkeeping: one active batch plus a FIFO queue of
+    // batches waiting for the OS dialog. A second request must never
+    // overwrite the active Result — it enqueues behind it, so no Dart
+    // future hangs and the channel request/response contract holds.
+    private data class PendingBatch(
+        val scopes: Map<String, List<String>>,
+        val immediate: Map<String, String>,
+        val result: Result,
+    )
+
+    private var pendingBatch: PendingBatch? = null
+    private val pendingQueue: ArrayDeque<PendingBatch> = ArrayDeque()
     private var hasEverRequested: MutableSet<String> = mutableSetOf()
 
     // ------------------------------------------------------------------
@@ -73,6 +82,22 @@ class ZuraffaPermissionsPlugin :
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        // Resolve anything in flight so no Dart future hangs after detach:
+        // the active batch and every queued batch answer UNDETERMINED on
+        // top of their immediate scopes.
+        pendingBatch?.let { batch ->
+            batch.result.success(
+                batch.immediate + batch.scopes.keys.associateWith { UNDETERMINED },
+            )
+        }
+        while (pendingQueue.isNotEmpty()) {
+            val batch = pendingQueue.removeFirst()
+            batch.result.success(
+                batch.immediate + batch.scopes.keys.associateWith { UNDETERMINED },
+            )
+        }
+        pendingBatch = null
+        pendingQueue.clear()
         channel?.setMethodCallHandler(null)
         channel = null
         applicationContext = null
@@ -132,17 +157,17 @@ class ZuraffaPermissionsPlugin :
     ): Boolean {
         if (requestCode != REQUEST_CODE) return false
 
-        val pending = pendingRequestScopes
-        val pendingResult = pendingRequestResult
-        pendingRequestScopes = emptyMap()
-        pendingRequestResult = null
-        if (pendingResult == null) return true
+        val batch = pendingBatch ?: return true
+        pendingBatch = null
 
         val context = applicationContext
         if (context == null) {
-            pendingResult.success(
-                pending.keys.associateWith { UNDETERMINED }
+            // No context: every requested scope resolves undetermined, but
+            // the immediate scopes keep their verdicts.
+            batch.result.success(
+                batch.immediate + batch.scopes.keys.associateWith { UNDETERMINED },
             )
+            startNextBatch()
             return true
         }
 
@@ -159,7 +184,7 @@ class ZuraffaPermissionsPlugin :
         }
 
         val statuses = mutableMapOf<String, String>()
-        for ((scope, androidPermissions) in pending) {
+        for ((scope, androidPermissions) in batch.scopes) {
             hasEverRequested.add(scope)
             statuses[scope] = when {
                 androidPermissions.isEmpty() ->
@@ -182,7 +207,10 @@ class ZuraffaPermissionsPlugin :
                 }
             }
         }
-        pendingResult.success(statuses)
+        // Merge the pre-resolved immediate scopes so a mixed request
+        // never loses them.
+        batch.result.success(batch.immediate + statuses)
+        startNextBatch()
         return true
     }
 
@@ -343,26 +371,56 @@ class ZuraffaPermissionsPlugin :
             }
         }
 
-        if (toRequest.isEmpty() || activity == null) {
+        if (toRequest.isEmpty()) {
             result.success(immediate)
             return
         }
 
-        // Flatten the distinct Android permissions and launch one dialog.
-        val flatPermissions = toRequest.values.flatten().distinct()
-        pendingRequestScopes = toRequest
-        pendingRequestResult = result
+        if (activity == null) {
+            // No activity to prompt with: resolve every requested scope as
+            // undetermined so the reply still covers the whole request.
+            result.success(immediate + toRequest.keys.associateWith { UNDETERMINED })
+            return
+        }
 
+        val batch = PendingBatch(toRequest, immediate, result)
+        if (pendingBatch != null) {
+            // A dialog is already up: queue behind it (FIFO) so the channel
+            // request/response contract is preserved and no Result orphans.
+            pendingQueue.addLast(batch)
+        } else {
+            startBatch(batch)
+        }
+    }
+
+    /** Starts [batch]: records it as active and launches the OS dialog. */
+    private fun startBatch(batch: PendingBatch) {
+        pendingBatch = batch
+        val activity = this.activity
+        if (activity == null) {
+            // No activity (detached between enqueue and start): resolve this
+            // batch as undetermined and move on so its Result is not orphaned.
+            pendingBatch = null
+            batch.result.success(
+                batch.immediate + batch.scopes.keys.associateWith { UNDETERMINED },
+            )
+            startNextBatch()
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            // Flatten the distinct Android permissions and launch one dialog.
+            val flatPermissions = batch.scopes.values.flatten().distinct()
             ActivityCompat.requestPermissions(
                 activity,
                 flatPermissions.toTypedArray(),
                 REQUEST_CODE,
             )
         } else {
-            // Pre-M: permissions are install-time; resolve from context.
-            val statuses = toRequest.keys.associateWith { scope ->
-                val perms = toRequest[scope] ?: emptyList()
+            // Pre-M: permissions are install-time; resolve from context and
+            // move on to the next queued batch.
+            val context = applicationContext
+            val statuses = batch.scopes.keys.associateWith { scope ->
+                val perms = batch.scopes[scope] ?: emptyList()
                 if (context != null &&
                     perms.all {
                         ContextCompat.checkSelfPermission(context, it) ==
@@ -374,10 +432,15 @@ class ZuraffaPermissionsPlugin :
                     DENIED
                 }
             }
-            pendingRequestScopes = emptyMap()
-            pendingRequestResult = null
-            result.success(statuses)
+            pendingBatch = null
+            batch.result.success(batch.immediate + statuses)
+            startNextBatch()
         }
+    }
+
+    /** Starts the next queued batch, if any (FIFO). */
+    private fun startNextBatch() {
+        if (pendingQueue.isNotEmpty()) startBatch(pendingQueue.removeFirst())
     }
 
     /** Opens the app's system settings page. */

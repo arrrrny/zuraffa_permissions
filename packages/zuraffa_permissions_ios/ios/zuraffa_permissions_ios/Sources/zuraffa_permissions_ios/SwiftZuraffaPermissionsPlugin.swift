@@ -89,7 +89,7 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
     case "photos":
       completion(photoStatus())
     case "notifications":
-      completion(notificationStatus())
+      notificationStatus(completion: completion)
     case "locationWhenInUse", "locationAlways":
       completion(locationStatus(always: scope == "locationAlways"))
     case "contacts":
@@ -214,18 +214,41 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
 
   // MARK: - Notifications
 
-  private func notificationStatus() -> String {
-    var isAuthorized = false
-    let semaphore = DispatchSemaphore(value: 0)
-    UNUserNotificationCenter.current().getNotificationSettings { settings in
-      switch settings.authorizationStatus {
-      case .authorized, .provisional, .ephemeral: isAuthorized = true
-      default: isAuthorized = false
+  private func notificationStatus(completion: @escaping (String) -> Void) {
+    // Async conversion (issue #79): the blocking wait stalled the platform
+    // thread up to 2s and reported undetermined for a granted scope when
+    // the callback landed late. A background deadline work item replaces
+    // the wait; the settled flag guarantees the completion fires exactly
+    // once whichever side lands first.
+    let lock = NSLock()
+    var settled = false
+    let finish: (String) -> Void = { status in
+      lock.lock()
+      if settled {
+        lock.unlock()
+        return
       }
-      semaphore.signal()
+      settled = true
+      lock.unlock()
+      completion(status)
     }
-    _ = semaphore.wait(timeout: .now() + 2)
-    return isAuthorized ? granted : undetermined
+    let deadline = DispatchWorkItem { [weak self] in
+      guard let self = self else { return }
+      finish(self.undetermined)
+    }
+    DispatchQueue.global().asyncAfter(deadline: .now() + 2, execute: deadline)
+    UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+      guard let self = self else { return }
+      deadline.cancel()
+      let mapped: String
+      switch settings.authorizationStatus {
+      case .authorized, .provisional, .ephemeral: mapped = self.granted
+      case .denied: mapped = self.denied
+      case .notDetermined: mapped = self.undetermined
+      @unknown default: mapped = self.undetermined
+      }
+      finish(mapped)
+    }
   }
 
   private func requestNotifications(completion: @escaping (String) -> Void) {
