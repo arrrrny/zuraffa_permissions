@@ -85,18 +85,6 @@ void main() {
     expect(failure!.message, 'caller cancelled');
   }
 
-  /// A live-context call must not answer with a cancellation failure.
-  Future<void> expectNotCancelled(
-    Future<Result<dynamic, AppFailure>> future,
-  ) async {
-    final result = await future;
-    expect(
-      result.errorOrNull,
-      isNot(isA<CancelledFailure>()),
-      reason: 'live context must not abort',
-    );
-  }
-
   group('in-memory datasources: cancelled context returns Err', () {
     test('InMemoryPermissionDataSource: get/getList/create', () async {
       final ctx = cancelled();
@@ -118,29 +106,38 @@ void main() {
       await expectAbortedAsErr(roles.create(role, ctx));
     });
 
-    test('InMemoryUserPermissionDataSource: get/getList/create/delete', () async {
-      final ctx = cancelled();
-      await expectAbortedAsErr(
-        userPermissions.get(
-          EntityQuery(
-            params: {'userId': grant.userId, 'permissionId': grant.permissionId},
+    test(
+      'InMemoryUserPermissionDataSource: get/getList/create/delete',
+      () async {
+        final ctx = cancelled();
+        await expectAbortedAsErr(
+          userPermissions.get(
+            EntityQuery(
+              params: {
+                'userId': grant.userId,
+                'permissionId': grant.permissionId,
+              },
+            ),
+            ctx,
           ),
-          ctx,
-        ),
-      );
-      await expectAbortedAsErr(
-        userPermissions.getList(EntityQuery(params: {}), ctx),
-      );
-      await expectAbortedAsErr(userPermissions.create(grant, ctx));
-      await expectAbortedAsErr(
-        userPermissions.delete(
-          EntityQuery(
-            params: {'userId': grant.userId, 'permissionId': grant.permissionId},
+        );
+        await expectAbortedAsErr(
+          userPermissions.getList(EntityQuery(params: {}), ctx),
+        );
+        await expectAbortedAsErr(userPermissions.create(grant, ctx));
+        await expectAbortedAsErr(
+          userPermissions.delete(
+            EntityQuery(
+              params: {
+                'userId': grant.userId,
+                'permissionId': grant.permissionId,
+              },
+            ),
+            ctx,
           ),
-          ctx,
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test('InMemoryUserRoleDataSource: get/getList/create/delete', () async {
       final ctx = cancelled();
@@ -152,9 +149,7 @@ void main() {
           ctx,
         ),
       );
-      await expectAbortedAsErr(
-        userRoles.getList(EntityQuery(params: {}), ctx),
-      );
+      await expectAbortedAsErr(userRoles.getList(EntityQuery(params: {}), ctx));
       await expectAbortedAsErr(userRoles.create(assignment, ctx));
       await expectAbortedAsErr(
         userRoles.delete(
@@ -166,35 +161,38 @@ void main() {
       );
     });
 
-    test('InMemoryRolePermissionDataSource: get/getList/create/delete', () async {
-      final ctx = cancelled();
-      await expectAbortedAsErr(
-        rolePermissions.get(
-          EntityQuery(
-            params: {
-              'roleId': membership.roleId,
-              'permissionId': membership.permissionId,
-            },
+    test(
+      'InMemoryRolePermissionDataSource: get/getList/create/delete',
+      () async {
+        final ctx = cancelled();
+        await expectAbortedAsErr(
+          rolePermissions.get(
+            EntityQuery(
+              params: {
+                'roleId': membership.roleId,
+                'permissionId': membership.permissionId,
+              },
+            ),
+            ctx,
           ),
-          ctx,
-        ),
-      );
-      await expectAbortedAsErr(
-        rolePermissions.getList(EntityQuery(params: {}), ctx),
-      );
-      await expectAbortedAsErr(rolePermissions.create(membership, ctx));
-      await expectAbortedAsErr(
-        rolePermissions.delete(
-          EntityQuery(
-            params: {
-              'roleId': membership.roleId,
-              'permissionId': membership.permissionId,
-            },
+        );
+        await expectAbortedAsErr(
+          rolePermissions.getList(EntityQuery(params: {}), ctx),
+        );
+        await expectAbortedAsErr(rolePermissions.create(membership, ctx));
+        await expectAbortedAsErr(
+          rolePermissions.delete(
+            EntityQuery(
+              params: {
+                'roleId': membership.roleId,
+                'permissionId': membership.permissionId,
+              },
+            ),
+            ctx,
           ),
-          ctx,
-        ),
-      );
-    });
+        );
+      },
+    );
   });
 
   group('access control use cases: cancelled context returns Err', () {
@@ -232,94 +230,111 @@ void main() {
   });
 
   group('negative control: live context answers normally, never cancelled', () {
-    test('InMemoryPermissionDataSource: not_found / Ok / duplicate_id', () async {
-      final ctx = ZfaContext.root();
-      expect(
-        (
-          await permissions.get(EntityQuery(params: {'id': 'missing'}), ctx)
-        ).errorOrNull!.code,
-        'not_found',
-      );
-      expect((await permissions.getList(EntityQuery(params: {}), ctx)).valueOrNull,
-          isEmpty);
-      expect((await permissions.create(permission, ctx)).isOk, isTrue);
-      expect(
-        (
-          await permissions.create(permission, ctx)
-        ).errorOrNull!.code,
-        'duplicate_id',
-      );
-    });
+    test(
+      'InMemoryPermissionDataSource: not_found / Ok / duplicate_id',
+      () async {
+        final ctx = ZfaContext.root();
+        expect(
+          (await permissions.get(
+            EntityQuery(params: {'id': 'missing'}),
+            ctx,
+          )).errorOrNull!.code,
+          'not_found',
+        );
+        expect(
+          (await permissions.getList(EntityQuery(params: {}), ctx)).valueOrNull,
+          isEmpty,
+        );
+        expect((await permissions.create(permission, ctx)).isOk, isTrue);
+        expect(
+          (await permissions.create(permission, ctx)).errorOrNull!.code,
+          'duplicate_id',
+        );
+      },
+    );
 
     test('InMemoryRoleDataSource: not_found / Ok / duplicate_id', () async {
       final ctx = ZfaContext.root();
       expect(
-        (await roles.get(EntityQuery(params: {'id': 'missing'}), ctx))
-            .errorOrNull!
-            .code,
+        (await roles.get(
+          EntityQuery(params: {'id': 'missing'}),
+          ctx,
+        )).errorOrNull!.code,
         'not_found',
       );
-      expect((await roles.getList(EntityQuery(params: {}), ctx)).valueOrNull,
-          isEmpty);
+      expect(
+        (await roles.getList(EntityQuery(params: {}), ctx)).valueOrNull,
+        isEmpty,
+      );
       expect((await roles.create(role, ctx)).isOk, isTrue);
-      expect(
-        (await roles.create(role, ctx)).errorOrNull!.code,
-        'duplicate_id',
-      );
+      expect((await roles.create(role, ctx)).errorOrNull!.code, 'duplicate_id');
     });
 
-    test('InMemoryUserPermissionDataSource: not_found / Ok / duplicate_grant',
-        () async {
-      final ctx = ZfaContext.root();
-      expect(
-        (
-          await userPermissions.get(
+    test(
+      'InMemoryUserPermissionDataSource: not_found / Ok / duplicate_grant',
+      () async {
+        final ctx = ZfaContext.root();
+        expect(
+          (await userPermissions.get(
             EntityQuery(
-              params: {'userId': grant.userId, 'permissionId': grant.permissionId},
+              params: {
+                'userId': grant.userId,
+                'permissionId': grant.permissionId,
+              },
             ),
             ctx,
-          )
-        ).errorOrNull!.code,
-        'not_found',
-      );
-      expect((await userPermissions.getList(EntityQuery(params: {}), ctx)).valueOrNull,
-          isEmpty);
-      expect((await userPermissions.create(grant, ctx)).isOk, isTrue);
-      expect(
-        (await userPermissions.create(grant, ctx)).errorOrNull!.code,
-        'duplicate_grant',
-      );
-    });
+          )).errorOrNull!.code,
+          'not_found',
+        );
+        expect(
+          (await userPermissions.getList(
+            EntityQuery(params: {}),
+            ctx,
+          )).valueOrNull,
+          isEmpty,
+        );
+        expect((await userPermissions.create(grant, ctx)).isOk, isTrue);
+        expect(
+          (await userPermissions.create(grant, ctx)).errorOrNull!.code,
+          'duplicate_grant',
+        );
+      },
+    );
 
-    test('InMemoryUserRoleDataSource: not_found / Ok / duplicate_assignment',
-        () async {
-      final ctx = ZfaContext.root();
-      expect(
-        (
-          await userRoles.get(
+    test(
+      'InMemoryUserRoleDataSource: not_found / Ok / duplicate_assignment',
+      () async {
+        final ctx = ZfaContext.root();
+        expect(
+          (await userRoles.get(
             EntityQuery(
-              params: {'userId': assignment.userId, 'roleId': assignment.roleId},
+              params: {
+                'userId': assignment.userId,
+                'roleId': assignment.roleId,
+              },
             ),
             ctx,
-          )
-        ).errorOrNull!.code,
-        'not_found',
-      );
-      expect((await userRoles.getList(EntityQuery(params: {}), ctx)).valueOrNull,
-          isEmpty);
-      expect((await userRoles.create(assignment, ctx)).isOk, isTrue);
-      expect(
-        (await userRoles.create(assignment, ctx)).errorOrNull!.code,
-        'duplicate_assignment',
-      );
-    });
+          )).errorOrNull!.code,
+          'not_found',
+        );
+        expect(
+          (await userRoles.getList(EntityQuery(params: {}), ctx)).valueOrNull,
+          isEmpty,
+        );
+        expect((await userRoles.create(assignment, ctx)).isOk, isTrue);
+        expect(
+          (await userRoles.create(assignment, ctx)).errorOrNull!.code,
+          'duplicate_assignment',
+        );
+      },
+    );
 
-    test('InMemoryRolePermissionDataSource: not_found / Ok / duplicate_membership',
-        () async {
-      final ctx = ZfaContext.root();
-      expect(
-        (
-          await rolePermissions.get(
+    test(
+      'InMemoryRolePermissionDataSource: not_found / Ok / duplicate_membership',
+      () async {
+        final ctx = ZfaContext.root();
+        expect(
+          (await rolePermissions.get(
             EntityQuery(
               params: {
                 'roleId': membership.roleId,
@@ -327,41 +342,51 @@ void main() {
               },
             ),
             ctx,
-          )
-        ).errorOrNull!.code,
-        'not_found',
-      );
-      expect((await rolePermissions.getList(EntityQuery(params: {}), ctx)).valueOrNull,
-          isEmpty);
-      expect((await rolePermissions.create(membership, ctx)).isOk, isTrue);
-      expect(
-        (await rolePermissions.create(membership, ctx)).errorOrNull!.code,
-        'duplicate_membership',
-      );
-    });
+          )).errorOrNull!.code,
+          'not_found',
+        );
+        expect(
+          (await rolePermissions.getList(
+            EntityQuery(params: {}),
+            ctx,
+          )).valueOrNull,
+          isEmpty,
+        );
+        expect((await rolePermissions.create(membership, ctx)).isOk, isTrue);
+        expect(
+          (await rolePermissions.create(membership, ctx)).errorOrNull!.code,
+          'duplicate_membership',
+        );
+      },
+    );
 
-    test('access control use cases: normal results on a live context',
-        () async {
-      final ctx = ZfaContext.root();
-      final check = await checkPermission.execute(
-        const CheckPermissionParams(
-          userId: 'user-1',
-          permissionId: 'perm.camera.read',
-        ),
-        ctx,
-      );
-      expect(check.isOk, isTrue);
-      expect(check.valueOrNull, isFalse); // empty store: denied, not cancelled
+    test(
+      'access control use cases: normal results on a live context',
+      () async {
+        final ctx = ZfaContext.root();
+        final check = await checkPermission.execute(
+          const CheckPermissionParams(
+            userId: 'user-1',
+            permissionId: 'perm.camera.read',
+          ),
+          ctx,
+        );
+        expect(check.isOk, isTrue);
+        expect(
+          check.valueOrNull,
+          isFalse,
+        ); // empty store: denied, not cancelled
 
-      final listed = await listUserPermissions.execute(
-        const ListUserPermissionsParams(userId: 'user-1'),
-        ctx,
-      );
-      expect(listed.isOk, isTrue);
-      expect(listed.valueOrNull, isEmpty);
+        final listed = await listUserPermissions.execute(
+          const ListUserPermissionsParams(userId: 'user-1'),
+          ctx,
+        );
+        expect(listed.isOk, isTrue);
+        expect(listed.valueOrNull, isEmpty);
 
-      final started = await PermissionsModule().start(ctx);
-      expect(started.isOk, isTrue);
-    });
+        final started = await PermissionsModule().start(ctx);
+        expect(started.isOk, isTrue);
+      },
+    );
   });
 }
