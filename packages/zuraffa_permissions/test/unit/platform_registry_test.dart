@@ -1,9 +1,13 @@
 // Registry lifecycle regressions for the platform permission port
 // (arrrrny/zuraffa_core#362, issue #25).
 //
-// `permissionPlatformPorts` is process-wide, so every case resets it; the
-// PermissionsModule dispose case closes it for this isolate, so the cases
-// after it run against a closed registry by design.
+// `permissionPlatformPorts` is process-wide and read-only for callers: the
+// facade exposes only `.port`; registration/reset go through
+// registerPlatformPermissionPort / resetPlatformPermissionPort /
+// clearPlatformPermissionPort. The module resets (does not close) the
+// process-wide registry on stop. Closed-registry behavior is covered by the
+// local-registry case below (a fresh ZfaPlatformPortRegistry, not the
+// process-wide one).
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
