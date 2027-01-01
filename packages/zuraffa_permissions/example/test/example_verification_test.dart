@@ -558,7 +558,7 @@ void main() {
             const EntityQuery(params: {'userId': 'u', 'roleId': 'r'}),
             ['userId', 'roleId'],
           ).valueOrNull,
-          'u::r',
+          '["u","r"]',
         );
 
         final perm = Permission.fromTrusted(
