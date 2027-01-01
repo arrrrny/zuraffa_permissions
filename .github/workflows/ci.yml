@@ -106,8 +106,9 @@ jobs:
       - name: zfa proof check
         run: |
           # Pinned: an unpinned CLI lets a new codegen release flip the gate
-          # with no repo change.
-          dart pub global activate zuraffa_codegen 8.0.0-dev.51
+          # with no repo change. 8.0.0-dev.8+ has an ambiguous Field import
+          # (code_builder vs zorphy_annotation) — see zuraffa_codegen#2654.
+          dart pub global activate zuraffa_codegen 8.0.0-dev.7
           dart pub global run zuraffa_codegen:zfa proof check
 
       # TDD evidence on the branch: a PR touching lib/ records its red-green
