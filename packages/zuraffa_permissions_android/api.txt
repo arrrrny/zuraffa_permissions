@@ -2,8 +2,24 @@ environment:
   flutter: >=3.41.0
   sdk: ^3.11.0
 package:zuraffa_permissions_android/zuraffa_permissions_android.dart:
+  MethodChannelZuraffaPermissions (class extends ZuraffaPermissionsPlatform):
+    channel (static const getter: MethodChannel = MethodChannel('zuraffa_permissions'))
+    new (constructor: MethodChannelZuraffaPermissions Function())
+    checkPermissions (method: Future<Map<String, String>> Function(List<String>))
+    openSettings (method: Future<bool> Function())
+    requestPermissions (method: Future<Map<String, String>> Function(List<String>))
   ZuraffaPermissionsAndroid (class extends Object):
     registerWith (static method: void Function())
     new (constructor: ZuraffaPermissionsAndroid Function())
+dart:async:
+  Future (referenced)
 dart:core:
+  List (referenced)
+  Map (referenced)
   Object (referenced)
+  String (referenced)
+  bool (referenced)
+package:flutter/src/services/platform_channel.dart ({sdk: flutter}):
+  MethodChannel (referenced)
+package:zuraffa_permissions_platform_interface/src/permission_platform_interface.dart ({version: ^8.0.0-dev.72}):
+  ZuraffaPermissionsPlatform (referenced)

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/permission/permission.dart';
@@ -72,7 +74,7 @@ class InMemoryStoreOps {
       }
       parts.add(value.getOrElse(() => ''));
     }
-    return Ok(parts.join('::'));
+    return Ok(_compositeKey(parts));
   }
 
   /// Filters [source] by every entry of [query]'s params matched against
@@ -99,6 +101,30 @@ class InMemoryStoreOps {
     }
     return result;
   }
+}
+
+/// Injective encoding of a composite key: JSON-encoding the parts escapes
+/// quotes and any separator characters inside a part, so two distinct
+/// part-lists never encode to the same string. Private — no public API or
+/// golden change.
+String _compositeKey(List<String> parts) => jsonEncode(parts);
+
+/// Validates that every key part is a non-empty string (the same rule as
+/// [InMemoryStoreOps.require]) and returns them, or the first offending
+/// field as [InMemoryStoreOps.invalidQuery]. Private — no public API change.
+Result<List<String>, AppFailure> _validatedKeyParts(
+  Map<String, Object?> parts,
+) {
+  final values = <String>[];
+  for (final entry in parts.entries) {
+    final value = entry.value;
+    if (value is String && value.isNotEmpty) {
+      values.add(value);
+    } else {
+      return Err(InMemoryStoreOps.invalidQuery(entry.key));
+    }
+  }
+  return Ok(values);
 }
 
 /// In-memory [PermissionRepository]: permissions keyed by id.
@@ -149,6 +175,9 @@ class InMemoryPermissionDataSource implements PermissionRepository {
   ) async {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
+    if (permission.id.isEmpty) {
+      return Err(InMemoryStoreOps.invalidQuery('id'));
+    }
     if (store.permissions.containsKey(permission.id)) {
       return Err(InMemoryStoreOps.duplicate('A permission "${permission.id}"'));
     }
@@ -197,6 +226,9 @@ class InMemoryRoleDataSource implements RoleRepository {
   Future<Result<Role, AppFailure>> create(Role role, ZfaContext context) async {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
+    if (role.id.isEmpty) {
+      return Err(InMemoryStoreOps.invalidQuery('id'));
+    }
     if (store.roles.containsKey(role.id)) {
       return Err(InMemoryStoreOps.duplicate('A role "${role.id}"'));
     }
@@ -255,7 +287,14 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
   ) async {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
-    final key = '${userPermission.userId}::${userPermission.permissionId}';
+    final parts = _validatedKeyParts(<String, Object?>{
+      'userId': userPermission.userId,
+      'permissionId': userPermission.permissionId,
+    });
+    if (parts case Err<List<String>, AppFailure>(:final failure)) {
+      return Err(failure);
+    }
+    final key = _compositeKey(parts.getOrElse(() => const <String>[]));
     if (store.userPermissions.containsKey(key)) {
       return Err(
         AppFailure.conflict(
@@ -334,7 +373,14 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
   ) async {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
-    final key = '${userRole.userId}::${userRole.roleId}';
+    final parts = _validatedKeyParts(<String, Object?>{
+      'userId': userRole.userId,
+      'roleId': userRole.roleId,
+    });
+    if (parts case Err<List<String>, AppFailure>(:final failure)) {
+      return Err(failure);
+    }
+    final key = _compositeKey(parts.getOrElse(() => const <String>[]));
     if (store.userRoles.containsKey(key)) {
       return Err(
         AppFailure.conflict(
@@ -411,7 +457,14 @@ class InMemoryRolePermissionDataSource implements RolePermissionRepository {
   ) async {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
-    final key = '${rolePermission.roleId}::${rolePermission.permissionId}';
+    final parts = _validatedKeyParts(<String, Object?>{
+      'roleId': rolePermission.roleId,
+      'permissionId': rolePermission.permissionId,
+    });
+    if (parts case Err<List<String>, AppFailure>(:final failure)) {
+      return Err(failure);
+    }
+    final key = _compositeKey(parts.getOrElse(() => const <String>[]));
     if (store.rolePermissions.containsKey(key)) {
       return Err(
         AppFailure.conflict(
