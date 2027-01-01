@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.hardware.fingerprint.FingerprintManagerCompat
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -222,7 +223,6 @@ class ZuraffaPermissionsPlugin :
                     emptyList()
                 }
             }
-            "biometrics" -> listOf(Manifest.permission.USE_BIOMETRIC)
             else -> emptyList()
         }
     }
@@ -244,11 +244,36 @@ class ZuraffaPermissionsPlugin :
         }
     }
 
+    /**
+     * Biometrics is a capability probe, not a runtime permission: reports
+     * whether a biometric sensor exists and a biometric is enrolled, so a
+     * device with neither reports DENIED instead of the always-granted
+     * USE_BIOMETRIC manifest permission. Probed via FingerprintManagerCompat
+     * on every API level (androidx.biometric/BiometricManager is not
+     * declared resolvable in this module and adding a dependency is out of
+     * bounds; FingerprintManagerCompat lives in the androidx.core the plugin
+     * already uses). Probe only — no dialog, matching iOS which completes
+     * `biometrics` without prompting.
+     */
+    private fun biometricsStatus(context: Context): String {
+        val fingerprintManager = FingerprintManagerCompat.from(context)
+        return if (fingerprintManager.isHardwareDetected &&
+            fingerprintManager.hasEnrolledFingerprints()
+        ) GRANTED else DENIED
+    }
+
     /** Checks every scope without prompting. */
     private fun checkAll(scopes: List<String>): Map<String, String> {
         val context = applicationContext
         val statuses = mutableMapOf<String, String>()
         for (scope in scopes) {
+            if (scope == "biometrics") {
+                // Capability probe, not a permission check — see
+                // biometricsStatus. No request/dialog involved.
+                statuses[scope] =
+                    if (context == null) UNDETERMINED else biometricsStatus(context)
+                continue
+            }
             val androidPermissions = androidPermissionsFor(scope)
             statuses[scope] = when {
                 androidPermissions.isEmpty() -> {
@@ -285,6 +310,7 @@ class ZuraffaPermissionsPlugin :
         scope: String,
         androidPermissions: List<String>,
     ): String {
+        if (scope == "biometrics") return biometricsStatus(context)
         val allGranted = androidPermissions.all {
             ContextCompat.checkSelfPermission(context, it) ==
                 PackageManager.PERMISSION_GRANTED
@@ -317,6 +343,13 @@ class ZuraffaPermissionsPlugin :
         val immediate = mutableMapOf<String, String>()
         val toRequest = mutableMapOf<String, List<String>>()
         for (scope in scopes) {
+            if (scope == "biometrics") {
+                // Request = the same capability probe, no dialog (matches
+                // iOS, which completes biometrics without prompting).
+                immediate[scope] =
+                    if (context == null) UNDETERMINED else biometricsStatus(context)
+                continue
+            }
             val androidPermissions = androidPermissionsFor(scope)
             when {
                 androidPermissions.isEmpty() -> {
