@@ -14,8 +14,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // The conformance suite's live-context invoke check requires the platform
-  // channel to answer Ok; mock it at Flutter's canonical test seam. setUp
-  // re-registers before every suite test (tearDown alone would clear it
+  // channel to answer; mock it at Flutter's canonical test seam. The handler
+  // covers the full channel protocol (checkPermissions, requestPermissions,
+  // openSettings) so the live invoke never falls through to MissingPlugin.
+  // setUp re-registers before every suite test (tearDown alone would clear it
   // after the first test).
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -25,7 +27,7 @@ void main() {
           switch (call.method) {
             case 'checkPermissions':
             case 'requestPermissions':
-              return <String, String>{'camera': 'granted'};
+              return {'camera': 'granted'};
             case 'openSettings':
               return true;
             default:
