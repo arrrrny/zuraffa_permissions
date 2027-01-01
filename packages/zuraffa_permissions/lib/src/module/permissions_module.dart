@@ -197,16 +197,16 @@ class PermissionsModule extends ZfaModule {
   CreateRoleUseCase get createRole => CreateRoleUseCase(roles);
 
   GrantPermissionToRoleUseCase get grantPermissionToRole =>
-      GrantPermissionToRoleUseCase(rolePermissions);
+      GrantPermissionToRoleUseCase(rolePermissions, roles, permissions);
 
   GrantPermissionToUserUseCase get grantPermissionToUser =>
-      GrantPermissionToUserUseCase(userPermissions);
+      GrantPermissionToUserUseCase(userPermissions, permissions);
 
   RevokePermissionFromUserUseCase get revokePermissionFromUser =>
       RevokePermissionFromUserUseCase(userPermissions);
 
   AssignRoleToUserUseCase get assignRoleToUser =>
-      AssignRoleToUserUseCase(userRoles);
+      AssignRoleToUserUseCase(userRoles, roles);
 
   RemoveRoleFromUserUseCase get removeRoleFromUser =>
       RemoveRoleFromUserUseCase(userRoles);

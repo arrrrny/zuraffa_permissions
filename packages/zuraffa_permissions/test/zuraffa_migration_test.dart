@@ -108,15 +108,22 @@ void main() {
 
       createPermission = CreatePermissionUseCase(permissionRepo);
       createRole = CreateRoleUseCase(roleRepo);
-      grantPermissionToRole = GrantPermissionToRoleUseCase(rolePermissionRepo);
+      grantPermissionToRole = GrantPermissionToRoleUseCase(
+        rolePermissionRepo,
+        roleRepo,
+        permissionRepo,
+      );
       checkPermission = CheckPermissionUseCase(
         userPermissionRepo,
         userRoleRepo,
         rolePermissionRepo,
       );
-      assignRole = AssignRoleToUserUseCase(userRoleRepo);
+      assignRole = AssignRoleToUserUseCase(userRoleRepo, roleRepo);
       removeRole = RemoveRoleFromUserUseCase(userRoleRepo);
-      grantPermission = GrantPermissionToUserUseCase(userPermissionRepo);
+      grantPermission = GrantPermissionToUserUseCase(
+        userPermissionRepo,
+        permissionRepo,
+      );
       revokePermission = RevokePermissionFromUserUseCase(userPermissionRepo);
       listUserPermissions = ListUserPermissionsUseCase(
         userPermissionRepo,
@@ -343,8 +350,21 @@ void main() {
         final userPermissionRepo = InMemoryUserPermissionDataSource(store);
         final userRoleRepo = InMemoryUserRoleDataSource(store);
         final rolePermissionRepo = InMemoryRolePermissionDataSource(store);
+        final permissionRepo = InMemoryPermissionDataSource(store);
+        await permissionRepo.create(
+          Permission.fromTrusted(
+            id: 'perm.camera.read',
+            name: 'Read camera',
+            description: '',
+            scopeId: 'camera',
+          ),
+          context,
+        );
 
-        await GrantPermissionToUserUseCase(userPermissionRepo).execute(
+        await GrantPermissionToUserUseCase(
+          userPermissionRepo,
+          permissionRepo,
+        ).execute(
           UserPermission.fromTrusted(
             userId: 'user-7',
             permissionId: 'perm.camera.read',
