@@ -30,8 +30,9 @@ final class _FakePermissionPort implements PermissionPort {
   );
 
   @override
-  Future<core.Result<bool, core.AppFailure>> openSettings(core.ZfaContext context) async =>
-      const core.Ok(true);
+  Future<core.Result<bool, core.AppFailure>> openSettings(
+    core.ZfaContext context,
+  ) async => const core.Ok(true);
 
   @override
   Future<void> dispose() async {
@@ -172,7 +173,11 @@ void main() {
         expect(
           () => registry.register(custom),
           throwsA(
-            isA<core.AppFailure>().having((f) => f.code, 'code', 'duplicate_scope'),
+            isA<core.AppFailure>().having(
+              (f) => f.code,
+              'code',
+              'duplicate_scope',
+            ),
           ),
         );
 
