@@ -107,8 +107,7 @@ request:
 
 The example's `integration_test/` variants need a device or simulator and
 are not part of CI. The top-level `example/` directory holds only platform
-shells and no runnable app. Native-compilation lanes (Android on
-ubuntu-latest, iOS + macOS on macos-latest, building the example app) run
-in their own workflow.
+shells and no runnable app. Native Android/iOS/macOS builds of the example
+app are tracked separately and are not part of this repo's CI (see issue #27).
 
 See [`specs/`](specs/) for the spec-driven development records.
