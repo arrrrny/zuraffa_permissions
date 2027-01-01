@@ -106,8 +106,11 @@ jobs:
       - name: zfa proof check
         run: |
           # Pinned: an unpinned CLI lets a new codegen release flip the gate
-          # with no repo change.
-          dart pub global activate zuraffa_codegen 8.0.0-dev.51
+      # with no repo change. 8.0.0-dev.51 and 8.0.0-dev.71..74 ship a broken
+      # self_host world (duplicate `Field` import: code_builder vs
+      # zorphy_annotation) so `zfa proof check` cannot even compile them;
+      # 8.0.0-dev.70 is the newest clean pin (verified: proof check passes).
+      dart pub global activate zuraffa_codegen 8.0.0-dev.70
           dart pub global run zuraffa_codegen:zfa proof check
 
       # TDD evidence on the branch: a PR touching lib/ records its red-green
