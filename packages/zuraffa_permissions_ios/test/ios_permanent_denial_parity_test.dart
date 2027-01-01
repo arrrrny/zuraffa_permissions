@@ -38,8 +38,11 @@ void main() {
   }
 
   test('plugin source exists in the SPM layout', () {
-    expect(File(pluginPath).existsSync(), isTrue,
-        reason: 'expected $pluginPath to exist');
+    expect(
+      File(pluginPath).existsSync(),
+      isTrue,
+      reason: 'expected $pluginPath to exist',
+    );
   });
 
   group('escalate (permanent-denial heuristic)', () {
@@ -49,7 +52,8 @@ void main() {
       expect(
         body,
         contains(
-            'private func escalate(status: String, isRepeat: Bool) -> String'),
+          'private func escalate(status: String, isRepeat: Bool) -> String',
+        ),
         reason: 'escalate must take whether the scope was already requested',
       );
       expect(
@@ -60,7 +64,8 @@ void main() {
       expect(
         body,
         contains('permanentlyDenied'),
-        reason: 'a repeated denied escalates to the permanentlyDenied wire status',
+        reason:
+            'a repeated denied escalates to the permanentlyDenied wire status',
       );
     });
 
@@ -81,14 +86,14 @@ void main() {
   });
 
   group('requestScope (escalation boundary)', () {
-    test('computes isRepeat before inserting and resolves through escalate',
-        () {
+    test('computes isRepeat before inserting and resolves through escalate', () {
       final source = File(pluginPath).readAsStringSync();
       final body = bodyOf(source, 'requestScope');
       expect(
         body,
         contains('let isRepeat = requestedScopes.contains(scope)'),
-        reason: 'requestScope must capture whether the scope was already requested',
+        reason:
+            'requestScope must capture whether the scope was already requested',
       );
       expect(
         body,
@@ -98,7 +103,8 @@ void main() {
       expect(
         body,
         contains('escalate(status: status, isRepeat: isRepeat)'),
-        reason: 'the single resolve must escalate every helper result with the repeat flag',
+        reason:
+            'the single resolve must escalate every helper result with the repeat flag',
       );
       expect(
         body,
@@ -111,16 +117,28 @@ void main() {
       final source = File(pluginPath).readAsStringSync();
       final body = bodyOf(source, 'requestScope');
       final resolveIdx = body.indexOf('let resolve:');
-      expect(resolveIdx, isNonNegative, reason: 'requestScope must define one resolve');
+      expect(
+        resolveIdx,
+        isNonNegative,
+        reason: 'requestScope must define one resolve',
+      );
       final defaultIdx = body.indexOf('default:');
-      expect(defaultIdx, isNonNegative, reason: 'requestScope must keep a default arm');
+      expect(
+        defaultIdx,
+        isNonNegative,
+        reason: 'requestScope must keep a default arm',
+      );
       expect(
         resolveIdx,
         lessThan(defaultIdx),
         reason: 'resolve is defined once before the switch',
       );
       final biometricsArm = body.indexOf('case "biometrics"');
-      expect(biometricsArm, isNonNegative, reason: 'requestScope must keep a biometrics arm');
+      expect(
+        biometricsArm,
+        isNonNegative,
+        reason: 'requestScope must keep a biometrics arm',
+      );
       final armTail = body.substring(biometricsArm);
       expect(
         armTail,
@@ -130,26 +148,28 @@ void main() {
       );
     });
 
-    test('helpers pass plain statuses; escalation happens once at the boundary',
-        () {
-      final source = File(pluginPath).readAsStringSync();
-      for (final helper in [
-        'requestAV',
-        'requestPhotos',
-        'requestNotifications',
-        'requestLocation',
-        'requestContacts',
-        'requestCalendar',
-      ]) {
-        final body = bodyOf(source, helper);
-        expect(
-          body,
-          isNot(contains('escalate(')),
-          reason:
-              '$helper must not escalate internally — escalation happens '
-              'once at the requestScope boundary',
-        );
-      }
-    });
+    test(
+      'helpers pass plain statuses; escalation happens once at the boundary',
+      () {
+        final source = File(pluginPath).readAsStringSync();
+        for (final helper in [
+          'requestAV',
+          'requestPhotos',
+          'requestNotifications',
+          'requestLocation',
+          'requestContacts',
+          'requestCalendar',
+        ]) {
+          final body = bodyOf(source, helper);
+          expect(
+            body,
+            isNot(contains('escalate(')),
+            reason:
+                '$helper must not escalate internally — escalation happens '
+                'once at the requestScope boundary',
+          );
+        }
+      },
+    );
   });
 }
