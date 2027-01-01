@@ -138,7 +138,8 @@ class InMemoryPermissionDataSource implements PermissionRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final id = InMemoryStoreOps.require(query, 'id');
     if (id case Err<String, AppFailure>(:final failure)) return Err(failure);
     final permission = store.permissions[id.valueOrNull];
@@ -151,7 +152,8 @@ class InMemoryPermissionDataSource implements PermissionRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     return Ok(
       InMemoryStoreOps.filter<Permission>(
         store.permissions.values,
@@ -166,7 +168,8 @@ class InMemoryPermissionDataSource implements PermissionRepository {
     Permission permission,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     if (permission.id.isEmpty) {
       return Err(InMemoryStoreOps.invalidQuery('id'));
     }
@@ -189,7 +192,8 @@ class InMemoryRoleDataSource implements RoleRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final id = InMemoryStoreOps.require(query, 'id');
     if (id case Err<String, AppFailure>(:final failure)) return Err(failure);
     final role = store.roles[id.valueOrNull];
@@ -202,7 +206,8 @@ class InMemoryRoleDataSource implements RoleRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     return Ok(
       InMemoryStoreOps.filter<Role>(
         store.roles.values,
@@ -214,7 +219,8 @@ class InMemoryRoleDataSource implements RoleRepository {
 
   @override
   Future<Result<Role, AppFailure>> create(Role role, ZfaContext context) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     if (role.id.isEmpty) {
       return Err(InMemoryStoreOps.invalidQuery('id'));
     }
@@ -238,7 +244,8 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final key = InMemoryStoreOps.keyOf(query, ['userId', 'permissionId']);
     if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
     final grant = store.userPermissions[key.valueOrNull];
@@ -253,7 +260,8 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     return Ok(
       InMemoryStoreOps.filter<UserPermission>(
         store.userPermissions.values,
@@ -268,7 +276,8 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
     UserPermission userPermission,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final parts = _validatedKeyParts(<String, Object?>{
       'userId': userPermission.userId,
       'permissionId': userPermission.permissionId,
@@ -296,7 +305,8 @@ class InMemoryUserPermissionDataSource implements UserPermissionRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final key = InMemoryStoreOps.keyOf(query, ['userId', 'permissionId']);
     if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
     if (store.userPermissions.remove(key.valueOrNull) == null) {
@@ -318,7 +328,8 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final key = InMemoryStoreOps.keyOf(query, ['userId', 'roleId']);
     if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
     final assignment = store.userRoles[key.valueOrNull];
@@ -331,7 +342,8 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     return Ok(
       InMemoryStoreOps.filter<UserRole>(
         store.userRoles.values,
@@ -346,7 +358,8 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
     UserRole userRole,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final parts = _validatedKeyParts(<String, Object?>{
       'userId': userRole.userId,
       'roleId': userRole.roleId,
@@ -374,7 +387,8 @@ class InMemoryUserRoleDataSource implements UserRoleRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final key = InMemoryStoreOps.keyOf(query, ['userId', 'roleId']);
     if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
     if (store.userRoles.remove(key.valueOrNull) == null) {
@@ -396,7 +410,8 @@ class InMemoryRolePermissionDataSource implements RolePermissionRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final key = InMemoryStoreOps.keyOf(query, ['roleId', 'permissionId']);
     if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
     final membership = store.rolePermissions[key.valueOrNull];
@@ -411,7 +426,8 @@ class InMemoryRolePermissionDataSource implements RolePermissionRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     return Ok(
       InMemoryStoreOps.filter<RolePermission>(
         store.rolePermissions.values,
@@ -426,7 +442,8 @@ class InMemoryRolePermissionDataSource implements RolePermissionRepository {
     RolePermission rolePermission,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final parts = _validatedKeyParts(<String, Object?>{
       'roleId': rolePermission.roleId,
       'permissionId': rolePermission.permissionId,
@@ -454,7 +471,8 @@ class InMemoryRolePermissionDataSource implements RolePermissionRepository {
     EntityQuery query,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     final key = InMemoryStoreOps.keyOf(query, ['roleId', 'permissionId']);
     if (key case Err<String, AppFailure>(:final failure)) return Err(failure);
     if (store.rolePermissions.remove(key.valueOrNull) == null) {

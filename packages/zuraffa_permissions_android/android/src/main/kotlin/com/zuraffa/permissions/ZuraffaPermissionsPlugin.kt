@@ -42,6 +42,8 @@ class ZuraffaPermissionsPlugin :
     companion object {
         private const val CHANNEL_NAME = "zuraffa_permissions"
         private const val REQUEST_CODE = 40771
+        private const val PREFS_NAME = "zuraffa_permissions"
+        private const val KEY_REQUESTED_SCOPES = "requested_scopes"
 
         // Wire statuses (mirror of the Dart PermissionWireStatus).
         private const val GRANTED = "granted"
@@ -76,6 +78,14 @@ class ZuraffaPermissionsPlugin :
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = binding.applicationContext
+        // Restore the requested-scope set so PERMANENTLY_DENIED survives a
+        // process restart: the plugin is recreated on every cold start and
+        // must remember what the OS already denied.
+        hasEverRequested = binding.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getStringSet(KEY_REQUESTED_SCOPES, emptySet())
+            ?.toMutableSet()
+            ?: mutableSetOf()
         channel = MethodChannel(binding.binaryMessenger, CHANNEL_NAME).also {
             it.setMethodCallHandler(this)
         }
@@ -185,8 +195,9 @@ class ZuraffaPermissionsPlugin :
 
         val statuses = mutableMapOf<String, String>()
         for ((scope, androidPermissions) in batch.scopes) {
-            hasEverRequested.add(scope)
-            statuses[scope] = when {
+            markRequested(scope)
+        }
+        statuses[scope] = when {
                 androidPermissions.isEmpty() ->
                     // Unknown scope on Android: nothing to request.
                     UNDETERMINED
@@ -217,6 +228,22 @@ class ZuraffaPermissionsPlugin :
     // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
+
+    /**
+     * Records that [scope] was requested and persists the set when it grows,
+     * so `checkScope` reports PERMANENTLY_DENIED after a process restart.
+     * The in-memory set still backs the same-process path; the write is
+     * skipped when the scope was already recorded.
+     */
+    private fun markRequested(scope: String) {
+        if (hasEverRequested.add(scope)) {
+            applicationContext
+                ?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.edit()
+                ?.putStringSet(KEY_REQUESTED_SCOPES, HashSet(hasEverRequested))
+                ?.apply()
+        }
+    }
 
     /** The Android permissions a scope maps to (empty = unsupported here). */
     private fun androidPermissionsFor(scope: String): List<String> {
@@ -251,6 +278,13 @@ class ZuraffaPermissionsPlugin :
                 }
             }
             "biometrics" -> listOf(Manifest.permission.USE_BIOMETRIC)
+            "photos" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                listOf(Manifest.permission.READ_MEDIA_IMAGES)
+            } else {
+                // Pre-33: READ_MEDIA_IMAGES does not exist, so the broad
+                // storage permission covers photo reads.
+                listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+            }
             else -> emptyList()
         }
     }
@@ -290,6 +324,12 @@ class ZuraffaPermissionsPlugin :
                     } else if (scope == "storage" &&
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ) {
+                        GRANTED
+                    } else if (scope == "tracking") {
+                        // Android exposes no runtime cross-app-tracking
+                        // permission, so the scope resolves granted by
+                        // construction (like notifications pre-33 / storage
+                        // on scoped storage).
                         GRANTED
                     } else {
                         UNDETERMINED
@@ -356,6 +396,12 @@ class ZuraffaPermissionsPlugin :
                     } else if (scope == "storage" &&
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ) {
+                        immediate[scope] = GRANTED
+                    } else if (scope == "tracking") {
+                        // Android exposes no runtime cross-app-tracking
+                        // permission, so the scope resolves granted by
+                        // construction (like notifications pre-33 / storage
+                        // on scoped storage).
                         immediate[scope] = GRANTED
                     } else {
                         immediate[scope] = UNDETERMINED
