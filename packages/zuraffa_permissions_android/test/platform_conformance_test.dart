@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_core/testing.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
-import 'package:zuraffa_permissions_android/zuraffa_permissions_android.dart';
 import 'package:zuraffa_permissions_android/src/method_channel_zuraffa_permissions.dart';
+import 'package:zuraffa_permissions_android/zuraffa_permissions_android.dart';
 import 'package:zuraffa_permissions_platform_interface/testing.dart';
 
 /// The Android implementation runs the family's canonical platform
@@ -14,19 +14,20 @@ import 'package:zuraffa_permissions_platform_interface/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  // The suite drives the real MethodChannel adapter, but a host unit test has
-  // no native Android implementation behind the `zuraffa_permissions` channel.
-  // Mock it through flutter_test's canonical
-  // TestDefaultBinaryMessengerBinding seam (the same seam the package's
-  // method_channel_client_test uses) so a live context answers Ok instead of a
-  // MissingPluginException, and let the conformance assertions prove the
-  // adapter + module end to end.
+  // The conformance suite's live-context invoke check requires the platform
+  // channel to answer Ok; mock it at Flutter's canonical test seam. setUp
+  // re-registers before every suite test (tearDown alone would clear it
+  // after the first test).
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          MethodChannelZuraffaPermissions.channel,
-          (call) async => {'camera': 'granted'},
-        );
+        .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
+          call,
+        ) async {
+          if (call.method == 'checkPermissions') {
+            return <String, String>{'camera': 'granted'};
+          }
+          return null;
+        });
   });
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
