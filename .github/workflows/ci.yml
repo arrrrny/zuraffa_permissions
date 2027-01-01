@@ -118,6 +118,11 @@ jobs:
       - name: zfa tdd verify (branch)
         if: github.event_name == 'pull_request'
         run: |
+          # The proof step pins 8.0.0-dev.7 (zuraffa_codegen#2654: ambiguous
+          # Field import from 8.0.0-dev.8+), which has no tdd command, and
+          # 8.0.0-dev.72-74 do not compile (#2654). 8.0.0-dev.71 is the
+          # newest compiling version that ships `zfa tdd verify`.
+          dart pub global activate zuraffa_codegen 8.0.0-dev.71
           dart pub global run zuraffa_codegen:zfa tdd verify --branch --base "origin/${{ github.base_ref }}"
 
       - name: API golden
