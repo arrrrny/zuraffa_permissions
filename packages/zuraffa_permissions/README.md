@@ -71,7 +71,12 @@ final module = PermissionsModule(
 await module.start(context);
 ```
 
-A `PlatformException` raised by the native channel is mapped at the adapter boundary into a typed `AppFailure` (`policyDenied`, `timeout`, or `unexpected`) instead of escaping as a raw exception.
+A native `PlatformException` is mapped at the adapter boundary to one
+canonical typed `AppFailure`: the kind `unexpected` with the code
+`zfaPlatformChannelErrorCode` (wire value `platform_channel_error`), whatever
+its own code; a missing native registration maps to the kind `not_found` with
+the code `zfaPlatformMissingPluginCode` (wire value `platform_missing_plugin`).
+Never a raw exception escapes.
 
 Wire statuses travel the channel as stable strings (`granted`/`denied`/`permanentlyDenied`/`undetermined`/`restricted`/`limited`); the adapter maps them onto the typed `PermissionStatus` enum with unknown values degrading to `undetermined` (forward-compatible).
 

@@ -1,3 +1,11 @@
+# Changelog
+
+## Unreleased
+
+- Fleet hardening (spec 1205, issue #13): CI now runs analyze, tests and a publish dry-run for every federated member plus the example app's headless tests, with a fleet parity check enforcing mono versions, family constraints and the README install guide.
+- The 7.3.0 entry was missing from every package CHANGELOG (flagged by the publish dry-run); it is propagated into all five.
+- README gains the install guide, platform support matrix, fleet adoption note and release policy.
+
 ## 8.0.0-dev.72 - 2026-12-30
 
 Release 8.0.0-dev.72: core/codegen 8.0.0-dev.72, zorphy 3.11.8, zuraffa_ci 1.5.13, mutation_test 2.0.11, mutation_gate 0.20.2
@@ -81,14 +89,6 @@ Fleet release 7.4.1: core adds zfa tunnel (Cloudflare-hosted MCP servers), MCP s
 ## 7.3.2 - 2026-10-31
 
 Mono-version fleet alignment to 7.3.2: outbound send port lands in zuraffa_intents (shareText/shareFiles behind ShareIntentService); the whole family ships at one version.
-
-# Changelog
-
-## Unreleased
-
-- Fleet hardening (spec 1205, issue #13): CI now runs analyze, tests and a publish dry-run for every federated member plus the example app's headless tests, with a fleet parity check enforcing mono versions, family constraints and the README install guide.
-- The 7.3.0 entry was missing from every package CHANGELOG (flagged by the publish dry-run); it is propagated into all five.
-- README gains the install guide, platform support matrix, fleet adoption note and release policy.
 
 ## 7.3.0 - 2026-10-28
 
