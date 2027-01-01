@@ -215,17 +215,19 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
   // MARK: - Notifications
 
   private func notificationStatus() -> String {
-    var isAuthorized = false
     let semaphore = DispatchSemaphore(value: 0)
+    var status = undetermined
     UNUserNotificationCenter.current().getNotificationSettings { settings in
       switch settings.authorizationStatus {
-      case .authorized, .provisional, .ephemeral: isAuthorized = true
-      default: isAuthorized = false
+      case .authorized, .provisional, .ephemeral: status = self.granted
+      case .denied: status = self.denied
+      case .notDetermined: status = self.undetermined
+      @unknown default: status = self.undetermined
       }
       semaphore.signal()
     }
     _ = semaphore.wait(timeout: .now() + 2)
-    return isAuthorized ? granted : undetermined
+    return status
   }
 
   private func requestNotifications(completion: @escaping (String) -> Void) {
