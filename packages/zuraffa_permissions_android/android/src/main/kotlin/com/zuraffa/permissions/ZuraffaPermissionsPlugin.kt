@@ -278,6 +278,13 @@ class ZuraffaPermissionsPlugin :
                 }
             }
             "biometrics" -> listOf(Manifest.permission.USE_BIOMETRIC)
+            "photos" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                listOf(Manifest.permission.READ_MEDIA_IMAGES)
+            } else {
+                // Pre-33: READ_MEDIA_IMAGES does not exist, so the broad
+                // storage permission covers photo reads.
+                listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+            }
             else -> emptyList()
         }
     }
@@ -317,6 +324,12 @@ class ZuraffaPermissionsPlugin :
                     } else if (scope == "storage" &&
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ) {
+                        GRANTED
+                    } else if (scope == "tracking") {
+                        // Android exposes no runtime cross-app-tracking
+                        // permission, so the scope resolves granted by
+                        // construction (like notifications pre-33 / storage
+                        // on scoped storage).
                         GRANTED
                     } else {
                         UNDETERMINED
@@ -383,6 +396,12 @@ class ZuraffaPermissionsPlugin :
                     } else if (scope == "storage" &&
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ) {
+                        immediate[scope] = GRANTED
+                    } else if (scope == "tracking") {
+                        // Android exposes no runtime cross-app-tracking
+                        // permission, so the scope resolves granted by
+                        // construction (like notifications pre-33 / storage
+                        // on scoped storage).
                         immediate[scope] = GRANTED
                     } else {
                         immediate[scope] = UNDETERMINED
