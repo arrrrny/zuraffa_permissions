@@ -13,6 +13,35 @@ import 'package:zuraffa_permissions_platform_interface/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // The suite's invoke-before-teardown contract drives the real
+  // MethodChannelPermissionAdapter path, which speaks the shared
+  // `zuraffa_permissions` channel. In a unit test the native side is faked at
+  // the channel seam — the same seam method_channel_client_test uses — so the
+  // invoke answers through the real Dart adapter and guard.
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('zuraffa_permissions'), (
+          MethodCall call,
+        ) async {
+          switch (call.method) {
+            case 'checkPermissions':
+            case 'requestPermissions':
+              return <String, String>{'camera': 'granted'};
+            case 'openSettings':
+              return true;
+            default:
+              return null;
+          }
+        });
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('zuraffa_permissions'),
+          null,
+        );
+  });
+
   const harness = ZfaConformanceHarness(
     group: group,
     test: test,
