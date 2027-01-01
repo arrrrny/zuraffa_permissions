@@ -108,15 +108,22 @@ void main() {
 
       createPermission = CreatePermissionUseCase(permissionRepo);
       createRole = CreateRoleUseCase(roleRepo);
-      grantPermissionToRole = GrantPermissionToRoleUseCase(rolePermissionRepo);
+      grantPermissionToRole = GrantPermissionToRoleUseCase(
+        rolePermissionRepo,
+        roleRepo,
+        permissionRepo,
+      );
       checkPermission = CheckPermissionUseCase(
         userPermissionRepo,
         userRoleRepo,
         rolePermissionRepo,
       );
-      assignRole = AssignRoleToUserUseCase(userRoleRepo);
+      assignRole = AssignRoleToUserUseCase(userRoleRepo, roleRepo);
       removeRole = RemoveRoleFromUserUseCase(userRoleRepo);
-      grantPermission = GrantPermissionToUserUseCase(userPermissionRepo);
+      grantPermission = GrantPermissionToUserUseCase(
+        userPermissionRepo,
+        permissionRepo,
+      );
       revokePermission = RevokePermissionFromUserUseCase(userPermissionRepo);
       listUserPermissions = ListUserPermissionsUseCase(
         userPermissionRepo,
