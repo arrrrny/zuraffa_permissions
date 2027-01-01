@@ -79,7 +79,8 @@ class PermissionsModule extends ZfaModule {
 
   @override
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     if (_started) return const Ok(null);
 
     final store = _store ?? InMemoryPermissionStore();

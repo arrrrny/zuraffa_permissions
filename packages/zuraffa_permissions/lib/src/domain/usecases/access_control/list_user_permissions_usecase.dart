@@ -34,7 +34,8 @@ class ListUserPermissionsUseCase {
     ListUserPermissionsParams params,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
 
     final permissionIds = <String>{};
 

@@ -34,7 +34,8 @@ class CheckPermissionUseCase {
     CheckPermissionParams params,
     ZfaContext context,
   ) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
 
     final directGrants = await _userPermissions.getList(
       EntityQuery(
