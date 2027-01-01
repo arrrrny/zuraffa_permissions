@@ -79,7 +79,8 @@ class PermissionsModule extends ZfaModule {
 
   @override
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
-    context.throwIfCancelled();
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     if (_started) return const Ok(null);
 
     final store = _store ?? InMemoryPermissionStore();
@@ -121,13 +122,21 @@ class PermissionsModule extends ZfaModule {
       // The port came from the process-wide platform registry, so this
       // module owns its release: dispose the platform contract, then forget
       // it so a later start rebuilds it from the registered factory instead
-      // of reusing a disposed adapter.
-      await service.port.dispose();
+      // of reusing a disposed adapter. Neither call may throw —
+      // ZfaModule.stop MUST NOT throw — and a throwing dispose (which the
+      // contract forbids, but which can still arrive from a native side)
+      // must not skip the reset that releases the registry slot.
+      try {
+        await service.port.dispose();
+      } on Object {
+        // ZfaModule.stop must not throw; teardown still resets the registry.
+      }
       try {
         await resetPlatformPermissionPort();
-      } on StateError {
-        // The registry was already disposed: there is nothing left to
-        // release.
+      } on Object {
+        // The registry was already disposed, or the cached port's dispose
+        // threw (the contract forbids that); either way the registry slot
+        // is released and the next start rebuilds from the factory.
       }
     }
   }

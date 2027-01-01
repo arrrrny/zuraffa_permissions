@@ -106,9 +106,11 @@ jobs:
       - name: zfa proof check
         run: |
           # Pinned: an unpinned CLI lets a new codegen release flip the gate
-          # with no repo change. 8.0.0-dev.70 is the newest dev build that
-          # compiles — 51 and 71+ hit a code_builder/zorphy_annotation
-          # duplicate-import error in zuraffa_codegen's own sources.
+          # with no repo change. 8.0.0-dev.70 is the newest clean dev build that
+          # compiles — 8.0.0-dev.51 and 8.0.0-dev.71..74 hit the
+          # code_builder/zorphy_annotation duplicate-import error in
+          # zuraffa_codegen's own sources (#2670).
+          # WORKAROUND(zuraffa_codegen-pin): https://github.com/arrrrny/zuraffa_codegen/issues/2670 — .workarounds/zuraffa_codegen-pin/workaround.md
           dart pub global activate zuraffa_codegen 8.0.0-dev.70
           dart pub global run zuraffa_codegen:zfa proof check
 
@@ -119,9 +121,10 @@ jobs:
       - name: zfa tdd verify (branch)
         if: github.event_name == 'pull_request'
         run: |
-          # The proof step pins 8.0.0-dev.70, but that build has no `tdd`
-          # command, and 8.0.0-dev.72-74 do not compile (#2654). 8.0.0-dev.71
-          # is the newest compiling version that ships `zfa tdd verify`.
+          # The proof step pins 8.0.0-dev.7 (zuraffa_codegen#2654: ambiguous
+          # Field import from 8.0.0-dev.8+), which has no tdd command, and
+          # 8.0.0-dev.72-74 do not compile (#2654). 8.0.0-dev.71 is the
+          # newest compiling version that ships `zfa tdd verify`.
           dart pub global activate zuraffa_codegen 8.0.0-dev.71
           dart pub global run zuraffa_codegen:zfa tdd verify --branch --base "origin/${{ github.base_ref }}"
 

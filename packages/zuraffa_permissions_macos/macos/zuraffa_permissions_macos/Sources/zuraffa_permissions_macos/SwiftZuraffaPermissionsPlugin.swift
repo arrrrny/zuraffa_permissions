@@ -85,7 +85,7 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
     case "photos":
       completion(photoStatus())
     case "notifications":
-      completion(notificationStatus())
+      notificationStatus(completion: completion)
     case "contacts":
       completion(contactsStatus())
     case "calendar":
@@ -213,20 +213,40 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
   /// is `undetermined`, and every grant — including the provisional and
   /// ephemeral cases — is `granted` (the app folds provisional at its
   /// own boundary).
-  private func notificationStatus() -> String {
-    let sem = DispatchSemaphore(value: 0)
-    var status = undetermined
-    UNUserNotificationCenter.current().getNotificationSettings { settings in
-      switch settings.authorizationStatus {
-      case .authorized, .provisional, .ephemeral: status = self.granted
-      case .denied: status = self.denied
-      case .notDetermined: status = self.undetermined
-      @unknown default: status = self.undetermined
+  private func notificationStatus(completion: @escaping (String) -> Void) {
+    // Async conversion (issue #79): the blocking wait stalled the platform
+    // thread up to 2s. A background deadline work item replaces the wait;
+    // the settled flag guarantees the completion fires exactly once
+    // whichever side lands first. Status arms and order unchanged.
+    let lock = NSLock()
+    var settled = false
+    let finish: (String) -> Void = { status in
+      lock.lock()
+      if settled {
+        lock.unlock()
+        return
       }
-      sem.signal()
+      settled = true
+      lock.unlock()
+      completion(status)
     }
-    _ = sem.wait(timeout: .now() + 2)
-    return status
+    let deadline = DispatchWorkItem { [weak self] in
+      guard let self = self else { return }
+      finish(self.undetermined)
+    }
+    DispatchQueue.global().asyncAfter(deadline: .now() + 2, execute: deadline)
+    UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+      guard let self = self else { return }
+      deadline.cancel()
+      let mapped: String
+      switch settings.authorizationStatus {
+      case .authorized, .provisional, .ephemeral: mapped = self.granted
+      case .denied: mapped = self.denied
+      case .notDetermined: mapped = self.undetermined
+      @unknown default: mapped = self.undetermined
+      }
+      finish(mapped)
+    }
   }
 
   private func requestNotifications(completion: @escaping (String) -> Void) {

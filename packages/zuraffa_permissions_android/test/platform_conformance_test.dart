@@ -13,15 +13,14 @@ import 'package:zuraffa_permissions_platform_interface/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  // The suite's invoke-before-teardown contract drives the real
-  // MethodChannelPermissionAdapter path, which speaks the shared
-  // `zuraffa_permissions` channel. In a unit test the native side is faked at
-  // the channel seam — the same seam method_channel_client_test uses — so the
-  // invoke answers through the real Dart adapter and guard.
+  // The conformance suite's live-context invoke check requires the platform
+  // channel to answer Ok; mock it at Flutter's canonical test seam. setUp
+  // re-registers before every suite test (tearDown alone would clear it
+  // after the first test).
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('zuraffa_permissions'), (
-          MethodCall call,
+        .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
+          call,
         ) async {
           switch (call.method) {
             case 'checkPermissions':
@@ -37,7 +36,7 @@ void main() {
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('zuraffa_permissions'),
+          MethodChannelZuraffaPermissions.channel,
           null,
         );
   });

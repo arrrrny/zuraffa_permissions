@@ -125,10 +125,32 @@ class PermissionService {
 /// Until one does, the registry holds [_UnregisteredPermissionPort] and
 /// [defaultPermissionPort] answers a fresh [InMemoryPermissionAdapter] per
 /// read. The registry (rather than the mutable factory variable it replaces)
-/// makes that state resettable: `resetForTesting()` disposes the registered
-/// port and the next read starts clean.
-final ZfaPlatformPortRegistry<PermissionPort> permissionPlatformPorts =
+/// makes that state resettable: `resetPlatformPermissionPort()` disposes the
+/// registered port and the next read starts clean.
+///
+/// The registry itself is private. Callers get the read-only
+/// [PermissionPlatformPorts] facade, so a direct `register` /
+/// `resetForTesting` / `dispose` cannot desync the module's
+/// `_registeredPlatformPort` / `_platformPortFactory` bookkeeping behind its
+/// back; every mutation goes through the functions below, which keep the two
+/// in step.
+final ZfaPlatformPortRegistry<PermissionPort> _permissionPlatformPorts =
     ZfaPlatformPortRegistry<PermissionPort>(_createPermissionPort);
+
+/// Read-only view of the process-wide permission platform port.
+///
+/// Exposes only [port]; the registry's mutators (`register`,
+/// `resetForTesting`, `dispose`) are not reachable through it, so a caller
+/// cannot desync [registeredPlatformPort] or the registration bookkeeping by
+/// calling them directly.
+final class PermissionPlatformPorts {
+  /// The registered platform port, created on first read and cached.
+  PermissionPort get port => _permissionPlatformPorts.port;
+}
+
+/// The process-wide permission platform port, as a read-only view.
+final PermissionPlatformPorts permissionPlatformPorts =
+    PermissionPlatformPorts();
 
 /// The platform package's registered factory, kept beside the registry.
 ///
@@ -173,7 +195,7 @@ PermissionPort? _registeredPlatformPort;
 void registerPlatformPermissionPort(PermissionPort Function() factory) {
   final next = factory();
   try {
-    permissionPlatformPorts.register(next);
+    _permissionPlatformPorts.register(next);
   } catch (_) {
     unawaited(next.dispose());
     rethrow;
@@ -195,7 +217,7 @@ void registerPlatformPermissionPort(PermissionPort Function() factory) {
 /// registry just released.
 Future<void> resetPlatformPermissionPort() async {
   _registeredPlatformPort = null;
-  await permissionPlatformPorts.resetForTesting();
+  await _permissionPlatformPorts.resetForTesting();
 }
 
 /// The registered platform port while one is live, `null` after a release.
@@ -216,7 +238,7 @@ Future<void> clearPlatformPermissionPort() async {
 /// package's real adapter if one registered, otherwise a fresh in-memory
 /// default.
 PermissionPort defaultPermissionPort() {
-  final port = permissionPlatformPorts.port;
+  final port = _permissionPlatformPorts.port;
   return port is _UnregisteredPermissionPort
       ? InMemoryPermissionAdapter()
       : port;

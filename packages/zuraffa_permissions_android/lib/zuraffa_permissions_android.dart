@@ -3,6 +3,8 @@ import 'package:zuraffa_permissions_platform_interface/zuraffa_permissions_platf
 
 import 'src/method_channel_zuraffa_permissions.dart';
 
+export 'src/method_channel_zuraffa_permissions.dart';
+
 /// The Android entrypoint: registers the MethodChannel implementation with
 /// the shared platform interface so `MethodChannelPermissionAdapter` routes to
 /// the native plugin, and wires the real [PermissionPort] so any app depending
