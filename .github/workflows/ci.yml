@@ -106,13 +106,12 @@ jobs:
       - name: zfa proof check
         run: |
           # Pinned: an unpinned CLI lets a new codegen release flip the gate
-# with no repo change. 8.0.0-dev.8+ has an ambiguous Field import
+          # with no repo change. 8.0.0-dev.8+ has an ambiguous Field import
           # (code_builder vs zorphy_annotation) — see zuraffa_codegen#2654;
           # 8.0.0-dev.51-65 and 72-74 do not compile their own self_host
           # (duplicate `Field` import); dev.69 is the nearest release that
           # builds and passes the proof chain.
           dart pub global activate zuraffa_codegen 8.0.0-dev.69
-
           dart pub global run zuraffa_codegen:zfa proof check
 
       # TDD evidence on the branch: a PR touching lib/ records its red-green
