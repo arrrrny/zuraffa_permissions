@@ -1,3 +1,4 @@
+import AppTrackingTransparency
 import AVFoundation
 import Contacts
 import EventKit
@@ -98,6 +99,8 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
       completion(calendarStatus())
     case "biometrics":
       completion(biometricsStatus())
+    case "tracking":
+      completion(trackingStatus())
     default:
       completion(undetermined)
     }
@@ -158,6 +161,8 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
       // Biometrics (LocalAuthentication) needs no permission prompt —
       // it is always usable once enrolled; the check reports capability.
       completion(biometricsStatus())
+    case "tracking":
+      requestTracking(completion: completion)
     default:
       completion(undetermined)
     }
@@ -409,6 +414,31 @@ public class ZuraffaPermissionsPlugin: NSObject, FlutterPlugin {
       }
     }
     return denied
+  }
+
+  // MARK: - AppTrackingTransparency (tracking)
+
+  private func trackingStatus() -> String {
+    switch ATTrackingManager.trackingAuthorizationStatus {
+    case .authorized: return granted
+    case .denied: return denied
+    case .restricted: return restricted
+    case .notDetermined: return undetermined
+    @unknown default: return undetermined
+    }
+  }
+
+  private func requestTracking(completion: @escaping (String) -> Void) {
+    let status = trackingStatus()
+    if status != undetermined {
+      completion(status)
+      return
+    }
+    ATTrackingManager.requestTrackingAuthorization { _ in
+      DispatchQueue.main.async {
+        completion(self.trackingStatus())
+      }
+    }
   }
 
   // MARK: - Settings
