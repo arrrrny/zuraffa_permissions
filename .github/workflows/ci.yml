@@ -77,16 +77,16 @@ jobs:
       - name: flutter pub get (workspace root)
         run: flutter pub get
 
-      # The scope is the packages this launch gate owns: the iOS/macOS test
-      # trees carry pre-existing formatting drift of their own. The member
-      # lanes run analyze, test and publish dry-run only, so that drift is
-      # deferred, not gated anywhere yet.
+      # The scope is every package tree this gate owns: all five federated
+      # members plus `tool`, all format-gated — nothing deferred.
       - name: format
         run: >
           dart format --set-exit-if-changed
           packages/zuraffa_permissions
           packages/zuraffa_permissions_platform_interface
           packages/zuraffa_permissions_android
+          packages/zuraffa_permissions_ios
+          packages/zuraffa_permissions_macos
           tool
 
       - name: analyze (--fatal-infos)
