@@ -441,7 +441,10 @@ void main() {
         permissionId: 'perm.camera.capture',
         grantedAt: 1700000000000,
       );
-      expect(up.principalKey, equals(upKeyA));
+      expect(
+        up.principalKey,
+        equals({'userId': upKeyA.userId, 'permissionId': upKeyA.permissionId}),
+      );
       expect(UserPermission.fromJson(up.toJson()).valueOrNull, up);
       expect(UserPermission.fromWire(up.toWire()).valueOrNull, up);
       expect(
@@ -455,7 +458,10 @@ void main() {
       expect(UserPermissionKeyField().desc(), isNotNull);
       expect(UserPermissionKeyField().isIn([upKeyA]), isNotNull);
       expect(UserPermissionPatch().withGrantedAt(42).apply(up).grantedAt, 42);
-      expect(UserPermissionMockData.single(key: upKeyA).principalKey, upKeyA);
+      expect(
+        UserPermissionMockData.single(key: upKeyA).principalKey,
+        equals({'userId': upKeyA.userId, 'permissionId': upKeyA.permissionId}),
+      );
       expect(
         UserPermission.fromWire(UserPermissionWireFixtures.validMap()).isOk,
         isTrue,
@@ -468,7 +474,10 @@ void main() {
         roleId: 'role.editor',
         assignedAt: 1700000000000,
       );
-      expect(ur.principalKey, equals(urKey));
+      expect(
+        ur.principalKey,
+        equals({'userId': urKey.userId, 'roleId': urKey.roleId}),
+      );
       expect(UserRole.fromJson(ur.toJson()).valueOrNull, ur);
       expect(UserRole.fromWire(ur.toWire()).valueOrNull, ur);
       expect(
@@ -479,7 +488,10 @@ void main() {
       expect(UserRoleKeyField().desc(), isNotNull);
       expect(UserRoleKeyField().isIn([urKey]), isNotNull);
       expect(UserRolePatch().withAssignedAt(99).apply(ur).assignedAt, 99);
-      expect(UserRoleMockData.single(key: urKey).principalKey, urKey);
+      expect(
+        UserRoleMockData.single(key: urKey).principalKey,
+        equals({'userId': urKey.userId, 'roleId': urKey.roleId}),
+      );
       expect(UserRole.fromWire(UserRoleWireFixtures.validMap()).isOk, isTrue);
 
       // 7. RolePermission + composite key + KeyField + companions
@@ -491,7 +503,10 @@ void main() {
         roleId: 'role.editor',
         permissionId: 'perm.camera.capture',
       );
-      expect(rp.principalKey, equals(rpKey));
+      expect(
+        rp.principalKey,
+        equals({'roleId': rpKey.roleId, 'permissionId': rpKey.permissionId}),
+      );
       expect(RolePermission.fromJson(rp.toJson()).valueOrNull, rp);
       expect(RolePermission.fromWire(rp.toWire()).valueOrNull, rp);
       expect(
@@ -508,7 +523,10 @@ void main() {
         RolePermissionPatch().withRoleId('role.viewer').apply(rp).roleId,
         'role.viewer',
       );
-      expect(RolePermissionMockData.single(key: rpKey).principalKey, rpKey);
+      expect(
+        RolePermissionMockData.single(key: rpKey).principalKey,
+        equals({'roleId': rpKey.roleId, 'permissionId': rpKey.permissionId}),
+      );
       expect(
         RolePermission.fromWire(RolePermissionWireFixtures.validMap()).isOk,
         isTrue,
