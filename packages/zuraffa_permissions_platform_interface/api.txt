@@ -1,5 +1,5 @@
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.14.0
 package:zuraffa_permissions_platform_interface/zuraffa_permissions_platform_interface.dart:
   DefaultZuraffaPermissionsPlatform (class extends ZuraffaPermissionsPlatform):
     new (constructor: DefaultZuraffaPermissionsPlatform Function())
