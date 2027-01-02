@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../../domain/entities/permission/permission.dart';
+import '../../../domain/entities/permission_scope/permission_scope.dart';
 import '../../../domain/entities/role/role.dart';
 import '../../../domain/entities/role_permission/role_permission.dart';
 import '../../../domain/entities/user_permission/user_permission.dart';
 import '../../../domain/entities/user_role/user_role.dart';
 import '../../../domain/repositories/permission_repository.dart';
+import '../../../domain/repositories/permission_scope_repository.dart';
 import '../../../domain/repositories/role_permission_repository.dart';
 import '../../../domain/repositories/role_repository.dart';
 import '../../../domain/repositories/user_permission_repository.dart';
@@ -27,15 +29,17 @@ class InMemoryPermissionStore {
   final Map<String, UserPermission> userPermissions = {};
   final Map<String, UserRole> userRoles = {};
   final Map<String, RolePermission> rolePermissions = {};
+  final Map<String, PermissionScope> permissionScopes = {};
 
-  /// Removes every stored permission, role, grant, assignment and
-  /// membership (useful between tests).
+  /// Removes every stored permission, role, grant, assignment, membership
+  /// and permission scope (useful between tests).
   void clear() {
     permissions.clear();
     roles.clear();
     userPermissions.clear();
     userRoles.clear();
     rolePermissions.clear();
+    permissionScopes.clear();
   }
 }
 
@@ -183,6 +187,69 @@ class InMemoryPermissionDataSource implements PermissionRepository {
     }
     store.permissions[permission.id] = permission;
     return Ok(permission);
+  }
+}
+
+/// In-memory [PermissionScopeRepository]: scopes keyed by id.
+class InMemoryPermissionScopeDataSource implements PermissionScopeRepository {
+  InMemoryPermissionScopeDataSource(this.store);
+
+  final InMemoryPermissionStore store;
+
+  @override
+  Future<Result<PermissionScope, AppFailure>> get(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
+    final id = InMemoryStoreOps.require(query, 'id');
+    if (id case Err<String, AppFailure>(:final failure)) return Err(failure);
+    final scope = store.permissionScopes[id.valueOrNull];
+    if (scope == null) {
+      return Err(InMemoryStoreOps.notFound('permission scope'));
+    }
+    return Ok(scope);
+  }
+
+  @override
+  Future<Result<List<PermissionScope>, AppFailure>> getList(
+    EntityQuery query,
+    ZfaContext context,
+  ) async {
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
+    return Ok(
+      InMemoryStoreOps.filter<PermissionScope>(
+        store.permissionScopes.values,
+        query,
+        (s) => {
+          'id': s.id,
+          'name': s.name,
+          'description': s.description,
+          'platformGroup': s.platformGroup,
+        },
+      ),
+    );
+  }
+
+  @override
+  Future<Result<PermissionScope, AppFailure>> create(
+    PermissionScope scope,
+    ZfaContext context,
+  ) async {
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
+    if (scope.id.isEmpty) {
+      return Err(InMemoryStoreOps.invalidQuery('id'));
+    }
+    if (store.permissionScopes.containsKey(scope.id)) {
+      return Err(
+        InMemoryStoreOps.duplicate('A permission scope "${scope.id}"'),
+      );
+    }
+    store.permissionScopes[scope.id] = scope;
+    return Ok(scope);
   }
 }
 

@@ -115,8 +115,15 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     create (method: Future<Result<Permission, AppFailure>> Function(Permission, ZfaContext))
     get (method: Future<Result<Permission, AppFailure>> Function(EntityQuery, ZfaContext))
     getList (method: Future<Result<List<Permission>, AppFailure>> Function(EntityQuery, ZfaContext))
+  InMemoryPermissionScopeDataSource (class extends Object implements PermissionScopeRepository):
+    new (constructor: InMemoryPermissionScopeDataSource Function(InMemoryPermissionStore))
+    store (getter: InMemoryPermissionStore)
+    create (method: Future<Result<PermissionScope, AppFailure>> Function(PermissionScope, ZfaContext))
+    get (method: Future<Result<PermissionScope, AppFailure>> Function(EntityQuery, ZfaContext))
+    getList (method: Future<Result<List<PermissionScope>, AppFailure>> Function(EntityQuery, ZfaContext))
   InMemoryPermissionStore (class extends Object):
     new (constructor: InMemoryPermissionStore Function())
+    permissionScopes (getter: Map<String, PermissionScope>)
     permissions (getter: Map<String, Permission>)
     rolePermissions (getter: Map<String, RolePermission>)
     roles (getter: Map<String, Role>)
