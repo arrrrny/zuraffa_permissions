@@ -34,13 +34,7 @@ import '../permission_service.dart';
 /// default wiring (in-memory store + the platform port, if one registered)
 /// and [stop] releases it idempotently.
 class PermissionsModule extends ZfaModule {
-  PermissionsModule({
-    PermissionPort? port,
-    PermissionScopeRegistry? registry,
-    InMemoryPermissionStore? store,
-  }) : _port = port,
-       _registry = registry,
-       _store = store;
+  PermissionsModule({this._port, this._registry, this._store});
 
   final PermissionPort? _port;
   final PermissionScopeRegistry? _registry;
