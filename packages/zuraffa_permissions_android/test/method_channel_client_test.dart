@@ -22,52 +22,46 @@ void main() {
         );
   });
 
-  test(
-    'U7: checkPermissions invokes the shared channel with the scope list and returns the statuses',
-    () async {
-      final invocations = <MethodCall>[];
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
-            call,
-          ) async {
-            invocations.add(call);
-            return {kCameraScope: 'granted'};
-          });
-      final client = MethodChannelZuraffaPermissions();
+  test('U7: checkPermissions invokes the shared channel with the scope list and returns the statuses', () async {
+    final invocations = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
+          call,
+        ) async {
+          invocations.add(call);
+          return {kCameraScope: 'granted'};
+        });
+    final client = MethodChannelZuraffaPermissions();
 
-      final statuses = await client.checkPermissions([
-        kCameraScope,
-        kPhotosScope,
-      ]);
+    final statuses = await client.checkPermissions([
+      kCameraScope,
+      kPhotosScope,
+    ]);
 
-      expect(invocations, hasLength(1), reason: 'exactly one channel call');
-      expect(invocations.single.method, 'checkPermissions');
-      expect(invocations.single.arguments, [kCameraScope, kPhotosScope]);
-      expect(statuses, {kCameraScope: 'granted'});
-    },
-  );
+    expect(invocations, hasLength(1), reason: 'exactly one channel call');
+    expect(invocations.single.method, 'checkPermissions');
+    expect(invocations.single.arguments, [kCameraScope, kPhotosScope]);
+    expect(statuses, {kCameraScope: 'granted'});
+  });
 
-  test(
-    'U8: requestPermissions invokes method requestPermissions and returns the statuses',
-    () async {
-      final invocations = <MethodCall>[];
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
-            call,
-          ) async {
-            invocations.add(call);
-            return {kCameraScope: 'denied'};
-          });
-      final client = MethodChannelZuraffaPermissions();
+  test('U8: requestPermissions invokes method requestPermissions and returns the statuses', () async {
+    final invocations = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(MethodChannelZuraffaPermissions.channel, (
+          call,
+        ) async {
+          invocations.add(call);
+          return {kCameraScope: 'denied'};
+        });
+    final client = MethodChannelZuraffaPermissions();
 
-      final statuses = await client.requestPermissions([kCameraScope]);
+    final statuses = await client.requestPermissions([kCameraScope]);
 
-      expect(invocations, hasLength(1));
-      expect(invocations.single.method, 'requestPermissions');
-      expect(invocations.single.arguments, [kCameraScope]);
-      expect(statuses, {kCameraScope: 'denied'});
-    },
-  );
+    expect(invocations, hasLength(1));
+    expect(invocations.single.method, 'requestPermissions');
+    expect(invocations.single.arguments, [kCameraScope]);
+    expect(statuses, {kCameraScope: 'denied'});
+  });
 
   test(
     'U9: a null platform reply normalizes to an empty map — no crash',
