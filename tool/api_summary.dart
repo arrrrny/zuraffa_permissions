@@ -10,14 +10,14 @@ import 'package:api_summary/api_summary.dart';
 /// file only fixes the packages and the format so CI and a developer run the
 /// exact same command.
 ///
-/// `allowNonPublicTypes` reflects the app package's pre-existing surface:
-/// several public getters return use cases and datasources declared under
-/// `lib/src/` and not exported by the barrel. Exporting them would be a
-/// public-API change of its own, so the golden records what the package
-/// exposes today. The platform interface is a published contract with no such
-/// leak, so its golden is strict.
+/// `allowNonPublicTypes` reflects each package's surface. Issue #54 exported
+/// the four scope types behind `PermissionsModule`'s getters, so
+/// `packages/zuraffa_permissions/api.txt` is strict now — it carries no
+/// `(non-public)` rows. The platform interface was already a strict published
+/// contract; the three platform adapters stay lenient only as headroom — their
+/// goldens carry zero `(non-public)` rows today.
 const _packages = [
-  (path: 'packages/zuraffa_permissions', allowNonPublicTypes: true),
+  (path: 'packages/zuraffa_permissions', allowNonPublicTypes: false),
   (
     path: 'packages/zuraffa_permissions_platform_interface',
     allowNonPublicTypes: false,
