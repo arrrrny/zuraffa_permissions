@@ -196,7 +196,6 @@ class ZuraffaPermissionsPlugin :
         val statuses = mutableMapOf<String, String>()
         for ((scope, androidPermissions) in batch.scopes) {
             markRequested(scope)
-        }
         statuses[scope] = when {
                 androidPermissions.isEmpty() ->
                     // Unknown scope on Android: nothing to request.
