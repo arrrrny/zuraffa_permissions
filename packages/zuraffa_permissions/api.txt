@@ -1,6 +1,6 @@
 environment:
-  flutter: >=3.41.0
-  sdk: ^3.11.0
+  flutter: >=3.50.0
+  sdk: ^3.14.0
 package:zuraffa_permissions/zuraffa_permissions.dart:
   permissionPlatformPorts (static getter: PermissionPlatformPorts)
   registeredPlatformPort (static getter: PermissionPort?)
@@ -221,7 +221,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     single (static method: Permission Function({int depth = 0, int seed = 0}))
   PermissionPatch (class extends Object implements ZorphyPatch<Permission>, final):
     diff (static method: PermissionPatch Function(Permission, Permission))
-    fromWire (static method: ZorphyBoundaryResult<PermissionPatch> Function(Map<String, Object?>))
+    fromWire (static method: ZorphyBoundaryResult<PermissionPatch> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     new (constructor: PermissionPatch Function({PatchValue<String> description = PatchValue.unchanged(), PatchValue<String> id = PatchValue.unchanged(), PatchValue<String> name = PatchValue.unchanged(), PatchValue<String> scopeId = PatchValue.unchanged()}))
     changedPaths (getter: Set<String>)
     description (getter: PatchValue<String>)
@@ -288,6 +288,9 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     list (static method: List<PermissionRequestResult> Function({int count = 10}))
     maybeSingle (static method: PermissionRequestResult? Function({int depth = 0, int seed = 0}))
     single (static method: PermissionRequestResult Function({int depth = 0, int seed = 0}))
+  PermissionRequestResultWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   PermissionScope (class extends Object implements ZorphyEntityBase<String>, ZorphyBoundedWireEncodable, final):
     descriptionPointer (static const getter: String = '/description')
     descriptor (static const getter: ZorphySingleKeyDescriptor<PermissionScope>)
@@ -331,7 +334,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     single (static method: PermissionScope Function({int depth = 0, int seed = 0}))
   PermissionScopePatch (class extends Object implements ZorphyPatch<PermissionScope>, final):
     diff (static method: PermissionScopePatch Function(PermissionScope, PermissionScope))
-    fromWire (static method: ZorphyBoundaryResult<PermissionScopePatch> Function(Map<String, Object?>))
+    fromWire (static method: ZorphyBoundaryResult<PermissionScopePatch> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     new (constructor: PermissionScopePatch Function({PatchValue<String> description = PatchValue.unchanged(), PatchValue<String> id = PatchValue.unchanged(), PatchValue<String> name = PatchValue.unchanged(), PatchValue<String> platformGroup = PatchValue.unchanged()}))
     changedPaths (getter: Set<String>)
     description (getter: PatchValue<String>)
@@ -464,7 +467,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     single (static method: Role Function({int depth = 0, int seed = 0}))
   RolePatch (class extends Object implements ZorphyPatch<Role>, final):
     diff (static method: RolePatch Function(Role, Role))
-    fromWire (static method: ZorphyBoundaryResult<RolePatch> Function(Map<String, Object?>))
+    fromWire (static method: ZorphyBoundaryResult<RolePatch> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     new (constructor: RolePatch Function({PatchValue<String> description = PatchValue.unchanged(), PatchValue<String> id = PatchValue.unchanged(), PatchValue<String> name = PatchValue.unchanged()}))
     changedPaths (getter: Set<String>)
     description (getter: PatchValue<String>)
@@ -492,7 +495,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     copyWith (getter: RolePermissionCopyWith)
     hashCode (getter: int)
     permissionId (getter: String)
-    principalKey (getter: ({String permissionId, String roleId}))
+    principalKey (getter: Map<String, Object?>)
     roleId (getter: String)
     == (method: bool Function(Object))
     toJson (method: Map<String, dynamic> Function())
@@ -522,7 +525,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     single (static method: RolePermission Function({int depth = 0, ({String permissionId, String roleId})? key, int seed = 0}))
   RolePermissionPatch (class extends Object implements ZorphyPatch<RolePermission>, final):
     diff (static method: RolePermissionPatch Function(RolePermission, RolePermission))
-    fromWire (static method: ZorphyBoundaryResult<RolePermissionPatch> Function(Map<String, Object?>))
+    fromWire (static method: ZorphyBoundaryResult<RolePermissionPatch> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     new (constructor: RolePermissionPatch Function({PatchValue<String> permissionId = PatchValue.unchanged(), PatchValue<String> roleId = PatchValue.unchanged()}))
     changedPaths (getter: Set<String>)
     isEmpty (getter: bool)
@@ -567,7 +570,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     grantedAt (getter: int)
     hashCode (getter: int)
     permissionId (getter: String)
-    principalKey (getter: ({String permissionId, String userId}))
+    principalKey (getter: Map<String, Object?>)
     userId (getter: String)
     == (method: bool Function(Object))
     toJson (method: Map<String, dynamic> Function())
@@ -599,7 +602,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     single (static method: UserPermission Function({int depth = 0, ({String permissionId, String userId})? key, int seed = 0}))
   UserPermissionPatch (class extends Object implements ZorphyPatch<UserPermission>, final):
     diff (static method: UserPermissionPatch Function(UserPermission, UserPermission))
-    fromWire (static method: ZorphyBoundaryResult<UserPermissionPatch> Function(Map<String, Object?>))
+    fromWire (static method: ZorphyBoundaryResult<UserPermissionPatch> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     new (constructor: UserPermissionPatch Function({PatchValue<int> grantedAt = PatchValue.unchanged(), PatchValue<String> permissionId = PatchValue.unchanged(), PatchValue<String> userId = PatchValue.unchanged()}))
     changedPaths (getter: Set<String>)
     grantedAt (getter: PatchValue<int>)
@@ -637,7 +640,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     assignedAt (getter: int)
     copyWith (getter: UserRoleCopyWith)
     hashCode (getter: int)
-    principalKey (getter: ({String roleId, String userId}))
+    principalKey (getter: Map<String, Object?>)
     roleId (getter: String)
     userId (getter: String)
     == (method: bool Function(Object))
@@ -670,7 +673,7 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     single (static method: UserRole Function({int depth = 0, ({String roleId, String userId})? key, int seed = 0}))
   UserRolePatch (class extends Object implements ZorphyPatch<UserRole>, final):
     diff (static method: UserRolePatch Function(UserRole, UserRole))
-    fromWire (static method: ZorphyBoundaryResult<UserRolePatch> Function(Map<String, Object?>))
+    fromWire (static method: ZorphyBoundaryResult<UserRolePatch> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     new (constructor: UserRolePatch Function({PatchValue<int> assignedAt = PatchValue.unchanged(), PatchValue<String> roleId = PatchValue.unchanged(), PatchValue<String> userId = PatchValue.unchanged()}))
     assignedAt (getter: PatchValue<int>)
     changedPaths (getter: Set<String>)
@@ -709,42 +712,42 @@ dart:core:
   String (referenced)
   bool (referenced)
   int (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.8):
+package:zorphy_annotation/src/archetype_bases.dart (^5.0.1):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.8):
+package:zorphy_annotation/src/boundary.dart (^5.0.1):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.8):
+package:zorphy_annotation/src/lens.dart (^5.0.1):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.11.8):
+package:zorphy_annotation/src/patch.dart (^5.0.1):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.8):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^5.0.1):
   ZorphyCompositeKeyDescriptor (referenced)
   ZorphySingleKeyDescriptor (referenced)
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.8):
+package:zorphy_annotation/src/zorphy_field.dart (^5.0.1):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_query_predicates.dart (^3.11.8):
+package:zorphy_annotation/src/zorphy_query_predicates.dart (^5.0.1):
   ZorphyFilter (referenced)
   ZorphyKeySort (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.8):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^5.0.1):
   ZorphyWireMode (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart ({version: ^8.0.0-dev.75}):
+package:zuraffa_core/src/durable/module/zfa_module.dart ({version: ^8.0.0-dev.82}):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_type_registry.dart ({version: ^8.0.0-dev.75}):
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart ({version: ^8.0.0-dev.82}):
   ZfaTypeRegistry (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart ({version: ^8.0.0-dev.75}):
+package:zuraffa_core/src/runtime/context/zfa_context.dart ({version: ^8.0.0-dev.82}):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart ({version: ^8.0.0-dev.75}):
+package:zuraffa_core/src/runtime/failure/app_failure.dart ({version: ^8.0.0-dev.82}):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart ({version: ^8.0.0-dev.75}):
+package:zuraffa_core/src/runtime/failure/result.dart ({version: ^8.0.0-dev.82}):
   Result (referenced)
-package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart ({version: ^8.0.0-dev.75}):
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart ({version: ^8.0.0-dev.82}):
   ZfaPlatformPort (referenced)
-package:zuraffa_core/src/runtime/query/entity_query.dart ({version: ^8.0.0-dev.75}):
+package:zuraffa_core/src/runtime/query/entity_query.dart ({version: ^8.0.0-dev.82}):
   EntityQuery (see above)
-package:zuraffa_permissions_platform_interface/src/permission_platform_interface.dart ({version: ^8.0.0-dev.72}):
+package:zuraffa_permissions_platform_interface/src/permission_platform_interface.dart ({version: ^8.0.0-dev.82}):
   ZuraffaPermissionsPlatform (referenced)
