@@ -104,25 +104,22 @@ void main() {
       },
     );
 
-    test(
-      'checkScope still returns PERMANENTLY_DENIED when the scope was requested',
-      () {
-        final source = File(pluginPath).readAsStringSync();
-        final body = bodyOf(source, 'private fun checkScope');
-        expect(
-          body,
-          contains('hasEverRequested.contains(scope) -> PERMANENTLY_DENIED'),
-          reason: 'the persisted marker must still map to PERMANENTLY_DENIED',
-        );
-        expect(
-          body,
-          contains('shouldShowRationale -> DENIED'),
-          reason:
-              'a dialog-still-showing denial must stay DENIED — persisting the '
-              'marker must not flip rationale==false denials to permanentlyDenied',
-        );
-      },
-    );
+    test('checkScope still returns PERMANENTLY_DENIED when the scope was requested', () {
+      final source = File(pluginPath).readAsStringSync();
+      final body = bodyOf(source, 'private fun checkScope');
+      expect(
+        body,
+        contains('hasEverRequested.contains(scope) -> PERMANENTLY_DENIED'),
+        reason: 'the persisted marker must still map to PERMANENTLY_DENIED',
+      );
+      expect(
+        body,
+        contains('shouldShowRationale -> DENIED'),
+        reason:
+            'a dialog-still-showing denial must stay DENIED — persisting the '
+            'marker must not flip rationale==false denials to permanentlyDenied',
+      );
+    });
 
     test(
       'detach does not clear the persisted set (it must survive restart)',

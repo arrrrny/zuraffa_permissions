@@ -31,6 +31,11 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 /// ```
 class PermissionPlatformConformanceSubject
     implements ZfaPlatformConformanceSubject {
+  // Public parameter names are the cross-library callers' contract (the
+  // platform_interface tests/examples and the OS packages build this subject
+  // by name); Dart private named parameters are library-private, so the
+  // lint's private-field suggestion would break every external caller. The
+  // four initializers are suppressed per line for that reason.
   PermissionPlatformConformanceSubject({
     required this.name,
     required this.module,
@@ -40,10 +45,11 @@ class PermissionPlatformConformanceSubject
     invoke,
     required this.platformErrors,
     required int Function() liveResourceCount,
-  }) : _register = register,
-       _boundPort = boundPort,
-       _invoke = invoke,
-       _liveResourceCount = liveResourceCount;
+  }) : _register = register, // ignore: prefer_initializing_formals
+       _boundPort = boundPort, // ignore: prefer_initializing_formals
+       _invoke = invoke, // ignore: prefer_initializing_formals
+       _liveResourceCount = // ignore: prefer_initializing_formals
+           liveResourceCount;
 
   @override
   final String name;
