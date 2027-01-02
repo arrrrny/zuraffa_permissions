@@ -148,8 +148,7 @@ void main() {
         expect(
           (await adapter.check(kCameraScope, context)).valueOrNull,
           PermissionStatus.undetermined,
-          reason:
-              'an unknown wire value from a newer native SDK never crashes older apps',
+          reason: 'an unknown wire value from a newer native SDK never crashes older apps',
         );
         expect(
           (await adapter.check(kPhotosScope, context)).valueOrNull,
@@ -159,34 +158,30 @@ void main() {
       },
     );
 
-    test(
-      'U14: request returns a result carrying scope, mapped status, and a real requestedAt',
-      () async {
-        final scripted = _ScriptedPermissionsPlatform(
-          requestReply: {kCameraScope: 'granted'},
-        );
-        final adapter = MethodChannelPermissionAdapter(platform: scripted);
-        final before = DateTime.now().millisecondsSinceEpoch;
+    test('U14: request returns a result carrying scope, mapped status, and a real requestedAt', () async {
+      final scripted = _ScriptedPermissionsPlatform(
+        requestReply: {kCameraScope: 'granted'},
+      );
+      final adapter = MethodChannelPermissionAdapter(platform: scripted);
+      final before = DateTime.now().millisecondsSinceEpoch;
 
-        final result = (await adapter.request(
-          kCameraScope,
-          context,
-        )).valueOrNull!;
+      final result = (await adapter.request(
+        kCameraScope,
+        context,
+      )).valueOrNull!;
 
-        expect(result.scope, kCameraScope);
-        expect(result.status, PermissionStatus.granted);
-        expect(
-          result.requestedAt,
-          greaterThanOrEqualTo(before),
-          reason:
-              'requestedAt is a real epoch-milliseconds timestamp, not zero',
-        );
-        expect(
-          result.requestedAt,
-          lessThanOrEqualTo(DateTime.now().millisecondsSinceEpoch + 5),
-        );
-      },
-    );
+      expect(result.scope, kCameraScope);
+      expect(result.status, PermissionStatus.granted);
+      expect(
+        result.requestedAt,
+        greaterThanOrEqualTo(before),
+        reason: 'requestedAt is a real epoch-milliseconds timestamp, not zero',
+      );
+      expect(
+        result.requestedAt,
+        lessThanOrEqualTo(DateTime.now().millisecondsSinceEpoch + 5),
+      );
+    });
 
     test(
       'U15: openSettings delegates to the platform and returns its verdict',
@@ -218,21 +213,18 @@ void main() {
       },
     );
 
-    test(
-      'U17: without an override the adapter routes through the registered instance',
-      () async {
-        ZuraffaPermissionsPlatform.instance = _ScriptedPermissionsPlatform(
-          checkReply: {kCameraScope: 'limited'},
-        );
-        final adapter = MethodChannelPermissionAdapter();
+    test('U17: without an override the adapter routes through the registered instance', () async {
+      ZuraffaPermissionsPlatform.instance = _ScriptedPermissionsPlatform(
+        checkReply: {kCameraScope: 'limited'},
+      );
+      final adapter = MethodChannelPermissionAdapter();
 
-        expect(
-          (await adapter.check(kCameraScope, context)).valueOrNull,
-          PermissionStatus.limited,
-          reason: 'no injection — the registered instance is consulted',
-        );
-      },
-    );
+      expect(
+        (await adapter.check(kCameraScope, context)).valueOrNull,
+        PermissionStatus.limited,
+        reason: 'no injection — the registered instance is consulted',
+      );
+    });
   });
 
   group('adapter failure mapping (platform boundary)', () {
