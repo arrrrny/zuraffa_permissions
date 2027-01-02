@@ -1,6 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import '../data/datasources/permission_scope/permission_scope_remote_datasource.dart';
 import '../data/datasources/permission_store/in_memory_permission_store.dart';
 import '../domain/entities/permission/permission.dart';
 import '../domain/entities/permission_scope/permission_scope.dart';
@@ -87,7 +86,7 @@ class PermissionsModule extends ZfaModule {
     _store = store;
 
     _permissions = InMemoryPermissionDataSource(store);
-    _permissionScopes = PermissionScopeRemoteDataSource();
+    _permissionScopes = InMemoryPermissionScopeDataSource(store);
     _roles = InMemoryRoleDataSource(store);
     _rolePermissions = InMemoryRolePermissionDataSource(store);
     _userPermissions = InMemoryUserPermissionDataSource(store);
@@ -154,7 +153,8 @@ class PermissionsModule extends ZfaModule {
       InMemoryPermissionDataSource(_store ??= InMemoryPermissionStore());
 
   PermissionScopeRepository get permissionScopes =>
-      _permissionScopes ?? PermissionScopeRemoteDataSource();
+      _permissionScopes ??
+      InMemoryPermissionScopeDataSource(_store ??= InMemoryPermissionStore());
 
   RoleRepository get roles =>
       _roles ?? InMemoryRoleDataSource(_store ??= InMemoryPermissionStore());
