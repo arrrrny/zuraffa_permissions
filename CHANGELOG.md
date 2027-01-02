@@ -16,7 +16,7 @@ Release 8.0.0-dev.72: core/codegen 8.0.0-dev.72, zorphy 3.11.8, zuraffa_ci 1.5.1
 
 ## 8.0.0-dev.70 - 2026-12-28
 
-Mono-version alignment to 8.0.0-dev.70 (zuraffa_core ^8.0.0-dev.70, zorphy 3.11.7, zuraffa_ci 1.5.12, mutation_gate 0.20.1, mutation_test 2.0.9).
+Mono-version alignment to 8.0.0-dev.70 (zuraffa_core ^8.0.0-dev.70, zorphy 3.11.7, zuraffa_ci 1.5.11, mutation_gate 0.19.0, mutation_test 2.0.7).
 
 ## 8.0.0-dev.66 - 2026-12-25
 
