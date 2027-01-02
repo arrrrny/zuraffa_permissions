@@ -47,8 +47,10 @@ final class UserPermission
   String toString() =>
       'UserPermission(userId: ${userId}, permissionId: ${permissionId}, grantedAt: ${grantedAt})';
 
-  UserPermissionKey get principalKey =>
-      (userId: userId, permissionId: permissionId);
+  Map<String, Object?> get principalKey => <String, Object?>{
+    'userId': userId,
+    'permissionId': permissionId,
+  };
 
   static ZorphyBoundaryResult<UserPermission> fromWire(
     Map<String, Object?> raw, {
@@ -386,8 +388,11 @@ final class UserPermissionPatch implements ZorphyPatch<UserPermission> {
   }
 
   static ZorphyBoundaryResult<UserPermissionPatch> fromWire(
-    Map<String, Object?> raw,
-  ) {
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -697,6 +702,37 @@ final class _UserPermissionDescriptor
         ZorphyCompositeKeyDigestible<UserPermission, UserPermissionKey> {
   const _UserPermissionDescriptor._();
 
+  static final List<ZorphyDescriptorField<UserPermission, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<UserPermission, Object?>(
+      'userId',
+      (entity) => entity.userId,
+      (entity, value) => entity.copyWith(userId: value as String),
+    )),
+    (ZorphyDescriptorField<UserPermission, Object?>(
+      'permissionId',
+      (entity) => entity.permissionId,
+      (entity, value) => entity.copyWith(permissionId: value as String),
+    )),
+    (ZorphyDescriptorField<UserPermission, Object?>(
+      'grantedAt',
+      (entity) => entity.grantedAt,
+      (entity, value) => entity.copyWith(grantedAt: value as int),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    UserPermission.userIdPointer,
+    UserPermission.permissionIdPointer,
+    UserPermission.grantedAtPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    UserPermission.userIdPointer,
+    UserPermission.permissionIdPointer,
+    UserPermission.grantedAtPointer,
+  ];
+
   String get typeName {
     return 'UserPermission';
   }
@@ -710,14 +746,14 @@ final class _UserPermissionDescriptor
     return null;
   }
 
-  List<Field<UserPermission, Object?>> get principalKeyFields {
+  List<ZorphyDescriptorField<UserPermission, Object?>> get principalKeyFields {
     return [
-      Field<UserPermission, Object?>(
+      ZorphyDescriptorField<UserPermission, Object?>(
         'userId',
         (entity) => entity.userId,
         (entity, value) => entity.copyWith(userId: value as String),
       ),
-      Field<UserPermission, Object?>(
+      ZorphyDescriptorField<UserPermission, Object?>(
         'permissionId',
         (entity) => entity.permissionId,
         (entity, value) => entity.copyWith(permissionId: value as String),
@@ -800,19 +836,19 @@ final class _UserPermissionDescriptor
     return BoundaryOk((userId: c0 as String, permissionId: c1 as String));
   }
 
-  List<Field<UserPermission, Object?>> get fields {
+  List<ZorphyDescriptorField<UserPermission, Object?>> get fields {
     return [
-      Field<UserPermission, Object?>(
+      ZorphyDescriptorField<UserPermission, Object?>(
         'userId',
         (entity) => entity.userId,
         (entity, value) => entity.copyWith(userId: value as String),
       ),
-      Field<UserPermission, Object?>(
+      ZorphyDescriptorField<UserPermission, Object?>(
         'permissionId',
         (entity) => entity.permissionId,
         (entity, value) => entity.copyWith(permissionId: value as String),
       ),
-      Field<UserPermission, Object?>(
+      ZorphyDescriptorField<UserPermission, Object?>(
         'grantedAt',
         (entity) => entity.grantedAt,
         (entity, value) => entity.copyWith(grantedAt: value as int),
@@ -852,15 +888,14 @@ final class _UserPermissionDescriptor
   ZorphyBoundaryResult<ZorphyPatch<UserPermission>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return UserPermissionPatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<UserPermission>>>(
-      (value) => BoundaryOk<ZorphyPatch<UserPermission>>(value),
-      (error) => BoundaryErr<ZorphyPatch<UserPermission>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return UserPermissionPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<UserPermission>>>(
+          (value) => BoundaryOk<ZorphyPatch<UserPermission>>(value),
+          (error) => BoundaryErr<ZorphyPatch<UserPermission>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
@@ -877,23 +912,17 @@ final class _UserPermissionDescriptor
     );
   }
 
-  Field<UserPermission, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
-    }
-    return null;
+  ZorphyDescriptorField<UserPermission, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
   }
 
   Set<String> conflictingPaths(
     ZorphyPatch<UserPermission> a,
     ZorphyPatch<UserPermission> b,
   ) {
-    final mine = a.toWire().keys.toSet();
-    final theirs = b.toWire().keys.toSet();
-    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+    return a.conflictingPaths(b);
   }
 
   ZorphyPatch<UserPermission> composePatches(
@@ -901,5 +930,23 @@ final class _UserPermissionDescriptor
     ZorphyPatch<UserPermission> next,
   ) {
     return base.compose(next);
+  }
+
+  static ZorphyDescriptorField<UserPermission, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
+    }
+    return null;
   }
 }

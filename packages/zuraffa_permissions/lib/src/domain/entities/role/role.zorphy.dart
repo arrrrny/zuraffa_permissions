@@ -351,7 +351,12 @@ final class RolePatch implements ZorphyPatch<Role> {
     );
   }
 
-  static ZorphyBoundaryResult<RolePatch> fromWire(Map<String, Object?> raw) {
+  static ZorphyBoundaryResult<RolePatch> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -597,6 +602,37 @@ final class _RoleDescriptor
         ZorphySingleKeyDigestible<Role> {
   const _RoleDescriptor._();
 
+  static final List<ZorphyDescriptorField<Role, Object?>> _descriptorAllFields =
+      [
+        (ZorphyDescriptorField<Role, Object?>(
+          'id',
+          (entity) => entity.id,
+          (entity, value) => entity.copyWith(id: value as String),
+        )),
+        (ZorphyDescriptorField<Role, Object?>(
+          'name',
+          (entity) => entity.name,
+          (entity, value) => entity.copyWith(name: value as String),
+        )),
+        (ZorphyDescriptorField<Role, Object?>(
+          'description',
+          (entity) => entity.description,
+          (entity, value) => entity.copyWith(description: value as String),
+        )),
+      ];
+
+  static final List<String> _descriptorPointers = [
+    Role.idPointer,
+    Role.namePointer,
+    Role.descriptionPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    Role.idPointer,
+    Role.namePointer,
+    Role.descriptionPointer,
+  ];
+
   String get typeName {
     return 'Role';
   }
@@ -610,9 +646,9 @@ final class _RoleDescriptor
     return null;
   }
 
-  List<Field<Role, Object?>> get principalKeyFields {
+  List<ZorphyDescriptorField<Role, Object?>> get principalKeyFields {
     return [
-      Field<Role, Object?>(
+      ZorphyDescriptorField<Role, Object?>(
         'id',
         (entity) => entity.id,
         (entity, value) => entity.copyWith(id: value as String),
@@ -620,7 +656,7 @@ final class _RoleDescriptor
     ];
   }
 
-  Field<Role, Object?> get principalKeyField {
+  ZorphyDescriptorField<Role, Object?> get principalKeyField {
     return principalKeyFields.single;
   }
 
@@ -684,19 +720,19 @@ final class _RoleDescriptor
     return BoundaryOk(c0 as String);
   }
 
-  List<Field<Role, Object?>> get fields {
+  List<ZorphyDescriptorField<Role, Object?>> get fields {
     return [
-      Field<Role, Object?>(
+      ZorphyDescriptorField<Role, Object?>(
         'id',
         (entity) => entity.id,
         (entity, value) => entity.copyWith(id: value as String),
       ),
-      Field<Role, Object?>(
+      ZorphyDescriptorField<Role, Object?>(
         'name',
         (entity) => entity.name,
         (entity, value) => entity.copyWith(name: value as String),
       ),
-      Field<Role, Object?>(
+      ZorphyDescriptorField<Role, Object?>(
         'description',
         (entity) => entity.description,
         (entity, value) => entity.copyWith(description: value as String),
@@ -730,15 +766,14 @@ final class _RoleDescriptor
   ZorphyBoundaryResult<ZorphyPatch<Role>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return RolePatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<Role>>>(
-      (value) => BoundaryOk<ZorphyPatch<Role>>(value),
-      (error) => BoundaryErr<ZorphyPatch<Role>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return RolePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<Role>>>(
+          (value) => BoundaryOk<ZorphyPatch<Role>>(value),
+          (error) => BoundaryErr<ZorphyPatch<Role>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
@@ -756,20 +791,12 @@ final class _RoleDescriptor
     return entity.id;
   }
 
-  Field<Role, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
-    }
-    return null;
+  ZorphyDescriptorField<Role, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
   }
 
   Set<String> conflictingPaths(ZorphyPatch<Role> a, ZorphyPatch<Role> b) {
-    final mine = a.toWire().keys.toSet();
-    final theirs = b.toWire().keys.toSet();
-    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+    return a.conflictingPaths(b);
   }
 
   ZorphyPatch<Role> composePatches(
@@ -777,5 +804,23 @@ final class _RoleDescriptor
     ZorphyPatch<Role> next,
   ) {
     return base.compose(next);
+  }
+
+  static ZorphyDescriptorField<Role, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
+    }
+    return null;
   }
 }

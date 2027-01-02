@@ -41,8 +41,10 @@ final class RolePermission
   String toString() =>
       'RolePermission(roleId: ${roleId}, permissionId: ${permissionId})';
 
-  RolePermissionKey get principalKey =>
-      (roleId: roleId, permissionId: permissionId);
+  Map<String, Object?> get principalKey => <String, Object?>{
+    'roleId': roleId,
+    'permissionId': permissionId,
+  };
 
   static ZorphyBoundaryResult<RolePermission> fromWire(
     Map<String, Object?> raw, {
@@ -327,8 +329,11 @@ final class RolePermissionPatch implements ZorphyPatch<RolePermission> {
   }
 
   static ZorphyBoundaryResult<RolePermissionPatch> fromWire(
-    Map<String, Object?> raw,
-  ) {
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -585,6 +590,30 @@ final class _RolePermissionDescriptor
         ZorphyCompositeKeyDigestible<RolePermission, RolePermissionKey> {
   const _RolePermissionDescriptor._();
 
+  static final List<ZorphyDescriptorField<RolePermission, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<RolePermission, Object?>(
+      'roleId',
+      (entity) => entity.roleId,
+      (entity, value) => entity.copyWith(roleId: value as String),
+    )),
+    (ZorphyDescriptorField<RolePermission, Object?>(
+      'permissionId',
+      (entity) => entity.permissionId,
+      (entity, value) => entity.copyWith(permissionId: value as String),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    RolePermission.roleIdPointer,
+    RolePermission.permissionIdPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    RolePermission.roleIdPointer,
+    RolePermission.permissionIdPointer,
+  ];
+
   String get typeName {
     return 'RolePermission';
   }
@@ -598,14 +627,14 @@ final class _RolePermissionDescriptor
     return null;
   }
 
-  List<Field<RolePermission, Object?>> get principalKeyFields {
+  List<ZorphyDescriptorField<RolePermission, Object?>> get principalKeyFields {
     return [
-      Field<RolePermission, Object?>(
+      ZorphyDescriptorField<RolePermission, Object?>(
         'roleId',
         (entity) => entity.roleId,
         (entity, value) => entity.copyWith(roleId: value as String),
       ),
-      Field<RolePermission, Object?>(
+      ZorphyDescriptorField<RolePermission, Object?>(
         'permissionId',
         (entity) => entity.permissionId,
         (entity, value) => entity.copyWith(permissionId: value as String),
@@ -688,14 +717,14 @@ final class _RolePermissionDescriptor
     return BoundaryOk((roleId: c0 as String, permissionId: c1 as String));
   }
 
-  List<Field<RolePermission, Object?>> get fields {
+  List<ZorphyDescriptorField<RolePermission, Object?>> get fields {
     return [
-      Field<RolePermission, Object?>(
+      ZorphyDescriptorField<RolePermission, Object?>(
         'roleId',
         (entity) => entity.roleId,
         (entity, value) => entity.copyWith(roleId: value as String),
       ),
-      Field<RolePermission, Object?>(
+      ZorphyDescriptorField<RolePermission, Object?>(
         'permissionId',
         (entity) => entity.permissionId,
         (entity, value) => entity.copyWith(permissionId: value as String),
@@ -735,15 +764,14 @@ final class _RolePermissionDescriptor
   ZorphyBoundaryResult<ZorphyPatch<RolePermission>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return RolePermissionPatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<RolePermission>>>(
-      (value) => BoundaryOk<ZorphyPatch<RolePermission>>(value),
-      (error) => BoundaryErr<ZorphyPatch<RolePermission>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return RolePermissionPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<RolePermission>>>(
+          (value) => BoundaryOk<ZorphyPatch<RolePermission>>(value),
+          (error) => BoundaryErr<ZorphyPatch<RolePermission>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
@@ -760,23 +788,17 @@ final class _RolePermissionDescriptor
     );
   }
 
-  Field<RolePermission, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
-    }
-    return null;
+  ZorphyDescriptorField<RolePermission, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
   }
 
   Set<String> conflictingPaths(
     ZorphyPatch<RolePermission> a,
     ZorphyPatch<RolePermission> b,
   ) {
-    final mine = a.toWire().keys.toSet();
-    final theirs = b.toWire().keys.toSet();
-    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+    return a.conflictingPaths(b);
   }
 
   ZorphyPatch<RolePermission> composePatches(
@@ -784,5 +806,23 @@ final class _RolePermissionDescriptor
     ZorphyPatch<RolePermission> next,
   ) {
     return base.compose(next);
+  }
+
+  static ZorphyDescriptorField<RolePermission, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
+    }
+    return null;
   }
 }

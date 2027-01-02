@@ -20,8 +20,7 @@ version: 8.0.0-dev.72
 
 environment:
   # SDK floor lowered ^3.13.1 -> ^3.11.0 in this PR (safe superset; no cause recorded; kept).
-  sdk: ^3.11.0
-
+  sdk: ^3.14.0
 # The example is a member of the family workspace (root pubspec.yaml): its
 # zuraffa_permissions_* dependencies resolve the local packages, so it
 # always exercises the head API.
@@ -67,7 +66,7 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
   # The spec-007 TDD mutation gate runs from the example directory.
-  zuraffa_mutation_test: ^2.0.11
+  zuraffa_mutation_test: ^2.0.13
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

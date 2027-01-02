@@ -2,13 +2,12 @@ name: zuraffa_permissions_ios
 description: >-
   The iOS implementation of zuraffa_permissions (AVFoundation, Photos,
   CoreLocation, UNUserNotificationCenter) across the eleven built-in scopes.
-version: 8.0.0-dev.72
+version: 8.0.0-dev.82
 homepage: https://zuraffa.com
 
 environment:
-  sdk: ^3.11.0
-  flutter: ">=3.41.0"
-
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 flutter:
   plugin:
     implements: zuraffa_permissions

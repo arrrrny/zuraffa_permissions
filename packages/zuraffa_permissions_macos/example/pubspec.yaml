@@ -4,18 +4,17 @@ publish_to: none
 version: 8.0.0-dev.72
 
 environment:
-  sdk: ^3.11.0
-  flutter: ">=3.41.0"
-
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 resolution: workspace
 
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_core: ^8.0.0-dev.72
-  zuraffa_permissions: ^8.0.0-dev.72
-  zuraffa_permissions_platform_interface: ^8.0.0-dev.72
-  zuraffa_permissions_macos: ^8.0.0-dev.72
+  zuraffa_core: ^8.0.0-dev.82
+  zuraffa_permissions: ^8.0.0-dev.82
+  zuraffa_permissions_platform_interface: ^8.0.0-dev.82
+  zuraffa_permissions_macos: ^8.0.0-dev.82
 
 dev_dependencies:
   flutter_test:

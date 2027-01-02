@@ -3,10 +3,9 @@ description: Pure-Dart verification example for zuraffa_permissions_platform_int
 publish_to: none
 
 environment:
-  sdk: ^3.11.0
-
+  sdk: ^3.14.0
 dependencies:
-  zuraffa_core: ^8.0.0-dev.72
+  zuraffa_core: ^8.0.0-dev.82
   zuraffa_permissions_platform_interface:
     path: ../
 

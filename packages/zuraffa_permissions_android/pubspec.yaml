@@ -2,13 +2,12 @@ name: zuraffa_permissions_android
 description: >-
   The Android implementation of zuraffa_permissions (ActivityCompat-based)
   covering camera, microphone, location, contacts, notifications, and more.
-version: 8.0.0-dev.72
+version: 8.0.0-dev.82
 homepage: https://zuraffa.com
 
 environment:
-  sdk: ^3.11.0
-  flutter: ">=3.41.0"
-
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 flutter:
   plugin:
     implements: zuraffa_permissions

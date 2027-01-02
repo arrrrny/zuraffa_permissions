@@ -2,12 +2,11 @@ name: zuraffa_permissions_platform_interface
 description: >-
   The platform interface contract for zuraffa_permissions: the pure-Dart
   PermissionPort protocol platform implementations conform to.
-version: 8.0.0-dev.72
+version: 8.0.0-dev.82
 homepage: https://zuraffa.com
 
 environment:
-  sdk: ^3.11.0
-
+  sdk: ^3.14.0
 dependencies:
   zuraffa_core:
     version: ^8.0.0-dev.75

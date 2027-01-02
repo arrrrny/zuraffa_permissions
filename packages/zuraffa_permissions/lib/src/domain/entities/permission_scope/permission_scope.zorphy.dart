@@ -449,8 +449,11 @@ final class PermissionScopePatch implements ZorphyPatch<PermissionScope> {
   }
 
   static ZorphyBoundaryResult<PermissionScopePatch> fromWire(
-    Map<String, Object?> raw,
-  ) {
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -764,6 +767,44 @@ final class _PermissionScopeDescriptor
         ZorphySingleKeyDigestible<PermissionScope> {
   const _PermissionScopeDescriptor._();
 
+  static final List<ZorphyDescriptorField<PermissionScope, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<PermissionScope, Object?>(
+      'name',
+      (entity) => entity.name,
+      (entity, value) => entity.copyWith(name: value as String),
+    )),
+    (ZorphyDescriptorField<PermissionScope, Object?>(
+      'description',
+      (entity) => entity.description,
+      (entity, value) => entity.copyWith(description: value as String),
+    )),
+    (ZorphyDescriptorField<PermissionScope, Object?>(
+      'platformGroup',
+      (entity) => entity.platformGroup,
+      (entity, value) => entity.copyWith(platformGroup: value as String),
+    )),
+    (ZorphyDescriptorField<PermissionScope, Object?>(
+      'id',
+      (entity) => entity.id,
+      (entity, value) => entity.copyWith(id: value as String),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    PermissionScope.namePointer,
+    PermissionScope.descriptionPointer,
+    PermissionScope.platformGroupPointer,
+    PermissionScope.idPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    PermissionScope.namePointer,
+    PermissionScope.descriptionPointer,
+    PermissionScope.platformGroupPointer,
+    PermissionScope.idPointer,
+  ];
+
   String get typeName {
     return 'PermissionScope';
   }
@@ -777,9 +818,9 @@ final class _PermissionScopeDescriptor
     return null;
   }
 
-  List<Field<PermissionScope, Object?>> get principalKeyFields {
+  List<ZorphyDescriptorField<PermissionScope, Object?>> get principalKeyFields {
     return [
-      Field<PermissionScope, Object?>(
+      ZorphyDescriptorField<PermissionScope, Object?>(
         'id',
         (entity) => entity.id,
         (entity, value) => entity.copyWith(id: value as String),
@@ -787,7 +828,7 @@ final class _PermissionScopeDescriptor
     ];
   }
 
-  Field<PermissionScope, Object?> get principalKeyField {
+  ZorphyDescriptorField<PermissionScope, Object?> get principalKeyField {
     return principalKeyFields.single;
   }
 
@@ -851,24 +892,24 @@ final class _PermissionScopeDescriptor
     return BoundaryOk(c0 as String);
   }
 
-  List<Field<PermissionScope, Object?>> get fields {
+  List<ZorphyDescriptorField<PermissionScope, Object?>> get fields {
     return [
-      Field<PermissionScope, Object?>(
+      ZorphyDescriptorField<PermissionScope, Object?>(
         'name',
         (entity) => entity.name,
         (entity, value) => entity.copyWith(name: value as String),
       ),
-      Field<PermissionScope, Object?>(
+      ZorphyDescriptorField<PermissionScope, Object?>(
         'description',
         (entity) => entity.description,
         (entity, value) => entity.copyWith(description: value as String),
       ),
-      Field<PermissionScope, Object?>(
+      ZorphyDescriptorField<PermissionScope, Object?>(
         'platformGroup',
         (entity) => entity.platformGroup,
         (entity, value) => entity.copyWith(platformGroup: value as String),
       ),
-      Field<PermissionScope, Object?>(
+      ZorphyDescriptorField<PermissionScope, Object?>(
         'id',
         (entity) => entity.id,
         (entity, value) => entity.copyWith(id: value as String),
@@ -908,15 +949,14 @@ final class _PermissionScopeDescriptor
   ZorphyBoundaryResult<ZorphyPatch<PermissionScope>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return PermissionScopePatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<PermissionScope>>>(
-      (value) => BoundaryOk<ZorphyPatch<PermissionScope>>(value),
-      (error) => BoundaryErr<ZorphyPatch<PermissionScope>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return PermissionScopePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<PermissionScope>>>(
+          (value) => BoundaryOk<ZorphyPatch<PermissionScope>>(value),
+          (error) => BoundaryErr<ZorphyPatch<PermissionScope>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
@@ -934,23 +974,17 @@ final class _PermissionScopeDescriptor
     return entity.id;
   }
 
-  Field<PermissionScope, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
-    }
-    return null;
+  ZorphyDescriptorField<PermissionScope, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
   }
 
   Set<String> conflictingPaths(
     ZorphyPatch<PermissionScope> a,
     ZorphyPatch<PermissionScope> b,
   ) {
-    final mine = a.toWire().keys.toSet();
-    final theirs = b.toWire().keys.toSet();
-    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+    return a.conflictingPaths(b);
   }
 
   ZorphyPatch<PermissionScope> composePatches(
@@ -958,5 +992,23 @@ final class _PermissionScopeDescriptor
     ZorphyPatch<PermissionScope> next,
   ) {
     return base.compose(next);
+  }
+
+  static ZorphyDescriptorField<PermissionScope, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
+    }
+    return null;
   }
 }

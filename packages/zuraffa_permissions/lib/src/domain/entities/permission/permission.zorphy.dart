@@ -434,8 +434,11 @@ final class PermissionPatch implements ZorphyPatch<Permission> {
   }
 
   static ZorphyBoundaryResult<PermissionPatch> fromWire(
-    Map<String, Object?> raw,
-  ) {
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -739,6 +742,44 @@ final class _PermissionDescriptor
         ZorphySingleKeyDigestible<Permission> {
   const _PermissionDescriptor._();
 
+  static final List<ZorphyDescriptorField<Permission, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<Permission, Object?>(
+      'id',
+      (entity) => entity.id,
+      (entity, value) => entity.copyWith(id: value as String),
+    )),
+    (ZorphyDescriptorField<Permission, Object?>(
+      'name',
+      (entity) => entity.name,
+      (entity, value) => entity.copyWith(name: value as String),
+    )),
+    (ZorphyDescriptorField<Permission, Object?>(
+      'description',
+      (entity) => entity.description,
+      (entity, value) => entity.copyWith(description: value as String),
+    )),
+    (ZorphyDescriptorField<Permission, Object?>(
+      'scopeId',
+      (entity) => entity.scopeId,
+      (entity, value) => entity.copyWith(scopeId: value as String),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    Permission.idPointer,
+    Permission.namePointer,
+    Permission.descriptionPointer,
+    Permission.scopeIdPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    Permission.idPointer,
+    Permission.namePointer,
+    Permission.descriptionPointer,
+    Permission.scopeIdPointer,
+  ];
+
   String get typeName {
     return 'Permission';
   }
@@ -752,9 +793,9 @@ final class _PermissionDescriptor
     return null;
   }
 
-  List<Field<Permission, Object?>> get principalKeyFields {
+  List<ZorphyDescriptorField<Permission, Object?>> get principalKeyFields {
     return [
-      Field<Permission, Object?>(
+      ZorphyDescriptorField<Permission, Object?>(
         'id',
         (entity) => entity.id,
         (entity, value) => entity.copyWith(id: value as String),
@@ -762,7 +803,7 @@ final class _PermissionDescriptor
     ];
   }
 
-  Field<Permission, Object?> get principalKeyField {
+  ZorphyDescriptorField<Permission, Object?> get principalKeyField {
     return principalKeyFields.single;
   }
 
@@ -826,24 +867,24 @@ final class _PermissionDescriptor
     return BoundaryOk(c0 as String);
   }
 
-  List<Field<Permission, Object?>> get fields {
+  List<ZorphyDescriptorField<Permission, Object?>> get fields {
     return [
-      Field<Permission, Object?>(
+      ZorphyDescriptorField<Permission, Object?>(
         'id',
         (entity) => entity.id,
         (entity, value) => entity.copyWith(id: value as String),
       ),
-      Field<Permission, Object?>(
+      ZorphyDescriptorField<Permission, Object?>(
         'name',
         (entity) => entity.name,
         (entity, value) => entity.copyWith(name: value as String),
       ),
-      Field<Permission, Object?>(
+      ZorphyDescriptorField<Permission, Object?>(
         'description',
         (entity) => entity.description,
         (entity, value) => entity.copyWith(description: value as String),
       ),
-      Field<Permission, Object?>(
+      ZorphyDescriptorField<Permission, Object?>(
         'scopeId',
         (entity) => entity.scopeId,
         (entity, value) => entity.copyWith(scopeId: value as String),
@@ -877,15 +918,14 @@ final class _PermissionDescriptor
   ZorphyBoundaryResult<ZorphyPatch<Permission>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return PermissionPatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<Permission>>>(
-      (value) => BoundaryOk<ZorphyPatch<Permission>>(value),
-      (error) => BoundaryErr<ZorphyPatch<Permission>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return PermissionPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<Permission>>>(
+          (value) => BoundaryOk<ZorphyPatch<Permission>>(value),
+          (error) => BoundaryErr<ZorphyPatch<Permission>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
@@ -903,23 +943,15 @@ final class _PermissionDescriptor
     return entity.id;
   }
 
-  Field<Permission, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
-    }
-    return null;
+  ZorphyDescriptorField<Permission, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
   }
 
   Set<String> conflictingPaths(
     ZorphyPatch<Permission> a,
     ZorphyPatch<Permission> b,
   ) {
-    final mine = a.toWire().keys.toSet();
-    final theirs = b.toWire().keys.toSet();
-    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+    return a.conflictingPaths(b);
   }
 
   ZorphyPatch<Permission> composePatches(
@@ -927,5 +959,23 @@ final class _PermissionDescriptor
     ZorphyPatch<Permission> next,
   ) {
     return base.compose(next);
+  }
+
+  static ZorphyDescriptorField<Permission, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
+    }
+    return null;
   }
 }
