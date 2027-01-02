@@ -40,10 +40,17 @@ class PermissionPlatformConformanceSubject
     invoke,
     required this.platformErrors,
     required int Function() liveResourceCount,
-  }) : _register = register,
-       _boundPort = boundPort,
-       _invoke = invoke,
-       _liveResourceCount = liveResourceCount;
+    // Public named args (register/boundPort/invoke/liveResourceCount) are the
+    // constructor API; the private fields (_register/_boundPort/_invoke/
+    // _liveResourceCount) back the interface's invoke()/liveResourceCount members,
+    // so an initializing formal would rename the public parameter — a false positive.
+  }) : _register = register, // ignore: prefer_initializing_formals
+       // Public named args are the API; private field keeps it internal (false positive).
+       _boundPort = boundPort, // ignore: prefer_initializing_formals
+       // Public named args are the API; private field keeps it internal (false positive).
+       _invoke = invoke, // ignore: prefer_initializing_formals
+       // Public named args are the API; private field keeps it internal (false positive).
+       _liveResourceCount = liveResourceCount; // ignore: prefer_initializing_formals
 
   @override
   final String name;

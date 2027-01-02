@@ -1,7 +1,7 @@
 name: zuraffa_permissions_macos_example
 description: Offline verification example for zuraffa_permissions_macos.
 publish_to: none
-version: 8.0.0-dev.72
+version: 8.0.0-dev.82
 
 environment:
   sdk: ^3.14.0

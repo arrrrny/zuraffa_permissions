@@ -38,9 +38,14 @@ class PermissionsModule extends ZfaModule {
     PermissionPort? port,
     PermissionScopeRegistry? registry,
     InMemoryPermissionStore? store,
-  }) : _port = port,
-       _registry = registry,
-       _store = store;
+    // Public named args (port/registry/store) are the constructor API; the private
+    // fields (_port/_registry/_store) keep them internal behind accessors, so an
+    // initializing formal would rename the public parameter — a false positive.
+  }) : _port = port, // ignore: prefer_initializing_formals
+       // Public named args are the API; the private field keeps it internal (false positive).
+       _registry = registry, // ignore: prefer_initializing_formals
+       // Public named args are the API; the private field keeps it internal (false positive).
+       _store = store; // ignore: prefer_initializing_formals
 
   final PermissionPort? _port;
   final PermissionScopeRegistry? _registry;
