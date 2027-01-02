@@ -10,7 +10,7 @@ import '../../domain/permission/permission_port.dart';
 /// stack with the same DI seam as the in-memory tests:
 ///
 /// ```dart
-/// final module = PermissionsModule(port: MethodChannelPermissionAdapter());
+/// final module = PermissionsModule(_port: MethodChannelPermissionAdapter());
 /// ```
 ///
 /// Wire-status strings map onto the typed [PermissionStatus] enum; an
