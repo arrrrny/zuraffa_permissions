@@ -16,16 +16,16 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 ///   subject: PermissionPlatformConformanceSubject(
 ///     name: 'zuraffa_permissions_android',
 ///     module: PermissionsModule(),
-///     register: ZuraffaPermissionsAndroid.registerWith,
-///     boundPort: () => permissionPlatformPorts.port,
-///     invoke: (context) async => (await MethodChannelPermissionAdapter()
+///     _register: ZuraffaPermissionsAndroid.registerWith,
+///     _boundPort: () => permissionPlatformPorts.port,
+///     _invoke: (context) async => (await MethodChannelPermissionAdapter()
 ///         .check('camera', context)).map<Object?>((status) => status),
 ///     platformErrors: {
 ///       PlatformException(code: 'channel-error'): zfaPlatformChannelErrorCode,
 ///       MissingPluginException('no implementation'):
 ///           zfaPlatformMissingPluginCode,
 ///     },
-///     liveResourceCount: () => registeredPlatformPort == null ? 0 : 1,
+///     _liveResourceCount: () => registeredPlatformPort == null ? 0 : 1,
 ///   ),
 /// ).run();
 /// ```
@@ -34,16 +34,12 @@ class PermissionPlatformConformanceSubject
   PermissionPlatformConformanceSubject({
     required this.name,
     required this.module,
-    required void Function() register,
-    required ZfaPlatformPort? Function() boundPort,
-    required Future<Result<Object?, AppFailure>> Function(ZfaContext context)
-    invoke,
+    required this._register,
+    required this._boundPort,
+    required this._invoke,
     required this.platformErrors,
-    required int Function() liveResourceCount,
-  }) : _register = register,
-       _boundPort = boundPort,
-       _invoke = invoke,
-       _liveResourceCount = liveResourceCount;
+    required this._liveResourceCount,
+  });
 
   @override
   final String name;

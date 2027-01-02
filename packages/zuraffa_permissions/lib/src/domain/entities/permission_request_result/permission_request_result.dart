@@ -2,6 +2,7 @@
 // Generated at: 2026-08-23T18:59:41.044988
 
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+
 import '../enums/index.dart';
 
 part 'permission_request_result.zorphy.dart';

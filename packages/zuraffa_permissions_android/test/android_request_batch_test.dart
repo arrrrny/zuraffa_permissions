@@ -38,33 +38,30 @@ void main() {
     );
   });
 
-  test(
-    'a PendingBatch holder carries the immediate scopes and a FIFO queue exists',
-    () {
-      final source = pluginSource();
-      expect(
-        source,
-        contains('data class PendingBatch'),
-        reason:
-            'the batch must carry scopes/immediate/result as one holder '
-            'so the active request is never dropped',
-      );
-      expect(
-        source,
-        contains('val immediate'),
-        reason:
-            'the batch must store the immediate map so it can be merged '
-            'into the reply when the OS dialog answers',
-      );
-      expect(
-        source,
-        contains('pendingQueue'),
-        reason:
-            'a second request must queue behind the active batch instead '
-            'of overwriting it and orphaning the first Result',
-      );
-    },
-  );
+  test('a PendingBatch holder carries the immediate scopes and a FIFO queue exists', () {
+    final source = pluginSource();
+    expect(
+      source,
+      contains('data class PendingBatch'),
+      reason:
+          'the batch must carry scopes/immediate/result as one holder '
+          'so the active request is never dropped',
+    );
+    expect(
+      source,
+      contains('val immediate'),
+      reason:
+          'the batch must store the immediate map so it can be merged '
+          'into the reply when the OS dialog answers',
+    );
+    expect(
+      source,
+      contains('pendingQueue'),
+      reason:
+          'a second request must queue behind the active batch instead '
+          'of overwriting it and orphaning the first Result',
+    );
+  });
 
   test('onRequestPermissionsResult merges immediate + computed statuses', () {
     final body = bodyOf(

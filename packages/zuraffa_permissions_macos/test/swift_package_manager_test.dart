@@ -22,9 +22,8 @@ void main() {
   });
 
   test('manifest declares the plugin package for macOS', () {
-    final contents = File(
-      'macos/$packageName/Package.swift',
-    ).readAsStringSync();
+    final contents = File('macos/$packageName/Package.swift')
+        .readAsStringSync();
     expect(contents, contains('name: "$packageName"'));
     expect(contents, contains('.library(name: "zuraffa-permissions-macos"'));
     expect(contents, contains(".macOS(\"10.15\")"));
@@ -32,9 +31,8 @@ void main() {
   });
 
   test('manifest depends on the Flutter-injected FlutterFramework package', () {
-    final contents = File(
-      'macos/$packageName/Package.swift',
-    ).readAsStringSync();
+    final contents = File('macos/$packageName/Package.swift')
+        .readAsStringSync();
     expect(contents, contains('path: "../FlutterFramework"'));
     expect(contents, contains('FlutterFramework'));
   });

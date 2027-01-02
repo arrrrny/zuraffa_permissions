@@ -78,9 +78,8 @@ void main() {
         description: 'desc',
         scopeId: 'camera',
       );
-      final restoredPermission = Permission.fromJson(
-        permission.toJson(),
-      ).getOrThrow();
+      final restoredPermission = Permission.fromJson(permission.toJson())
+          .getOrThrow();
       expect(restoredPermission.id, permission.id);
       expect(restoredPermission.scopeId, permission.scopeId);
     });

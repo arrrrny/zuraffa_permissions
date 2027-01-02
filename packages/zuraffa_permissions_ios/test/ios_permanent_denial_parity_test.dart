@@ -103,8 +103,7 @@ void main() {
       expect(
         body,
         contains('escalate(status: status, isRepeat: isRepeat)'),
-        reason:
-            'the single resolve must escalate every helper result with the repeat flag',
+        reason: 'the single resolve must escalate every helper result with the repeat flag',
       );
       expect(
         body,
@@ -143,8 +142,7 @@ void main() {
       expect(
         armTail,
         contains('completion(biometricsStatus())'),
-        reason:
-            'biometrics resolves directly, never through the escalating resolve',
+        reason: 'biometrics resolves directly, never through the escalating resolve',
       );
     });
 

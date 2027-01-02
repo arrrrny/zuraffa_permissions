@@ -38,3 +38,11 @@ GeneratedPluginRegistrant.*
 # Mutation sweep output (the launch gate)
 mutation-out/
 .zread/
+
+# Untrack generated example/ build caches (issue #77): CocoaPods, Gradle, IDE metadata
+example/.idea/
+example/android/.gradle/
+example/ios/.symlinks/
+example/ios/Pods/
+example/macos/Pods/
+**/xcuserdata/
