@@ -1,6 +1,6 @@
 environment:
-  flutter: >=3.41.0
-  sdk: ^3.11.0
+  flutter: >=3.50.0
+  sdk: ^3.14.0
 package:zuraffa_permissions_android/zuraffa_permissions_android.dart:
   MethodChannelZuraffaPermissions (class extends ZuraffaPermissionsPlatform):
     channel (static const getter: MethodChannel = MethodChannel('zuraffa_permissions'))
@@ -21,5 +21,5 @@ dart:core:
   bool (referenced)
 package:flutter/src/services/platform_channel.dart ({sdk: flutter}):
   MethodChannel (referenced)
-package:zuraffa_permissions_platform_interface/src/permission_platform_interface.dart ({version: ^8.0.0-dev.72}):
+package:zuraffa_permissions_platform_interface/src/permission_platform_interface.dart ({version: ^8.0.0-dev.82}):
   ZuraffaPermissionsPlatform (referenced)
