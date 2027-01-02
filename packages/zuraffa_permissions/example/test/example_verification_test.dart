@@ -155,49 +155,46 @@ void main() {
   });
 
   group('REQ-02: custom scope registry & platform port registry', () {
-    test(
-      'custom scope registration, duplicate guard & unknown scope error',
-      () async {
-        final custom = PermissionScope.fromTrusted(
-          id: 'bluetooth',
-          name: 'bluetooth',
-          description: 'Connect to nearby Bluetooth devices.',
-          platformGroup: 'connectivity',
-        );
-        final registry = PermissionScopeRegistry(additional: [custom]);
-        expect(registry.contains('bluetooth'), isTrue);
-        expect(registry.lookup('bluetooth'), custom);
-        expect(registry.lookup('missing'), isNull);
-        expect(registry.all, hasLength(12));
+    test('custom scope registration, duplicate guard & unknown scope error', () async {
+      final custom = PermissionScope.fromTrusted(
+        id: 'bluetooth',
+        name: 'bluetooth',
+        description: 'Connect to nearby Bluetooth devices.',
+        platformGroup: 'connectivity',
+      );
+      final registry = PermissionScopeRegistry(additional: [custom]);
+      expect(registry.contains('bluetooth'), isTrue);
+      expect(registry.lookup('bluetooth'), custom);
+      expect(registry.lookup('missing'), isNull);
+      expect(registry.all, hasLength(12));
 
-        expect(
-          () => registry.register(custom),
-          throwsA(
-            isA<core.AppFailure>().having(
-              (f) => f.code,
-              'code',
-              'duplicate_scope',
-            ),
+      expect(
+        () => registry.register(custom),
+        throwsA(
+          isA<core.AppFailure>().having(
+            (f) => f.code,
+            'code',
+            'duplicate_scope',
           ),
-        );
+        ),
+      );
 
-        final service = PermissionService(
-          port: InMemoryPermissionAdapter(),
-          registry: registry,
-        );
-        final customReq = await service.request('bluetooth', ctx);
-        expect(customReq.isOk, isTrue);
-        expect(customReq.valueOrNull?.status, PermissionStatus.granted);
+      final service = PermissionService(
+        port: InMemoryPermissionAdapter(),
+        registry: registry,
+      );
+      final customReq = await service.request('bluetooth', ctx);
+      expect(customReq.isOk, isTrue);
+      expect(customReq.valueOrNull?.status, PermissionStatus.granted);
 
-        final unknownReq = await service.request('nonexistent_scope', ctx);
-        expect(unknownReq.isErr, isTrue);
-        expect(unknownReq.errorOrNull?.code, 'unknown_scope');
+      final unknownReq = await service.request('nonexistent_scope', ctx);
+      expect(unknownReq.isErr, isTrue);
+      expect(unknownReq.errorOrNull?.code, 'unknown_scope');
 
-        // Unknown scope check on InMemoryPermissionAdapter reports undetermined.
-        final unknownCheck = await service.check('nonexistent_scope', ctx);
-        expect(unknownCheck.valueOrNull, PermissionStatus.undetermined);
-      },
-    );
+      // Unknown scope check on InMemoryPermissionAdapter reports undetermined.
+      final unknownCheck = await service.check('nonexistent_scope', ctx);
+      expect(unknownCheck.valueOrNull, PermissionStatus.undetermined);
+    });
 
     test('register/reset/clear platform port lifecycle', () async {
       expect(registeredPlatformPort, isNull);
@@ -752,182 +749,179 @@ void main() {
   });
 
   group('REQ-10: RBAC use cases, params & PermissionsModule lifecycle', () {
-    test(
-      'direct + role-inherited grants, deduplication, revocation & module start/stop',
-      () async {
-        final module = PermissionsModule();
-        expect(module.id, 'zuraffa_permissions');
-        expect(module.dependsOn, isEmpty);
-        expect(module.isStarted, isFalse);
+    test('direct + role-inherited grants, deduplication, revocation & module start/stop', () async {
+      final module = PermissionsModule();
+      expect(module.id, 'zuraffa_permissions');
+      expect(module.dependsOn, isEmpty);
+      expect(module.isStarted, isFalse);
 
-        final registry = core.ZfaTypeRegistry();
-        module.registerDescriptors(registry);
-        expect((await module.start(ctx)).isOk, isTrue);
-        expect(module.isStarted, isTrue);
+      final registry = core.ZfaTypeRegistry();
+      module.registerDescriptors(registry);
+      expect((await module.start(ctx)).isOk, isTrue);
+      expect(module.isStarted, isTrue);
 
-        final CreatePermissionUseCase createPerm = module.createPermission;
-        final CreateRoleUseCase createRole = module.createRole;
-        final GrantPermissionToRoleUseCase grantToRole =
-            module.grantPermissionToRole;
-        final GrantPermissionToUserUseCase grantToUser =
-            module.grantPermissionToUser;
-        final RevokePermissionFromUserUseCase revokeFromUser =
-            module.revokePermissionFromUser;
-        final AssignRoleToUserUseCase assignRole = module.assignRoleToUser;
-        final RemoveRoleFromUserUseCase removeRole = module.removeRoleFromUser;
-        final CheckPermissionUseCase checkPerm = module.checkPermission;
-        final ListUserPermissionsUseCase listPerms = module.listUserPermissions;
+      final CreatePermissionUseCase createPerm = module.createPermission;
+      final CreateRoleUseCase createRole = module.createRole;
+      final GrantPermissionToRoleUseCase grantToRole =
+          module.grantPermissionToRole;
+      final GrantPermissionToUserUseCase grantToUser =
+          module.grantPermissionToUser;
+      final RevokePermissionFromUserUseCase revokeFromUser =
+          module.revokePermissionFromUser;
+      final AssignRoleToUserUseCase assignRole = module.assignRoleToUser;
+      final RemoveRoleFromUserUseCase removeRole = module.removeRoleFromUser;
+      final CheckPermissionUseCase checkPerm = module.checkPermission;
+      final ListUserPermissionsUseCase listPerms = module.listUserPermissions;
 
-        await createPerm.execute(
-          Permission.fromTrusted(
-            id: 'perm.camera',
-            name: 'Camera',
-            description: 'Use camera',
-            scopeId: 'camera',
-          ),
-          ctx,
-        );
-        await createPerm.execute(
-          Permission.fromTrusted(
-            id: 'perm.photos',
-            name: 'Photos',
-            description: 'Use photos',
-            scopeId: 'photos',
-          ),
-          ctx,
-        );
-        await createRole.execute(
-          Role.fromTrusted(
-            id: 'role.media',
-            name: 'Media',
-            description: 'Media role',
-          ),
-          ctx,
-        );
-        await grantToRole.execute(
-          RolePermission.fromTrusted(
-            roleId: 'role.media',
+      await createPerm.execute(
+        Permission.fromTrusted(
+          id: 'perm.camera',
+          name: 'Camera',
+          description: 'Use camera',
+          scopeId: 'camera',
+        ),
+        ctx,
+      );
+      await createPerm.execute(
+        Permission.fromTrusted(
+          id: 'perm.photos',
+          name: 'Photos',
+          description: 'Use photos',
+          scopeId: 'photos',
+        ),
+        ctx,
+      );
+      await createRole.execute(
+        Role.fromTrusted(
+          id: 'role.media',
+          name: 'Media',
+          description: 'Media role',
+        ),
+        ctx,
+      );
+      await grantToRole.execute(
+        RolePermission.fromTrusted(
+          roleId: 'role.media',
+          permissionId: 'perm.camera',
+        ),
+        ctx,
+      );
+      await assignRole.execute(
+        UserRole.fromTrusted(
+          userId: 'alice',
+          roleId: 'role.media',
+          assignedAt: 100,
+        ),
+        ctx,
+      );
+      // Grant perm.camera directly as well (duplicate source) + perm.photos.
+      await grantToUser.execute(
+        UserPermission.fromTrusted(
+          userId: 'alice',
+          permissionId: 'perm.camera',
+          grantedAt: 101,
+        ),
+        ctx,
+      );
+      await grantToUser.execute(
+        UserPermission.fromTrusted(
+          userId: 'alice',
+          permissionId: 'perm.photos',
+          grantedAt: 102,
+        ),
+        ctx,
+      );
+
+      // Deduplicated effective permissions = 2.
+      final effective = await listPerms.execute(
+        const ListUserPermissionsParams(userId: 'alice'),
+        ctx,
+      );
+      expect(effective.valueOrNull?.map((p) => p.id).toSet(), {
+        'perm.camera',
+        'perm.photos',
+      });
+
+      // Revoking direct perm.camera keeps effective access granted via role.media.
+      expect(
+        (await revokeFromUser.execute(
+          const RevokePermissionParams(
+            userId: 'alice',
             permissionId: 'perm.camera',
           ),
           ctx,
-        );
-        await assignRole.execute(
-          UserRole.fromTrusted(
-            userId: 'alice',
-            roleId: 'role.media',
-            assignedAt: 100,
-          ),
-          ctx,
-        );
-        // Grant perm.camera directly as well (duplicate source) + perm.photos.
-        await grantToUser.execute(
-          UserPermission.fromTrusted(
+        )).isOk,
+        isTrue,
+      );
+      expect(
+        (await checkPerm.execute(
+          const CheckPermissionParams(
             userId: 'alice',
             permissionId: 'perm.camera',
-            grantedAt: 101,
           ),
           ctx,
-        );
-        await grantToUser.execute(
-          UserPermission.fromTrusted(
+        )).valueOrNull,
+        isTrue,
+      );
+
+      // Removing role.media revokes inherited perm.camera.
+      expect(
+        (await removeRole.execute(
+          const RemoveRoleParams(userId: 'alice', roleId: 'role.media'),
+          ctx,
+        )).isOk,
+        isTrue,
+      );
+      expect(
+        (await checkPerm.execute(
+          const CheckPermissionParams(
             userId: 'alice',
-            permissionId: 'perm.photos',
-            grantedAt: 102,
+            permissionId: 'perm.camera',
           ),
           ctx,
-        );
+        )).valueOrNull,
+        isFalse,
+      );
 
-        // Deduplicated effective permissions = 2.
-        final effective = await listPerms.execute(
-          const ListUserPermissionsParams(userId: 'alice'),
+      // Battle-test probe: empty IDs behave cleanly without throwing.
+      expect(
+        (await checkPerm.execute(
+          const CheckPermissionParams(userId: '', permissionId: ''),
           ctx,
-        );
-        expect(effective.valueOrNull?.map((p) => p.id).toSet(), {
-          'perm.camera',
-          'perm.photos',
-        });
+        )).valueOrNull,
+        isFalse,
+      );
+      expect(
+        (await listPerms.execute(
+          const ListUserPermissionsParams(userId: ''),
+          ctx,
+        )).valueOrNull,
+        isEmpty,
+      );
+      expect(
+        (await revokeFromUser.execute(
+          const RevokePermissionParams(userId: '', permissionId: ''),
+          ctx,
+        )).errorOrNull?.code,
+        'invalid_query',
+      );
+      expect(
+        (await removeRole.execute(
+          const RemoveRoleParams(userId: '', roleId: ''),
+          ctx,
+        )).errorOrNull?.code,
+        'invalid_query',
+      );
 
-        // Revoking direct perm.camera keeps effective access granted via role.media.
-        expect(
-          (await revokeFromUser.execute(
-            const RevokePermissionParams(
-              userId: 'alice',
-              permissionId: 'perm.camera',
-            ),
-            ctx,
-          )).isOk,
-          isTrue,
-        );
-        expect(
-          (await checkPerm.execute(
-            const CheckPermissionParams(
-              userId: 'alice',
-              permissionId: 'perm.camera',
-            ),
-            ctx,
-          )).valueOrNull,
-          isTrue,
-        );
+      await module.stop();
+      expect(module.isStarted, isFalse);
 
-        // Removing role.media revokes inherited perm.camera.
-        expect(
-          (await removeRole.execute(
-            const RemoveRoleParams(userId: 'alice', roleId: 'role.media'),
-            ctx,
-          )).isOk,
-          isTrue,
-        );
-        expect(
-          (await checkPerm.execute(
-            const CheckPermissionParams(
-              userId: 'alice',
-              permissionId: 'perm.camera',
-            ),
-            ctx,
-          )).valueOrNull,
-          isFalse,
-        );
-
-        // Battle-test probe: empty IDs behave cleanly without throwing.
-        expect(
-          (await checkPerm.execute(
-            const CheckPermissionParams(userId: '', permissionId: ''),
-            ctx,
-          )).valueOrNull,
-          isFalse,
-        );
-        expect(
-          (await listPerms.execute(
-            const ListUserPermissionsParams(userId: ''),
-            ctx,
-          )).valueOrNull,
-          isEmpty,
-        );
-        expect(
-          (await revokeFromUser.execute(
-            const RevokePermissionParams(userId: '', permissionId: ''),
-            ctx,
-          )).errorOrNull?.code,
-          'invalid_query',
-        );
-        expect(
-          (await removeRole.execute(
-            const RemoveRoleParams(userId: '', roleId: ''),
-            ctx,
-          )).errorOrNull?.code,
-          'invalid_query',
-        );
-
-        await module.stop();
-        expect(module.isStarted, isFalse);
-
-        // ignore: avoid_print
-        print(
-          '[PASS] REQ-10: RBAC use cases, params & PermissionsModule lifecycle',
-        );
-        // ignore: avoid_print
-        print('ALL CHECKS PASSED');
-      },
-    );
+      // ignore: avoid_print
+      print(
+        '[PASS] REQ-10: RBAC use cases, params & PermissionsModule lifecycle',
+      );
+      // ignore: avoid_print
+      print('ALL CHECKS PASSED');
+    });
   });
 }
