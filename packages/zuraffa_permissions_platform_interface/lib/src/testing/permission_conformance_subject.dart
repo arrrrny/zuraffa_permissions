@@ -34,16 +34,12 @@ class PermissionPlatformConformanceSubject
   PermissionPlatformConformanceSubject({
     required this.name,
     required this.module,
-    required void Function() register,
-    required ZfaPlatformPort? Function() boundPort,
-    required Future<Result<Object?, AppFailure>> Function(ZfaContext context)
-    invoke,
+    required this._register,
+    required this._boundPort,
+    required this._invoke,
     required this.platformErrors,
-    required int Function() liveResourceCount,
-  }) : _register = register,
-       _boundPort = boundPort,
-       _invoke = invoke,
-       _liveResourceCount = liveResourceCount;
+    required this._liveResourceCount,
+  });
 
   @override
   final String name;
