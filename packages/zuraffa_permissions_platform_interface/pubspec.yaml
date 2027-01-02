@@ -9,7 +9,7 @@ environment:
   sdk: ^3.14.0
 dependencies:
   zuraffa_core:
-    version: ^8.0.0-dev.75
+    version: ^8.0.0-dev.82
 
 dev_dependencies:
   lints: ^6.0.0
