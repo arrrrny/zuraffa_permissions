@@ -1,9 +1,6 @@
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_permissions/zuraffa_permissions.dart';
-import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/create_permission_scope_usecase.dart';
-import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_list_usecase.dart';
-import 'package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_usecase.dart';
 
 /// Named scope identifiers — the literal ids the registry keys on, reused
 /// across tests so a typo fails a compile rather than a silent mismatch.

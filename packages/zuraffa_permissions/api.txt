@@ -67,6 +67,9 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
   CheckPermissionUseCase (class extends Object):
     new (constructor: CheckPermissionUseCase Function(UserPermissionRepository, UserRoleRepository, RolePermissionRepository))
     execute (method: Future<Result<bool, AppFailure>> Function(CheckPermissionParams, ZfaContext))
+  CreatePermissionScopeUseCase (class extends Object):
+    new (constructor: CreatePermissionScopeUseCase Function(PermissionScopeRepository))
+    execute (method: Future<Result<PermissionScope, AppFailure>> Function(PermissionScope, ZfaContext))
   CreatePermissionUseCase (class extends Object):
     new (constructor: CreatePermissionUseCase Function(PermissionRepository))
     execute (method: Future<Result<Permission, AppFailure>> Function(Permission, ZfaContext))
@@ -81,6 +84,12 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     params (getter: Map<String, Object?>)
     == (method: bool Function(Object))
     toString (method: String Function())
+  GetPermissionScopeListUseCase (class extends Object):
+    new (constructor: GetPermissionScopeListUseCase Function(PermissionScopeRepository))
+    execute (method: Future<Result<List<PermissionScope>, AppFailure>> Function(EntityQuery, ZfaContext))
+  GetPermissionScopeUseCase (class extends Object):
+    new (constructor: GetPermissionScopeUseCase Function(PermissionScopeRepository))
+    execute (method: Future<Result<PermissionScope, AppFailure>> Function(EntityQuery, ZfaContext))
   GrantPermissionToRoleUseCase (class extends Object):
     new (constructor: GrantPermissionToRoleUseCase Function(RolePermissionRepository, RoleRepository, PermissionRepository))
     execute (method: Future<Result<RolePermission, AppFailure>> Function(RolePermission, ZfaContext))
@@ -106,8 +115,15 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     create (method: Future<Result<Permission, AppFailure>> Function(Permission, ZfaContext))
     get (method: Future<Result<Permission, AppFailure>> Function(EntityQuery, ZfaContext))
     getList (method: Future<Result<List<Permission>, AppFailure>> Function(EntityQuery, ZfaContext))
+  InMemoryPermissionScopeDataSource (class extends Object implements PermissionScopeRepository):
+    new (constructor: InMemoryPermissionScopeDataSource Function(InMemoryPermissionStore))
+    store (getter: InMemoryPermissionStore)
+    create (method: Future<Result<PermissionScope, AppFailure>> Function(PermissionScope, ZfaContext))
+    get (method: Future<Result<PermissionScope, AppFailure>> Function(EntityQuery, ZfaContext))
+    getList (method: Future<Result<List<PermissionScope>, AppFailure>> Function(EntityQuery, ZfaContext))
   InMemoryPermissionStore (class extends Object):
     new (constructor: InMemoryPermissionStore Function())
+    permissionScopes (getter: Map<String, PermissionScope>)
     permissions (getter: Map<String, Permission>)
     rolePermissions (getter: Map<String, RolePermission>)
     roles (getter: Map<String, Role>)
@@ -340,6 +356,11 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
     contains (method: bool Function(String))
     lookup (method: PermissionScope? Function(String))
     register (method: void Function(PermissionScope))
+  PermissionScopeRepository (class extends Object, abstract):
+    new (constructor: PermissionScopeRepository Function())
+    create (method: Future<Result<PermissionScope, AppFailure>> Function(PermissionScope, ZfaContext))
+    get (method: Future<Result<PermissionScope, AppFailure>> Function(EntityQuery, ZfaContext))
+    getList (method: Future<Result<List<PermissionScope>, AppFailure>> Function(EntityQuery, ZfaContext))
   PermissionScopeWireFixtures (class extends Object):
     corruptMaps (static method: List<Map<String, Object?>> Function())
     validMap (static method: Map<String, Object?> Function({int seed = 0}))
@@ -677,14 +698,6 @@ package:zuraffa_permissions/zuraffa_permissions.dart:
   RolePermissionKey (type alias for ({String permissionId, String roleId}))
   UserPermissionKey (type alias for ({String permissionId, String userId}))
   UserRoleKey (type alias for ({String roleId, String userId}))
-package:zuraffa_permissions/src/domain/repositories/permission_scope_repository.dart:
-  PermissionScopeRepository (non-public)
-package:zuraffa_permissions/src/domain/usecases/permission_scope/create_permission_scope_usecase.dart:
-  CreatePermissionScopeUseCase (non-public)
-package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_list_usecase.dart:
-  GetPermissionScopeListUseCase (non-public)
-package:zuraffa_permissions/src/domain/usecases/permission_scope/get_permission_scope_usecase.dart:
-  GetPermissionScopeUseCase (non-public)
 dart:async:
   Future (referenced)
 dart:core:
